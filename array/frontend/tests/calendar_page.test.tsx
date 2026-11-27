@@ -31,8 +31,18 @@ describe("calendar page", () => {
     mock_api({ "GET /auth/me": () => ok(ANA), [LIST]: () => ok([TASK]) });
     open("/?date=2099-03-10");
     expect(await screen.findByText("Team Standup")).toBeInTheDocument();
-    expect(within(screen.getByRole("list")).getByText("9:00 AM")).toBeInTheDocument();
+    expect(within(screen.getByRole("table")).getByText("9:00 AM")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Tuesday, 10 March 2099, 1 Task/ })).toBeInTheDocument();
+  });
+
+  it("lists tasks in one table with the same columns on every row", async () => {
+    mock_api({ "GET /auth/me": () => ok(ANA), [LIST]: () => ok([TASK, { ...TASK, id: 2, title: "Call Mom", start_time: null, priority: "low" }]) });
+    open("/?date=2099-03-10");
+    const table = await screen.findByRole("table");
+    expect(within(table).getAllByRole("columnheader")).toHaveLength(5);
+    expect(within(table).getByRole("columnheader", { name: "Actions" })).toBeInTheDocument();
+    for (const row of within(table).getAllByRole("row").slice(1)) expect(within(row).getAllByRole("cell")).toHaveLength(5);
+    expect(within(table).getByText("All Day")).toBeInTheDocument();
   });
 
   it("adds a task to the selected date and reloads", async () => {

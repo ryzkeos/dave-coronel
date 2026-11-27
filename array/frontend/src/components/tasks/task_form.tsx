@@ -68,8 +68,8 @@ export function TaskForm({ initial, submit_label, allow_date_change = false, on_
         <TimeField label="Time" value={values.start_time ?? ""} onChange={(value) => set("start_time", value === "" ? null : value)} error={errors.start_time} />
         <SelectField label="Priority" options={PRIORITY_OPTIONS} value={values.priority} onChange={(event) => set("priority", event.target.value as TaskPriority)} error={errors.priority} />
       </div>
-      <TextAreaField label="Notes" value={values.notes} maxLength={500} onChange={(event) => set("notes", event.target.value)} error={errors.notes} />
-      <div className="row_actions row_actions_end row_actions_split">
+      <TextAreaField grow label="Notes" value={values.notes} maxLength={500} onChange={(event) => set("notes", event.target.value)} error={errors.notes} />
+      <div className="row_actions row_actions_split">
         {secondary}
         <Button type="submit" loading={saving}>
           {submit_label}
