@@ -1,28 +1,32 @@
 # Dave Coronel
 
-The Array project for Dave Coronel.
+Two projects for Dave Coronel: Dayline, a calendar activity app, and Team Roster, a sports roster manager.
 
 ## About
 
-This repository holds Array, a calendar activity app. Pick a date, add tasks to it, and see the whole month at a glance. The project lives in the array folder: the backend with the accounts and the tasks api, the frontend with the calendar and the task panels, and the docs with the frontend rules.
+This repository holds two systems.
 
-Array shows a month calendar in the center of the page. Choose a date and the Add Task panel beside it adds a task to that date. The tasks of the selected date are listed below, where they can be marked done, edited or deleted. Every user sees only their own tasks.
+The Array project is Dayline, a calendar activity app. Pick a date, add tasks to it and see the whole month at a glance. The month calendar sits in the center, the Add Task panel beside it adds a task to the chosen date, and the tasks of the selected date are listed below where they can be marked done, edited or deleted. The side navigation carries Calendar, Upcoming, Completed and Settings, the accounts have log in and sign up dialogs, and the light and dark themes are both there. The layout fits the screen, with the header and the side navigation always in view and the task table as the only scrolling part. It lives in the array folder, with the backend, the frontend and the frontend rules.
 
-The side navigation carries Calendar, Upcoming with the open tasks from today on, Completed and Settings. The settings hold the name, the week start with Monday or Sunday, the profile photo and the change password. The landing page sits under the log in and sign up dialogs, there is a profile menu, and the light and dark themes are both there. The date, time and select fields are custom, no native browser picker is shown, and on a phone the side navigation becomes a bar at the bottom.
+The Linked List project is Team Roster, a sports roster manager. Players register with a full profile, apply to a team and wait for review, staff approve or reject each application, and an approved player joins the official roster with a position and a jersey number. The roles are admin, coach, player and viewer, and they are enforced by the backend. The events cover practices, games, tryouts and meetings with replies, attendance and scores, and the audit log keeps the approvals, the rejections, the releases and the role changes. It lives in the linked_list folder, under sports_roster-v0.1.
 
-The backend runs on port 4003 and the frontend on 6003. Sessions are HttpOnly cookies with bcrypt password hashes, and every task query is scoped to the logged in user. The frontend proxies the api to the backend, so the cookie stays on one origin and other devices on the same network can open the app at the computer address.
+Both systems are built the same way. The backend is Node with TypeScript over a local SQLite file, the frontend is React with TypeScript, and the frontend proxies the api to the backend so the cookie stays on one origin and another device on the same network needs one address only.
 
 ## Credits
 
 - Author: ryzkeos
 - Published: November 27, 2026
-- Built with: React 19, TypeScript, Vite, Node.js, Express 5, SQLite
-- Tests with: Vitest, Supertest, Testing Library
+- Part of the Arkeos ecosystem
+- Built with: React, TypeScript, Vite, Next.js, Node.js, Express, SQLite, Zod
 
 ## Version history
 
 ### v0.1 (2026-11-27)
 
-- Added the backend with the accounts, the sessions and the tasks api.
-- Added the frontend with the month calendar, the task panels and the settings.
-- Added the readme and the frontend rules.
+- Added Dayline, the array project, with the accounts, the tasks api, the month calendar, the task panels and the settings.
+- Added Team Roster, the linked list project, with the roles, the player profiles, the applications, the rosters, the events, the sports setup and the audit log.
+
+### v0.2.0 (2026-11-27)
+
+- Renamed the Array app to Dayline and dropped the brand emphasis on the landing page.
+- Fit Dayline to the screen height, turned the task list into a table and justified the buttons.
