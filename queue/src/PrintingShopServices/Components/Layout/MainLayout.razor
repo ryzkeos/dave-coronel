@@ -1,0 +1,190 @@
+﻿@inherits LayoutComponentBase
+@inject IJSRuntime JS
+@inject NavigationManager Navigation
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject AuthService Auth
+@inject AvatarStorageService Avatars
+
+<div class="app-shell">
+    <a class="skip-link" href="#main-content">Skip To Main Content</a>
+
+    <header class="app-header">
+        <div class="app-header__inner">
+            <a class="brand" href="@HomeUrl" aria-label="Printing Shop Services home">
+                <img class="brand__logo" src="logo.svg" alt="" aria-hidden="true" />
+                <span class="brand__text">
+                    <strong>Printing Shop</strong>
+                    <span>Services</span>
+                </span>
+            </a>
+
+            <div class="app-header__account">
+                <AuthorizeView>
+                    <Authorized Context="authenticationState">
+                        <div class="profile-menu">
+                            <button @ref="ProfileButton"
+                                    class="profile-trigger"
+                                    type="button"
+                                    aria-haspopup="menu"
+                                    aria-controls="profile-popover"
+                                    aria-expanded="false"
+                                    @onclick="ToggleProfileMenuAsync">
+                                <span class="profile-avatar" aria-hidden="true">
+                                    @if (HasAvatar && AvatarUrl is not null)
+                                    {
+                                        <img src="@AvatarUrl" alt="" />
+                                    }
+                                    else
+                                    {
+                                        @GetInitials(DisplayName(authenticationState))
+                                    }
+                                </span>
+                                <span class="profile-trigger__copy">
+                                    <strong>@DisplayName(authenticationState)</strong>
+                                    <span>@DisplayRole(authenticationState)</span>
+                                </span>
+                                <AppIcon Name="chevron-down" CssClass="profile-trigger__chevron" />
+                            </button>
+
+                            <div id="profile-popover" class="profile-popover" role="menu" aria-label="Profile Menu" hidden>
+                                <div class="profile-popover__identity">
+                                    <strong>@DisplayName(authenticationState)</strong>
+                                    <span>@DisplayRole(authenticationState)</span>
+                                </div>
+                                <div class="profile-popover__items">
+                                    <a class="profile-popover__item" role="menuitem" href="@HomeUrl">
+                                        <AppIcon Name="home" />
+                                        <span>Home</span>
+                                    </a>
+                                    <a class="profile-popover__item" role="menuitem" href="/account">
+                                        <AppIcon Name="profile" />
+                                        <span>Profile</span>
+                                    </a>
+                                    @if (CurrentUser?.Role is UserRole.Staff or UserRole.Admin)
+                                    {
+                                        <a class="profile-popover__item" role="menuitem" href="/admin">
+                                            <AppIcon Name="admin" />
+                                            <span>@(CurrentUser.Role == UserRole.Admin ? "Admin" : "Operations")</span>
+                                        </a>
+                                    }
+                                    <button class="profile-popover__item" role="menuitem" type="button" @onclick="LogOutAsync">
+                                        <AppIcon Name="logout" />
+                                        <span>Log Out</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </Authorized>
+                    <NotAuthorized>
+                        <a class="button button--primary button--small" href="/sign-in">Sign In</a>
+                    </NotAuthorized>
+                </AuthorizeView>
+            </div>
+        </div>
+    </header>
+
+    <nav class="primary-nav @(IsOperationsUser ? "primary-nav--admin" : string.Empty)" aria-label="Primary Navigation">
+        <div class="primary-nav__inner">
+            <AuthorizeView>
+                <Authorized>
+                    @if (IsOperationsUser)
+                    {
+                        <AdminNav />
+                    }
+                    else
+                    {
+                        <AppNavLink Href="/" Exact CssClass="primary-nav__link">Dashboard</AppNavLink>
+                        <AppNavLink Href="/services" CssClass="primary-nav__link">Services</AppNavLink>
+                        <AppNavLink Href="/orders" CssClass="primary-nav__link">My Orders</AppNavLink>
+                    }
+                </Authorized>
+            </AuthorizeView>
+        </div>
+    </nav>
+
+    <main id="main-content" class="app-main" tabindex="-1">
+        <div class="page-wrap">
+            @Body
+        </div>
+    </main>
+
+    <footer class="app-footer">
+        <div class="app-footer__inner">
+            <span>Printing Shop Services</span>
+            <span>Orders, files, and queue status in one place.</span>
+        </div>
+    </footer>
+</div>
+
+<div id="blazor-error-ui">
+    An unexpected error occurred.
+    <a href="" class="reload">Reload</a>
+    <a class="dismiss" aria-label="Dismiss error message">Close</a>
+</div>
+
+@code {
+    private ElementReference ProfileButton;
+    private AppUser? CurrentUser { get; set; }
+    private bool HasAvatar { get; set; }
+    private string? AvatarUrl { get; set; }
+    private bool IsOperationsUser => CurrentUser?.Role is UserRole.Staff or UserRole.Admin;
+    private string HomeUrl => IsOperationsUser ? "/admin" : "/";
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authenticationState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var userIdValue = authenticationState.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        if (!int.TryParse(userIdValue, out var userId))
+        {
+            return;
+        }
+
+        CurrentUser = await Auth.GetUserAsync(userId);
+        HasAvatar = Avatars.HasAvatar(userId);
+        if (HasAvatar)
+        {
+            AvatarUrl = $"/api/profile/avatar?v={DateTimeOffset.UtcNow.Ticks}";
+        }
+    }
+
+    private async Task ToggleProfileMenuAsync()
+    {
+        await JS.InvokeVoidAsync("printingShopProfileMenu.toggle", ProfileButton);
+    }
+
+    private async Task LogOutAsync()
+    {
+        await JS.InvokeAsync<JsAuthResult>(
+            "printingShopAuth.postJson",
+            $"{Navigation.BaseUri}api/auth/logout",
+            new { });
+        Navigation.NavigateTo("/sign-in", forceLoad: true);
+    }
+
+    private string DisplayName(AuthenticationState authenticationState) =>
+        CurrentUser?.FullName ?? authenticationState.User.Identity?.Name ?? "Account";
+
+    private string DisplayRole(AuthenticationState authenticationState) =>
+        CurrentUser?.Role.ToString()
+        ?? authenticationState.User.FindFirst(System.Security.Claims.ClaimTypes.Role)?.Value
+        ?? "Customer";
+
+    private static string GetInitials(string name)
+    {
+        var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (parts.Length == 0)
+        {
+            return "?";
+        }
+
+        return parts.Length == 1
+            ? parts[0][..1].ToUpperInvariant()
+            : $"{parts[0][..1]}{parts[^1][..1]}".ToUpperInvariant();
+    }
+
+    private sealed class JsAuthResult
+    {
+        public bool Ok { get; set; }
+        public string? Error { get; set; }
+    }
+}

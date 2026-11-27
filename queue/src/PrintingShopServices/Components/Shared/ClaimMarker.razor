@@ -1,0 +1,31 @@
+@if (ClaimedAt is DateTimeOffset claimedAt)
+{
+    <span class="claim-marker">
+        <AppIcon Name="check" CssClass="claim-marker__icon" />
+        <span>Printed File Claimed</span>
+        @if (ShowTimestamp)
+        {
+            <time class="claim-marker__time" datetime="@claimedAt.UtcDateTime.ToString("O")">
+                @claimedAt.ToLocalTime().ToString("MMM d, yyyy 'at' h:mm tt")
+            </time>
+        }
+    </span>
+}
+else if (ShowUnclaimed)
+{
+    <span class="claim-marker claim-marker--unclaimed">
+        <span class="claim-marker__dash" aria-hidden="true">—</span>
+        <span>Printed File Not Claimed</span>
+    </span>
+}
+
+@code {
+    [Parameter]
+    public DateTimeOffset? ClaimedAt { get; set; }
+
+    [Parameter]
+    public bool ShowTimestamp { get; set; }
+
+    [Parameter]
+    public bool ShowUnclaimed { get; set; }
+}

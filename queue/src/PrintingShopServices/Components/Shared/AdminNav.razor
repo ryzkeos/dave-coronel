@@ -1,0 +1,9 @@
+@* Rendered inside the application's primary navigation. *@
+<AppNavLink Href="/admin" Exact CssClass="primary-nav__link">Overview</AppNavLink>
+<AppNavLink Href="/admin/queue" CssClass="primary-nav__link">Queue Board</AppNavLink>
+<AppNavLink Href="/admin/orders" CssClass="primary-nav__link">Orders</AppNavLink>
+<AuthorizeView Roles="Admin">
+    <AppNavLink Href="/admin/catalog" CssClass="primary-nav__link">Catalog</AppNavLink>
+    <AppNavLink Href="/admin/printers" CssClass="primary-nav__link">Printers</AppNavLink>
+    <AppNavLink Href="/admin/users" CssClass="primary-nav__link">Users</AppNavLink>
+</AuthorizeView>

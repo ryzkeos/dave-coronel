@@ -1,0 +1,50 @@
+<li class="order-card">
+    <header class="order-card__head">
+        <div class="order-card__identity">
+            <span class="order-card__label">Order</span>
+            <a class="order-card__number" href="@($"/orders/{Order.Id}")">@Order.OrderNumber</a>
+            <span class="order-card__date">Created @Order.CreatedAt.ToLocalTime().ToString("MMM d, yyyy")</span>
+        </div>
+        <StatusBadge Value="@Order.Status" />
+    </header>
+
+    <div class="order-card__service">
+        <span class="order-card__label">Service</span>
+        <strong>@Order.ServiceNameSnapshot</strong>
+        <span>@Order.UsageTypeNameSnapshot</span>
+        @if (Order.Printer is not null)
+        {
+            <span>Printer: @Order.Printer.Name</span>
+        }
+        @if (Order.IsClaimed)
+        {
+            <div class="order-card__claim">
+                <ClaimMarker ClaimedAt="Order.ClaimedAt" />
+            </div>
+        }
+    </div>
+
+    <dl class="order-card__facts">
+        <div>
+            <dt>Copies</dt>
+            <dd>@Order.Copies</dd>
+        </div>
+        <div>
+            <dt>Payment</dt>
+            <dd><StatusBadge Value="@Order.PaymentStatus" /></dd>
+        </div>
+        <div>
+            <dt>Total</dt>
+            <dd>@Formatting.Money(Order.TotalPriceCents)</dd>
+        </div>
+    </dl>
+
+    <footer class="action-group order-card__footer">
+        <a class="button button--small" href="@($"/orders/{Order.Id}")">View Order</a>
+    </footer>
+</li>
+
+@code {
+    [Parameter, EditorRequired]
+    public PrintOrder Order { get; set; } = null!;
+}
