@@ -4,89 +4,27 @@ A calendar activity app. Pick a date, add tasks to it, and see your whole month 
 
 ## About
 
-Array shows a month calendar in the center of the page. Choose a date and the Add Task panel beside it adds a task to that date. The tasks of the selected date are listed below, where you can mark them done, edit them or delete them. Every user sees only their own tasks.
+Array shows a month calendar in the center of the page. Choose a date and the Add Task panel beside it adds a task to that date. The tasks of the selected date are listed below, where they can be marked done, edited or deleted. Every user sees only their own tasks.
 
-- Month calendar with a task count on each date, Today shortcut and keyboard support (arrow keys, Page Up and Page Down, Home and End)
-- Add Task panel with title, time (15 minute steps or All Day), priority and notes, with an empty state until a date is selected
-- Task list of the selected date with check, edit and delete
-- Side navigation: Calendar, Upcoming (open tasks from today on), Completed, Settings
-- Settings: name, week start (Monday or Sunday), profile photo, change password
-- Log in and sign up dialogs over a landing page, profile menu, light and dark themes
-- Custom date picker, time and select fields. No native browser pickers are shown.
-- Phones: the side navigation becomes a bar at the bottom, and every layout was checked at 390px
+The side navigation carries Calendar, Upcoming with the open tasks from today on, Completed and Settings. The settings hold the name, the week start with Monday or Sunday, the profile photo and the change password. The landing page sits under the log in and sign up dialogs, there is a profile menu, and the light and dark themes are both there. The date, time and select fields are custom, no native browser picker is shown, and on a phone the side navigation becomes a bar at the bottom, with every layout checked at 390 pixels.
 
-## Stack
+The backend runs on port 4003 and the frontend on 6003. Sessions are HttpOnly cookies with bcrypt password hashes, and every task query is scoped to the logged in user. The frontend proxies the api to the backend, so the cookie stays on one origin and other devices on the same network can open the app at the computer address. In production the frontend origin is set with FRONTEND_ORIGIN.
 
-- Frontend: React 19, TypeScript, Vite, react-router-dom (port 6003)
-- Backend: Node, Express 5, TypeScript, zod, SQLite with better-sqlite3 (port 4003)
-- Auth: HttpOnly cookie sessions, bcrypt password hashes. Every task query is scoped to the logged in user.
-- Tests: vitest, supertest, testing-library
-
-## Installation
-
-```
-cd backend
-npm install
-cp .env.example .env
-npm run seed
-cd ../frontend
-npm install
-```
-
-`npm run seed` creates a demo account with sample tasks (`demo@example.com` / `demo_pass_1`).
-
-## Usage
-
-Run both servers in two terminals.
-
-```
-cd backend && npm run dev
-cd frontend && npm run dev
-```
-
-Open http://localhost:6003. The frontend proxies `/api` to the backend, so the cookie stays on one origin.
-
-To use it from another device on the same network, open `http://<your computer ip>:6003`. The backend accepts private network origins outside production. In production set `FRONTEND_ORIGIN` to the real address.
-
-Checks:
-
-```
-cd backend && npm test && npm run typecheck
-cd frontend && npm test && npm run build
-```
-
-## API
-
-All routes need a login except health, signup and login. Responses are `{ data }`, `{ data, meta }` or `{ error: { code, message, details? } }`.
-
-| Method | Path | What it does |
-| --- | --- | --- |
-| GET | /api/health | Server status |
-| POST | /api/auth/signup, /api/auth/login, /api/auth/logout | Account session |
-| GET | /api/auth/me | The logged in user |
-| PATCH | /api/auth/profile | Name and week start |
-| POST | /api/auth/change_password | Change password |
-| PUT, GET, DELETE | /api/auth/avatar | Profile photo (png, jpeg, webp, up to 2 MB) |
-| GET | /api/tasks | List tasks. Optional filters: `from`, `to`, `done`, `q`, `limit` |
-| POST | /api/tasks | Add a task |
-| GET, PATCH, DELETE | /api/tasks/:id | Read, change or delete a task |
-
-A task has `task_date` ("2099-03-10", a plain calendar date), `title`, `notes`, `start_time` ("09:30" or null for all day), `priority` (low, medium, high) and `done`.
-
-## Folders
-
-```
-array/
-  backend/   src (config, core, infrastructure, modules/auth, modules/tasks), tests, scripts
-  frontend/  src (components, pages, layouts, services, state, shared, styles), tests
-  docs/      frontend_rules.md
-  README.md
-```
+The api needs a login for every route except health, signup and login. It answers with data, with data and meta, or with an error that carries a code, a message and the details. A task holds a plain calendar date, a title, notes, a start time or nothing for all day, a priority of low, medium or high, and the done flag.
 
 ## Credits
 
-Built with Claude Code for Dave Coronel.
+- Author: ryzkeos
+- Published: November 27, 2026
+- Built with: React 19, TypeScript, Vite, Node.js, Express 5, SQLite, Zod
+- Tests with: Vitest, Supertest, Testing Library
 
-## Version History
+## Version history
 
-- v0.1: calendar, tasks, auth, settings, themes
+### v0.1 (2026-11-27)
+
+- Added the month calendar with a task count on each date, the Today shortcut and the keyboard support.
+- Added the Add Task panel with the title, the time, the priority and the notes.
+- Added the task list of the selected date with the check, the edit and the delete.
+- Added the side navigation with Calendar, Upcoming, Completed and Settings.
+- Added the accounts with the log in and sign up dialogs, the profile menu, the profile photo and the light and dark themes.
