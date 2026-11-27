@@ -1,6 +1,6 @@
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Icon, type IconName } from "../components/common/icon";
-import { ProfileMenu } from "../components/navigation/profile_menu";
+import { ProfileBlock } from "../components/navigation/profile_block";
 import { ThemeToggle } from "../components/common/theme_toggle";
 import { use_toast } from "../components/common/toast_provider";
 import { use_auth } from "../state/auth_context";
@@ -9,7 +9,7 @@ const SIDE_LINKS: { to: string; label: string; icon: IconName; end?: boolean }[]
   { to: "/", label: "Calendar", icon: "calendar", end: true },
   { to: "/upcoming", label: "Upcoming", icon: "list" },
   { to: "/completed", label: "Completed", icon: "check_circle" },
-  { to: "/settings", label: "Settings", icon: "settings" },
+  { to: "/profile", label: "Profile", icon: "user" },
 ];
 
 export function MainLayout() {
@@ -40,12 +40,12 @@ export function MainLayout() {
           <div className="app_header_inner">
             <Link to="/" className="brand_link">
               <Icon name="calendar" size={24} />
-              <span className="brand_text">Dayline</span>
+              <span className="brand_text">Dayline Tracker</span>
             </Link>
             <div className="app_header_actions">
               <ThemeToggle />
               {user ? (
-                <ProfileMenu user={user} on_logout={on_logout} />
+                <ProfileBlock user={user} on_logout={on_logout} />
               ) : (
                 <>
                   <Link to="/login" className="btn btn_secondary">

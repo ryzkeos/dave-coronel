@@ -5,7 +5,7 @@ import { MainLayout } from "./layouts/main_layout";
 import { HomePage } from "./pages/home_page";
 import { LoginPage } from "./pages/login_page";
 import { NotFoundPage } from "./pages/not_found_page";
-import { SettingsPage } from "./pages/settings_page";
+import { ProfilePage } from "./pages/profile_page";
 import { SignupPage } from "./pages/signup_page";
 import { TaskListPage } from "./pages/task_list_page";
 import { RequireAuth } from "./routes/require_auth";
@@ -27,7 +27,7 @@ export function App() {
                   <Route element={<RequireAuth />}>
                     <Route path="upcoming" element={<TaskListPage kind="upcoming" />} />
                     <Route path="completed" element={<TaskListPage kind="completed" />} />
-                    <Route path="settings" element={<SettingsPage />} />
+                    <Route path="profile" element={<ProfilePage />} />
                   </Route>
                   <Route path="*" element={<NotFoundPage />} />
                 </Route>

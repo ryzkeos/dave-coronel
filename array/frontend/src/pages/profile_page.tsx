@@ -7,8 +7,10 @@ import { SelectField } from "../components/common/select_field";
 import { TextField } from "../components/common/text_field";
 import { use_toast } from "../components/common/toast_provider";
 import { auth_service } from "../services/auth_service";
+import { task_service } from "../services/task_service";
+import { use_async_data } from "../shared/hooks/use_async_data";
 import { error_message_from, field_errors_from, required_errors, type FieldErrors } from "../shared/utils/form_utils";
-import { format_date } from "../shared/utils/format_utils";
+import { format_date, full_name } from "../shared/utils/format_utils";
 import { use_auth } from "../state/auth_context";
 import type { WeekStart } from "../types/api_types";
 
@@ -49,7 +51,7 @@ function ProfileForm() {
     set_saving(true);
     try {
       set_user(await auth_service.update_profile({ ...values, week_start }));
-      toast.show("Settings Saved", "success");
+      toast.show("Profile Saved", "success");
     } catch (caught) {
       set_errors(field_errors_from(caught));
       set_form_error(error_message_from(caught));
@@ -66,17 +68,19 @@ function ProfileForm() {
   });
 
   return (
-    <form className="card" onSubmit={submit} noValidate aria-labelledby="profile_title">
-      <h2 id="profile_title" className="card_title">
-        Your Details
-      </h2>
+    <form className="card profile_card" onSubmit={submit} noValidate aria-labelledby="profile_title">
+      <div className="section_head">
+        <h2 id="profile_title">Your Details</h2>
+      </div>
       {form_error ? <Banner kind="danger">{form_error}</Banner> : null}
       <TextField label="Email" value={user?.email ?? ""} readOnly />
-      <TextField {...field("first_name")} autoComplete="given-name" />
-      <TextField {...field("last_name")} autoComplete="family-name" />
+      <div className="field_row">
+        <TextField {...field("first_name")} autoComplete="given-name" />
+        <TextField {...field("last_name")} autoComplete="family-name" />
+      </div>
       <SelectField label="Week Starts On" options={WEEK_START_OPTIONS} value={week_start} onChange={(event) => set_week_start(event.target.value as WeekStart)} />
-      <div className="row_actions">
-        <Button type="submit" block loading={saving}>
+      <div className="row_actions row_actions_split profile_card_actions">
+        <Button type="submit" loading={saving}>
           Save Changes
         </Button>
       </div>
@@ -117,16 +121,16 @@ function PasswordForm() {
   };
 
   return (
-    <form className="card" onSubmit={submit} noValidate aria-labelledby="password_title">
+    <form className="card profile_card" onSubmit={submit} noValidate aria-labelledby="password_title">
       {help_open ? <PasswordHelpDialog onClose={() => set_help_open(false)} /> : null}
-      <h2 id="password_title" className="card_title">
-        Change Password
-      </h2>
+      <div className="section_head">
+        <h2 id="password_title">Change Password</h2>
+      </div>
       {form_error ? <Banner kind="danger">{form_error}</Banner> : null}
       <TextField label="Current Password" reveal autoComplete="current-password" value={values.current_password} onChange={change("current_password")} error={errors.current_password} />
       <TextField label="New Password" reveal autoComplete="new-password" value={values.new_password} onChange={change("new_password")} error={errors.new_password} on_help={() => set_help_open(true)} help_label="Password Help" />
-      <div className="row_actions">
-        <Button type="submit" block loading={saving}>
+      <div className="row_actions row_actions_split profile_card_actions">
+        <Button type="submit" loading={saving}>
           Change Password
         </Button>
       </div>
@@ -137,11 +141,28 @@ function PasswordForm() {
 const PHOTO_TYPES = ["image/png", "image/jpeg", "image/webp"];
 const PHOTO_LIMIT = 2 * 1024 * 1024;
 
-function ProfileSummary() {
+function Stat({ value, label }: { value: number | string; label: string }) {
+  return (
+    <li className="stat">
+      <strong className="stat_value">{value}</strong>
+      <span className="stat_label">{label}</span>
+    </li>
+  );
+}
+
+/**
+ * the top of the Profile page: picture, name and email, the photo buttons, and three counts of
+ * the user's tasks. the big and the small text in one row share the same vertical center.
+ */
+function ProfileHero() {
   const { user, set_user } = use_auth();
   const toast = use_toast();
   const input = useRef<HTMLInputElement>(null);
   const [busy, set_busy] = useState<"upload" | "remove" | null>(null);
+  const counts = use_async_data(async () => {
+    const tasks = await task_service.list();
+    return { total: tasks.length, done: tasks.filter((task) => task.done).length };
+  }, []);
   if (!user) return null;
 
   const choose = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -180,16 +201,25 @@ function ProfileSummary() {
     }
   };
 
+  const total = counts.data?.total;
+  const done = counts.data?.done;
+  const shown = (value: number | undefined) => (value === undefined ? "-" : value);
+
   return (
-    <section className="card profile_summary" aria-label="Account">
-      <Avatar user={user} large />
-      <div className="profile_summary_text">
-        <h1>Settings</h1>
-        <p>
-          {user.first_name} {user.last_name}, Member Since {format_date(user.created_at)}
-        </p>
-        <p className="profile_photo_note">Png, Jpeg or Webp, Up to 2 MB</p>
+    <section className="card profile_hero" aria-label="Account">
+      <div className="profile_identity">
+        <Avatar user={user} large />
+        <div className="profile_identity_text">
+          <h2 className="profile_name_large">{full_name(user)}</h2>
+          <p className="profile_email">{user.email}</p>
+          <p className="profile_since">Member Since {format_date(user.created_at)}</p>
+        </div>
       </div>
+      <ul className="stats plain_list" aria-label="Your Tasks">
+        <Stat value={shown(total === undefined || done === undefined ? undefined : total - done)} label="Open" />
+        <Stat value={shown(done)} label="Done" />
+        <Stat value={shown(total)} label="Total" />
+      </ul>
       <div className="row_actions row_actions_split profile_photo_actions">
         <input ref={input} type="file" accept={PHOTO_TYPES.join(",")} hidden onChange={choose} aria-label="Photo File" />
         <Button variant="secondary" loading={busy === "upload"} disabled={busy !== null} onClick={() => input.current?.click()}>
@@ -205,10 +235,11 @@ function ProfileSummary() {
   );
 }
 
-export function SettingsPage() {
+export function ProfilePage() {
   return (
     <div className="profile_page">
-      <ProfileSummary />
+      <h1 className="visually_hidden">Profile</h1>
+      <ProfileHero />
       <div className="profile_columns">
         <ProfileForm />
         <PasswordForm />

@@ -69,7 +69,7 @@ describe("landing and auth", () => {
 
   it("sends a logged out visitor from a private page to the login dialog", async () => {
     mock_api({ "GET /auth/me": () => fail(401, "unauthenticated", "Login Required") });
-    open("/settings");
+    open("/profile");
     expect(await screen.findByRole("dialog")).toBeInTheDocument();
   });
 });

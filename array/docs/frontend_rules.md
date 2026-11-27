@@ -221,3 +221,10 @@ These came from a review of a calendar app. Apply them to every app screen.
 - Do not show the product name as a big hero label on the landing page. The headline sells the idea. The name appears small in the header and in the page title.
 - Dialog titles name the action (Log In, Sign Up), not the product.
 - When asked to rename, change every place: UI text, page title, package names, cookie name, database file name, console messages, README. Do not rename code symbols such as `Array.from`.
+
+## 24. Panels, Profile Block and Alignment
+
+- A panel that holds a form needs a minimum row height or its own scroll, so its action button is never clipped by the parent.
+- Calendar day cells center the date number. Small counts sit in the top right corner.
+- Rows that mix large and small text use `align-items: center`, so both sit on the same middle line.
+- The header profile block uses one click actions (profile link and a Log Out icon button), not a dropdown menu.

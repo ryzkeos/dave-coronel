@@ -1,16 +1,17 @@
-# Dayline
+# Dayline Tracker
 
 A calendar activity app. Pick a date, add tasks to it, and see your whole month at a glance.
 
 ## About
 
-Dayline shows a month calendar in the center of the page. Choose a date and the Add Task panel beside it adds a task to that date. The tasks of the selected date are listed below, where you can mark them done, edit them or delete them. Every user sees only their own tasks.
+Dayline Tracker shows a month calendar in the center of the page. Choose a date and the Add Task panel beside it adds a task to that date. The tasks of the selected date are listed below, where you can mark them done, edit them or delete them. Every user sees only their own tasks.
 
 - Month calendar with a task count on each date, Today shortcut and keyboard support (arrow keys, Page Up and Page Down, Home and End)
 - Add Task panel with title, time (15 minute steps or All Day), priority and notes, with an empty state until a date is selected
 - Task list of the selected date with check, edit and delete
-- Side navigation: Calendar, Upcoming (open tasks from today on), Completed, Settings
-- Settings: name, week start (Monday or Sunday), profile photo, change password
+- Side navigation: Calendar, Upcoming (open tasks from today on), Completed, Profile
+- Header: your picture and name open the Profile page, and a Log Out icon button ends the session
+- Profile: your picture, name, email and task counts, with forms for your details (name, week start) and password
 - Log in and sign up dialogs over a landing page, profile menu, light and dark themes
 - Custom date picker, time and select fields. No native browser pickers are shown.
 - Fits the screen: the header and side navigation are always in view, and the calendar, Add Task panel and task table share the screen height. Only the task table scrolls inside itself.
