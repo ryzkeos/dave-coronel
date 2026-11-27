@@ -184,3 +184,40 @@ Apply these by default.
 7. Check every page at 1100px and 390px, light and dark.
 8. Run tests, typecheck, build. Fix, then report with what was and was not checked.
 9. Write the README: install, usage, ports, other device access, version history from v0.1.
+
+## 19. Screen Fit Rules (Added After Review)
+
+These came from a review of a calendar app. Apply them to every app screen.
+
+1. The app fits the screen. Set `html, body, #root` to the full height (`100dvh`), `body { overflow: hidden }`, header as a fixed height flex item, and the body area as `flex: 1; min-height: 0`. The window never scrolls.
+2. Every panel knows its height. A panel gets a share of its parent (`grid-template-rows: minmax(0, 3fr) minmax(0, 2fr)`), has `min-height: 0`, and scrolls inside itself (`overflow: auto`) when its content is bigger. Without `min-height: 0` on every flex or grid parent in the chain, the child grows past the screen.
+3. The side navigation stretches to the full height of the body area and scrolls inside itself. It is not a short floating box.
+4. The page area (`main`) is the one place that scrolls when a page is long (Settings, Upcoming). Wide content scrolls only inside its own wrapper, never the parent.
+5. A fixed grid, such as a month, fills its panel with `1fr` rows, so the cells grow and shrink with the screen height. Cell content must work at the smallest cell (number left, count right, no stacked content that needs height).
+6. Where a form shares a panel with other things, its multi line field takes the leftover height (`flex: 1`), and the buttons stay at the bottom.
+7. On phones, compact in this order: smaller paddings and gaps, smaller grid rows, error text only when there is an error, one line notes, priority as a colored dot (keep the text for screen readers with `font-size: 0`), shorter labels, icon only buttons below 360px. Keep the list panel at least 7rem. If the screen is still too small (for example a 640px tall phone), the page area scrolls. That is the last fallback, not the plan.
+8. Fixed bars (toast region, bottom navigation) must not cover each other. Lift the toast above the bottom bar on phones.
+9. Measure it. For each size (1440x900, 1280x720, 820x1100, 390x844, 360x640) read `scrollHeight - clientHeight` of the window and of `main`, and the top and bottom of each panel. Window scroll must be 0. Page area scroll must be 0 on the common sizes.
+
+## 20. List and Table Alignment Rules
+
+- A list of records with several values per row is a real table with fixed columns (`table-layout: fixed`, a `colgroup`), so every value lines up in its column. Do not build rows from flex boxes.
+- The table sits in a wrapper, the wrapper scrolls, the header is sticky, and the last column header is "Actions".
+- Titles and long text are left aligned and truncated. Time, tags, dots, icons and buttons are centered.
+- On phones, shrink the columns (smaller widths, dots instead of tags, smaller icon buttons) before allowing horizontal scroll.
+
+## 21. Button Rules (Added After Review)
+
+- Buttons in a row are justified: each takes an equal share (`flex: 1 1 0; min-width: 0`). One button fills the row, two split it, three split it. This is the default for form actions, dialog footers, confirm dialogs and landing buttons. Do not right align a lone button.
+- Simplify as the width shrinks: long label, then short label, then icon only. Keep an `aria-label` that says the full action.
+
+## 22. Placeholder and Label Rules (Added After Review)
+
+- The resting label of a multi line field sits at its upper left, where the first line of text starts. Single line fields keep it vertically centered, since that is the first line.
+- On focus or when it has text, every label floats onto the top border as before.
+
+## 23. Naming and Branding Rules
+
+- Do not show the product name as a big hero label on the landing page. The headline sells the idea. The name appears small in the header and in the page title.
+- Dialog titles name the action (Log In, Sign Up), not the product.
+- When asked to rename, change every place: UI text, page title, package names, cookie name, database file name, console messages, README. Do not rename code symbols such as `Array.from`.
