@@ -35,7 +35,7 @@ const sport_rules = (data: Record<string, any>, current: Record<string, any> | n
   if (Object.keys(fields).length) throw invalid('Check the highlighted fields.', fields);
 };
 
-route('GET', '/api/sports', 'any', (ctx) => list_sports(ctx.user!.role === 'admin' && ctx.query.get('all') === '1'));
+route('GET', '/api/sports', 'public', (ctx) => list_sports(ctx.user?.role === 'admin' && ctx.query.get('all') === '1'));
 
 route('POST', '/api/sports', ['admin'], (ctx) => {
   const data = parse(ctx.body, sport_specs);

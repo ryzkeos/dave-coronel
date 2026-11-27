@@ -86,6 +86,7 @@ route('GET', '/api/events', 'any', (ctx) => {
   const rows = all(`${SELECT_EVENT} ${clause} ORDER BY e.start_at ${order} LIMIT ? OFFSET ?`, ...params, page_size, offset).map((event) => ({
     ...event,
     my_rsvp: my_rsvp(event.id, player_id),
+    can_rsvp: Boolean(player_id && get('SELECT 1 FROM roster_entries WHERE player_id = ? AND team_id = ? AND left_at IS NULL', player_id, event.team_id)),
     can_manage: user.role === 'admin' || (user.role === 'coach' && event.coach_id === user.id),
   }));
   return page_reply(rows, { page, page_size, total });
@@ -106,7 +107,8 @@ route('GET', '/api/events/:id', 'any', (ctx) => {
     );
     if (!linked) throw forbidden();
   }
-  return { ...event, my_rsvp: my_rsvp(event.id, player_id), can_manage: coach_owns_team(user, event) };
+  const can_rsvp = Boolean(player_id && get('SELECT 1 FROM roster_entries WHERE player_id = ? AND team_id = ? AND left_at IS NULL', player_id, event.team_id));
+  return { ...event, my_rsvp: my_rsvp(event.id, player_id), can_rsvp, can_manage: coach_owns_team(user, event) };
 });
 
 route('POST', '/api/events', ['admin', 'coach'], (ctx) => {
