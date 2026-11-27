@@ -90,8 +90,9 @@ export function MonthCalendar({ view, on_view_change, selected, on_select, week_
           {MONTH_NAMES[view.month - 1]} {view.year}
         </h2>
         <div className="month_controls">
-          <button type="button" className="btn btn_secondary month_today" onClick={() => on_select(today)}>
-            Today
+          <button type="button" className="btn btn_secondary month_today" aria-label="Go to Today" onClick={() => on_select(today)}>
+            <Icon name="calendar" size={18} className="month_today_icon" />
+            <span className="month_today_text">Today</span>
           </button>
           <IconButton label="Previous Month" onClick={() => go_month(-1)}>
             <Icon name="chevron_left" />

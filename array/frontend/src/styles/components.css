@@ -1,7 +1,6 @@
 /* layout */
 .app_header {
-  position: sticky;
-  top: 0;
+  flex: none;
   z-index: 20;
   background: var(--color_surface);
   border-bottom: var(--border_width) solid var(--color_border);
@@ -314,7 +313,8 @@
   padding: var(--space_5);
 }
 .modal_dialog:focus { outline: none; }
-.modal_footer { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space_2); margin-top: var(--space_5); }
+.modal_footer { display: flex; flex-wrap: nowrap; justify-content: stretch; gap: var(--space_2); margin-top: var(--space_5); }
+.modal_footer > * { flex: 1 1 0; min-width: 0; }
 
 /* skeleton */
 .skeleton {
@@ -450,3 +450,33 @@ input::-webkit-contacts-auto-fill-button { visibility: hidden; display: none !im
 .calendar_link:disabled { opacity: 0.4; cursor: not-allowed; }
 @media (prefers-reduced-motion: no-preference) { .calendar { animation: calendar_in 0.12s ease-out; } }
 @keyframes calendar_in { from { opacity: 0; transform: translateY(-4px); } }
+
+/* tables: the wrapper scrolls, never the page */
+.table_wrapper {
+  max-width: 100%;
+  max-height: 70vh;
+  overflow: auto;
+  border: var(--border_width) solid var(--color_border);
+  border-radius: var(--radius_md);
+  background: var(--color_surface);
+}
+.table_wrapper table { width: max-content; min-width: 100%; border-collapse: collapse; }
+.table_wrapper th,
+.table_wrapper td {
+  padding: var(--space_2) var(--space_3);
+  text-align: left;
+  border-bottom: var(--border_width) solid var(--color_border);
+  max-width: 16rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.table_wrapper th {
+  position: sticky;
+  top: 0;
+  background: var(--color_surface_alt);
+  font-weight: var(--weight_bold);
+}
+
+.table_wrapper td[data-align="center"], .table_wrapper th[data-align="center"] { text-align: center; }
+.table_wrapper td[data-align="left"], .table_wrapper th[data-align="left"] { text-align: left; }
