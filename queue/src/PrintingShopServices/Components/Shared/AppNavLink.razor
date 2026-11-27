@@ -1,0 +1,19 @@
+<NavLink href="@Href"
+         Match="@(Exact ? NavLinkMatch.All : NavLinkMatch.Prefix)"
+         class="@CssClass">
+    @ChildContent
+</NavLink>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Href { get; set; } = string.Empty;
+
+    [Parameter]
+    public string CssClass { get; set; } = string.Empty;
+
+    [Parameter]
+    public bool Exact { get; set; }
+
+    [Parameter]
+    public RenderFragment? ChildContent { get; set; }
+}

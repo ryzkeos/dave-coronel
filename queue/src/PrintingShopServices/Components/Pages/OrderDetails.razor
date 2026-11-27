@@ -1,0 +1,363 @@
+@page "/orders/{Id:int}"
+@attribute [Authorize]
+@inject OrderService Orders
+@inject QueueService Queue
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@using System.ComponentModel.DataAnnotations
+
+<PageTitle>Order Details | Printing Shop Services</PageTitle>
+
+<div class="page">
+    @if (Order is null)
+    {
+        <header class="page-head">
+            <div class="page-head__copy">
+                <h1>Order Not Found</h1>
+                <p>The Requested Order Does Not Exist Or Is Not Available To Your Account.</p>
+            </div>
+        </header>
+        <a class="button button--primary" href="/orders">Return To My Orders</a>
+    }
+    else
+    {
+        <header class="page-head">
+            <div class="page-head__copy">
+                <div class="inline-meta">
+                    <span>Order @Order.OrderNumber</span>
+                    <span>Created @Order.CreatedAt.ToLocalTime().ToString("MMM d, yyyy")</span>
+                </div>
+                <h1>@Order.ServiceNameSnapshot</h1>
+                <div class="status-group">
+                    <StatusBadge Value="@Order.Status" />
+                    <StatusBadge Value="@Order.PaymentStatus" />
+                </div>
+            </div>
+            <div class="action-group page-head__actions">
+                <a class="button" href="@($"/api/orders/{Order.Id}/file")">Download File</a>
+                @if ((CanManage || Order.UserId == CurrentUserId) && Order.Status == OrderStatus.Queued)
+                {
+                    <button class="button button--danger" type="button" @onclick="CancelAsync" disabled="@Busy">
+                        @(ConfirmCancel ? "Confirm Cancellation" : "Cancel Order")
+                    </button>
+                }
+                @if (CanManage && Order.Status == OrderStatus.Printing)
+                {
+                    <button class="button button--primary" type="button" @onclick="MarkReadyAsync" disabled="@Busy">Mark Ready</button>
+                }
+                @if (CanClaim && Order.Status == OrderStatus.Ready)
+                {
+                    <button class="button button--primary"
+                            type="button"
+                            @onclick="ClaimAsync"
+                            disabled="@(Busy || !IsPaid)"
+                            title="@(IsPaid ? null : "The Order Must Be Paid Before The Printed File Can Be Claimed.")">
+                        Claim Printed File
+                    </button>
+                }
+            </div>
+        </header>
+
+        @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+        {
+            <div class="notice notice--error" role="alert"><p>@ErrorMessage</p></div>
+        }
+        @if (!string.IsNullOrWhiteSpace(SuccessMessage))
+        {
+            <div class="notice notice--success" role="status"><p>@SuccessMessage</p></div>
+        }
+
+        <div class="split split--sidebar">
+            <div class="stack">
+                <section class="surface" aria-labelledby="file-information-title">
+                    <div class="surface__head">
+                        <h2 id="file-information-title">File Information</h2>
+                    </div>
+                    <div class="surface__body">
+                        <dl class="detail-list">
+                            <div>
+                                <dt>File Name</dt>
+                                <dd>@Order.FileName</dd>
+                            </div>
+                            <div>
+                                <dt>File Size</dt>
+                                <dd>@Formatting.FileSize(Order.FileSizeBytes)</dd>
+                            </div>
+                            <div>
+                                <dt>Content Type</dt>
+                                <dd>@Order.ContentType</dd>
+                            </div>
+                            <div>
+                                <dt>Uploaded By</dt>
+                                <dd>@Order.User.FullName</dd>
+                            </div>
+                            <div>
+                                <dt>Printed File</dt>
+                                <dd>
+                                    <ClaimMarker ClaimedAt="Order.ClaimedAt"
+                                                 ShowTimestamp="true"
+                                                 ShowUnclaimed="true" />
+                                </dd>
+                            </div>
+                            <div class="field--full">
+                                <dt>File Details</dt>
+                                <dd>@(string.IsNullOrWhiteSpace(Order.FileDetails) ? "—" : Order.FileDetails)</dd>
+                            </div>
+                        </dl>
+                        @if (CanClaim && Order.Status == OrderStatus.Ready && !IsPaid)
+                        {
+                            <p class="claim-requirement">Payment Is Required Before This Printed File Can Be Claimed.</p>
+                        }
+                    </div>
+                </section>
+
+                <section class="surface" aria-labelledby="payments-title">
+                    <div class="surface__head">
+                        <h2 id="payments-title">Payments</h2>
+                        <span class="section-head__note">@Formatting.Money(PaidAmount) Paid</span>
+                    </div>
+                    @if (Order.Payments.Count == 0)
+                    {
+                        <EmptyState Title="No Payments Recorded" Message="Payments Will Appear Here When The Order Is Paid." Icon="—" Size="compact" />
+                    }
+                    else
+                    {
+                        <div class="table-wrap table-wrap--borderless" role="region" aria-label="Payments" tabindex="0">
+                            <table>
+                                <caption class="sr-only">Payments</caption>
+                                <thead>
+                                    <tr>
+                                        <th scope="col">Reference</th>
+                                        <th scope="col" class="cell-center">Date</th>
+                                        <th scope="col" class="cell-center">Method</th>
+                                        <th scope="col" class="cell-number">Amount</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var payment in Order.Payments.OrderByDescending(x => x.CreatedAt))
+                                    {
+                                        <tr @key="payment.Id">
+                                            <td>@(string.IsNullOrWhiteSpace(payment.Reference) ? "—" : payment.Reference)</td>
+                                            <td class="cell-center">@payment.CreatedAt.ToLocalTime().ToString("MMM d, yyyy")</td>
+                                            <td class="cell-center">@payment.Method</td>
+                                            <td class="cell-number">@Formatting.Money(payment.AmountCents)</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                </section>
+            </div>
+
+            <aside class="stack">
+                <section class="surface" aria-labelledby="order-summary-title">
+                    <div class="surface__head">
+                        <h2 id="order-summary-title">Order Summary</h2>
+                    </div>
+                    <div class="surface__body stack">
+                        <dl class="detail-list">
+                            <div>
+                                <dt>Copies</dt>
+                                <dd>@Order.Copies</dd>
+                            </div>
+                            <div>
+                                <dt>Usage Type</dt>
+                                <dd>@Order.UsageTypeNameSnapshot</dd>
+                            </div>
+                            <div>
+                                <dt>Printer</dt>
+                                <dd>@Order.Printer.Name</dd>
+                            </div>
+                            <div>
+                                <dt>Price Per Copy</dt>
+                                <dd>@Formatting.Money(Order.UnitPriceCents)</dd>
+                            </div>
+                            <div>
+                                <dt>Total</dt>
+                                <dd><strong>@Formatting.Money(Order.TotalPriceCents)</strong></dd>
+                            </div>
+                            <div>
+                                <dt>Outstanding</dt>
+                                <dd>@Formatting.Money(Math.Max(0, Order.TotalPriceCents - PaidAmount))</dd>
+                            </div>
+                        </dl>
+                    </div>
+                </section>
+
+                @if (CanManage && Order.Status != OrderStatus.Cancelled && Order.Status != OrderStatus.Completed)
+                {
+                    <section class="surface" aria-labelledby="record-payment-title">
+                        <div class="surface__head">
+                            <h2 id="record-payment-title">Record Payment</h2>
+                        </div>
+                        <div class="surface__body">
+                            <EditForm Model="PaymentForm" OnValidSubmit="RecordPaymentAsync" FormName="@($"record-payment-{Order.Id}")">
+                                <DataAnnotationsValidator />
+                                <div class="form">
+                                    <div class="field">
+                                        <label for="payment-amount">Amount</label>
+                                        <InputNumber id="payment-amount" class="input" @bind-Value="PaymentForm.Amount" min="0.01" step="0.01" />
+                                        <ValidationMessage For="@(() => PaymentForm.Amount)" />
+                                    </div>
+                                    <div class="field">
+                                        <label for="payment-method">Payment Method</label>
+                                        <InputSelect id="payment-method" class="select" @bind-Value="PaymentForm.Method">
+                                            @foreach (var method in Enum.GetValues<PaymentMethod>())
+                                            {
+                                                <option value="@method">@method</option>
+                                            }
+                                        </InputSelect>
+                                    </div>
+                                    <div class="field">
+                                        <label for="payment-reference">Reference</label>
+                                        <InputText id="payment-reference" class="input" @bind-Value="PaymentForm.Reference" />
+                                    </div>
+                                    <button class="button button--primary button--wide" type="submit" disabled="@Busy">
+                                        @(Busy ? "Recording Payment..." : "Record Payment")
+                                    </button>
+                                </div>
+                            </EditForm>
+                        </div>
+                    </section>
+                }
+            </aside>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    [SupplyParameterFromQuery]
+    public bool Created { get; set; }
+
+    private PrintOrder? Order { get; set; }
+    private int CurrentUserId { get; set; }
+    private bool CanManage { get; set; }
+    private bool Busy { get; set; }
+    private bool ConfirmCancel { get; set; }
+    private string? ErrorMessage { get; set; }
+    private string? SuccessMessage { get; set; }
+    private PaymentFormModel PaymentForm { get; set; } = new();
+
+    private int PaidAmount => Order is null ? 0 : OrderService.GetPaidAmount(Order);
+
+    private bool CanClaim => Order is not null && (Order.UserId == CurrentUserId || CanManage);
+
+    private bool IsPaid => Order is not null &&
+        Order.PaymentStatus == PaymentStatus.Paid &&
+        PaidAmount >= Order.TotalPriceCents;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var authenticationState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        CurrentUserId = int.TryParse(authenticationState.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out var userId)
+            ? userId
+            : 0;
+        CanManage = authenticationState.User.IsInRole(UserRole.Staff.ToString()) || authenticationState.User.IsInRole(UserRole.Admin.ToString());
+
+        Order = await Orders.GetOrderAsync(Id, CanManage ? null : CurrentUserId);
+        if (Order is not null)
+        {
+            PaymentForm.Amount = Math.Max(0, Order.TotalPriceCents - PaidAmount) / 100m;
+        }
+
+        SuccessMessage = Created ? "The Order Was Submitted And Added To Its Printer Queue." : SuccessMessage;
+    }
+
+    private async Task MarkReadyAsync()
+    {
+        var result = await Queue.MarkReadyAsync(Id, CurrentUserId);
+        await ApplyQueueResultAsync(result, "The Order Is Ready For Collection.");
+    }
+
+    private async Task ClaimAsync()
+    {
+        if (Busy)
+        {
+            return;
+        }
+
+        Busy = true;
+        ErrorMessage = null;
+        try
+        {
+            var result = await Queue.ClaimPrintedFileAsync(Id, CurrentUserId);
+            await ApplyQueueResultAsync(result, "The Printed File Was Claimed.");
+        }
+        finally
+        {
+            Busy = false;
+        }
+    }
+
+    private async Task CancelAsync()
+    {
+        if (!ConfirmCancel)
+        {
+            ConfirmCancel = true;
+            return;
+        }
+
+        var result = await Queue.CancelAsync(Id, CurrentUserId);
+        await ApplyQueueResultAsync(result, "The Order Was Cancelled.");
+    }
+
+    private async Task RecordPaymentAsync()
+    {
+        Busy = true;
+        ErrorMessage = null;
+        try
+        {
+            var amountCents = checked((int)Math.Round(PaymentForm.Amount * 100m));
+            var result = await Orders.RecordPaymentAsync(
+                Id,
+                amountCents,
+                PaymentForm.Method,
+                PaymentForm.Reference,
+                CurrentUserId);
+            if (!result.Succeeded)
+            {
+                ErrorMessage = result.Error;
+                return;
+            }
+
+            SuccessMessage = "The Payment Was Recorded.";
+            Order = await Orders.GetOrderAsync(Id, CanManage ? null : CurrentUserId);
+            PaymentForm.Amount = Math.Max(0, Order!.TotalPriceCents - PaidAmount) / 100m;
+        }
+        catch (OverflowException)
+        {
+            ErrorMessage = "The Payment Amount Is Outside The Supported Range.";
+        }
+        finally
+        {
+            Busy = false;
+        }
+    }
+
+    private async Task ApplyQueueResultAsync(OperationResult result, string successMessage)
+    {
+        if (!result.Succeeded)
+        {
+            ErrorMessage = result.Error;
+            return;
+        }
+
+        SuccessMessage = successMessage;
+        ConfirmCancel = false;
+        Order = await Orders.GetOrderAsync(Id, CanManage ? null : CurrentUserId);
+    }
+
+    private sealed class PaymentFormModel
+    {
+        [Range(0.01, 1_000_000, ErrorMessage = "Enter A Valid Payment Amount.")]
+        public decimal Amount { get; set; }
+
+        public PaymentMethod Method { get; set; } = PaymentMethod.Cash;
+
+        [StringLength(120, ErrorMessage = "Reference Must Be 120 Characters Or Fewer.")]
+        public string? Reference { get; set; }
+    }
+}

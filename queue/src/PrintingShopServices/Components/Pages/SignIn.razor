@@ -1,0 +1,133 @@
+@page "/sign-in"
+@attribute [AllowAnonymous]
+@inject IJSRuntime JS
+@inject NavigationManager Navigation
+@using System.ComponentModel.DataAnnotations
+
+<PageTitle>Sign In | Printing Shop Services</PageTitle>
+
+<div class="auth-page">
+    <section class="auth-shell" aria-labelledby="sign-in-title">
+        <div class="auth-shell__head">
+            <h1 id="sign-in-title">Sign In</h1>
+            <p>Access Your Printing Orders And Account.</p>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+        {
+            <div class="notice notice--error" role="alert">
+                <p>@ErrorMessage</p>
+            </div>
+        }
+
+        <EditForm Model="Model" OnValidSubmit="SignInAsync" FormName="sign-in">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+
+            <div class="form">
+                <div class="field">
+                    <label for="sign-in-email">Email Address</label>
+                    <InputText id="sign-in-email" class="input" @bind-Value="Model.Email" autocomplete="email" />
+                    <ValidationMessage For="@(() => Model.Email)" />
+                </div>
+
+                <div class="field">
+                    <label for="sign-in-password">Password</label>
+                    <PasswordInput Id="sign-in-password"
+                                   @bind-Value="Model.Password"
+                                   Autocomplete="current-password">
+                        <HelpContent>
+                            <p>Enter Your Account Password. Passwords Are Case-Sensitive.</p>
+                        </HelpContent>
+                    </PasswordInput>
+                    <ValidationMessage For="@(() => Model.Password)" />
+                </div>
+
+                <div class="action-group form-actions auth-form__actions">
+                    <button class="button button--primary" type="submit" disabled="@Busy">
+                        @(Busy ? "Signing In..." : "Sign In")
+                    </button>
+                </div>
+            </div>
+        </EditForm>
+
+        <p class="auth-switch">
+            Need An Account? <a href="@RegisterUrl">Register</a>
+        </p>
+    </section>
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    public string? ReturnUrl { get; set; }
+
+    private SignInModel Model { get; set; } = new();
+    private string? ErrorMessage { get; set; }
+    private bool Busy { get; set; }
+
+    private string RegisterUrl => string.IsNullOrWhiteSpace(ReturnUrl)
+        ? "/register"
+        : $"/register?returnUrl={Uri.EscapeDataString(ReturnUrl)}";
+
+    private async Task SignInAsync()
+    {
+        if (Busy)
+        {
+            return;
+        }
+
+        Busy = true;
+        ErrorMessage = null;
+        try
+        {
+            var result = await JS.InvokeAsync<JsAuthResult>(
+                "printingShopAuth.postJson",
+                $"{Navigation.BaseUri}api/auth/login",
+                new LoginRequest(Model.Email, Model.Password));
+            if (!result.Ok)
+            {
+                ErrorMessage = result.Error ?? "Email Or Password Is Not Correct.";
+                return;
+            }
+
+            Navigation.NavigateTo(GetSafeReturnUrl(), forceLoad: true);
+        }
+        catch (HttpRequestException)
+        {
+            ErrorMessage = "The Sign In Service Is Unavailable. Try Again.";
+        }
+        finally
+        {
+            Busy = false;
+        }
+    }
+
+    private string GetSafeReturnUrl()
+    {
+        if (string.IsNullOrWhiteSpace(ReturnUrl) ||
+            !ReturnUrl.StartsWith('/') ||
+            ReturnUrl.StartsWith("//") ||
+            ReturnUrl.StartsWith("/sign-in", StringComparison.OrdinalIgnoreCase))
+        {
+            return "/";
+        }
+
+        return ReturnUrl;
+    }
+
+    private sealed class JsAuthResult
+    {
+        public bool Ok { get; set; }
+        public string? Error { get; set; }
+    }
+
+    private sealed class SignInModel
+    {
+        [Required(ErrorMessage = "Email Address Is Required.")]
+        [EmailAddress(ErrorMessage = "Enter A Valid Email Address.")]
+        public string Email { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Password Is Required.")]
+        public string Password { get; set; } = string.Empty;
+    }
+}

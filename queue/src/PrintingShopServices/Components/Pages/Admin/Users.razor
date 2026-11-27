@@ -1,0 +1,212 @@
+@page "/admin/users"
+@attribute [Authorize(Roles = "Admin")]
+@inject CatalogService CatalogService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@using System.ComponentModel.DataAnnotations
+
+<PageTitle>Users | Printing Shop Services</PageTitle>
+
+<div class="page page--wide">
+    <header class="page-head">
+        <div class="page-head__copy">
+            <h1>Users</h1>
+            <p>Review Registered Accounts, Change Access Roles, And Disable Accounts Without Deleting Their Order History.</p>
+        </div>
+    </header>
+
+    @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+    {
+        <div class="notice notice--error" role="alert"><p>@ErrorMessage</p></div>
+    }
+    @if (!string.IsNullOrWhiteSpace(SuccessMessage))
+    {
+        <div class="notice notice--success" role="status"><p>@SuccessMessage</p></div>
+    }
+
+    <div class="split split--sidebar">
+        <section class="surface" aria-labelledby="users-title">
+            <div class="surface__head">
+                <h2 id="users-title">Registered Users</h2>
+                <span class="section-head__note">@UserItems.Count Accounts</span>
+            </div>
+            @if (UserItems.Count == 0)
+            {
+                <EmptyState Title="No Users Yet" Message="Registered Accounts Will Appear Here." Icon="0" Size="compact" />
+            }
+            else
+            {
+                <div class="table-wrap table-wrap--borderless" role="region" aria-label="Registered Users" tabindex="0">
+                    <table>
+                        <caption class="sr-only">Registered Users</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">User</th>
+                                <th scope="col" class="cell-center">Role</th>
+                                <th scope="col" class="cell-center">Status</th>
+                                <th scope="col" class="cell-number">Orders</th>
+                                <th scope="col" class="cell-actions">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var user in UserItems)
+                            {
+                                <tr @key="user.Id">
+                                    <td>
+                                        <span class="table-primary">@user.FullName</span>
+                                        <span class="table-secondary">@user.Email</span>
+                                    </td>
+                                    <td class="cell-center"><StatusBadge Value="@user.Role" /></td>
+                                    <td class="cell-center"><StatusBadge Value="@(user.IsActive ? "Active" : "Disabled")" /></td>
+                                    <td class="cell-number">@user.OrderCount</td>
+                                    <td class="cell-actions">
+                                        <button class="button button--small" type="button" @onclick="() => BeginEditUser(user)">Edit</button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+
+        <aside class="surface catalog-editor" aria-labelledby="user-editor-title">
+            <div class="surface__head">
+                <h2 id="user-editor-title">@(EditingUserId is null ? "Select A User" : "Edit User")</h2>
+            </div>
+            <div class="surface__body">
+                @if (EditingUserId is null)
+                {
+                    <EmptyState Title="No User Selected" Message="Choose Edit On An Account To Review Its Access." Icon="—" Size="compact" Alignment="center" />
+                }
+                else
+                {
+                    <EditForm Model="UserForm" OnValidSubmit="SaveUserAsync" FormName="user-editor">
+                        <div class="form">
+                            <div class="form-grid">
+                                <div class="field">
+                                    <label for="user-name">Full Name</label>
+                                    <InputText id="user-name" class="input" @bind-Value="UserForm.FullName" />
+                                </div>
+                                <div class="field">
+                                    <label for="user-email">Email Address</label>
+                                    <InputText id="user-email" class="input" type="email" @bind-Value="UserForm.Email" />
+                                </div>
+                            </div>
+                            <div class="field">
+                                <label for="user-role">Role</label>
+                                <InputSelect id="user-role" class="select" @bind-Value="UserForm.Role">
+                                    @foreach (var role in Enum.GetValues<UserRole>())
+                                    {
+                                        <option value="@role">@role</option>
+                                    }
+                                </InputSelect>
+                            </div>
+                            <label class="check-field">
+                                <InputCheckbox @bind-Value="UserForm.IsActive" />
+                                Account Is Active
+                            </label>
+                            <div class="action-group form-actions">
+                                <button class="button" type="button" @onclick="ClearEditor">Cancel</button>
+                                <button class="button button--primary" type="submit" disabled="@Busy">
+                                    @(Busy ? "Saving User..." : "Save User")
+                                </button>
+                            </div>
+                        </div>
+                    </EditForm>
+                }
+            </div>
+        </aside>
+    </div>
+</div>
+
+@code {
+    private IReadOnlyList<UserCatalogItem> UserItems { get; set; } = Array.Empty<UserCatalogItem>();
+    private UserCatalogItem? EditingUser { get; set; }
+    private UserFormModel UserForm { get; set; } = new();
+    private int? EditingUserId { get; set; }
+    private int CurrentUserId { get; set; }
+    private bool Busy { get; set; }
+    private string? ErrorMessage { get; set; }
+    private string? SuccessMessage { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authenticationState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        CurrentUserId = int.TryParse(authenticationState.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out var userId)
+            ? userId
+            : 0;
+        UserItems = await CatalogService.GetUsersAsync();
+    }
+
+    private void BeginEditUser(UserCatalogItem user)
+    {
+        EditingUser = user;
+        EditingUserId = user.Id;
+        UserForm = new UserFormModel
+        {
+            FullName = user.FullName,
+            Email = user.Email,
+            Role = user.Role,
+            IsActive = user.IsActive
+        };
+        ErrorMessage = null;
+    }
+
+    private void ClearEditor()
+    {
+        EditingUser = null;
+        EditingUserId = null;
+        UserForm = new UserFormModel();
+    }
+
+    private async Task SaveUserAsync()
+    {
+        if (EditingUserId is not int userId)
+        {
+            return;
+        }
+
+        Busy = true;
+        ErrorMessage = null;
+        SuccessMessage = null;
+        try
+        {
+            var result = await CatalogService.UpdateUserAsync(
+                userId,
+                UserForm.FullName,
+                UserForm.Email,
+                UserForm.Role,
+                UserForm.IsActive,
+                CurrentUserId);
+            if (!result.Succeeded)
+            {
+                ErrorMessage = result.Error;
+                return;
+            }
+
+            SuccessMessage = "The User Access Was Updated.";
+            ClearEditor();
+            UserItems = await CatalogService.GetUsersAsync();
+        }
+        finally
+        {
+            Busy = false;
+        }
+    }
+
+    private sealed class UserFormModel
+    {
+        [Required(ErrorMessage = "Full Name Is Required.")]
+        [StringLength(120, ErrorMessage = "Full Name Must Be 120 Characters Or Fewer.")]
+        public string FullName { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Email Address Is Required.")]
+        [EmailAddress(ErrorMessage = "Enter A Valid Email Address.")]
+        [StringLength(320, ErrorMessage = "Email Address Must Be 320 Characters Or Fewer.")]
+        public string Email { get; set; } = string.Empty;
+
+        public UserRole Role { get; set; } = UserRole.Customer;
+
+        public bool IsActive { get; set; } = true;
+    }
+}

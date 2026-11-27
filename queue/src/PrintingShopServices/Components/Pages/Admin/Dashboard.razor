@@ -1,0 +1,125 @@
+@page "/admin"
+@attribute [Authorize(Policy = "StaffOnly")]
+@inject DashboardService DashboardService
+
+<PageTitle>Admin Dashboard | Printing Shop Services</PageTitle>
+
+<div class="page page--wide">
+    <header class="page-head">
+        <div class="page-head__copy">
+            <h1>Operations Dashboard</h1>
+            <p>Income, Outstanding Work, Queue Activity, And Printer Utilization In One View.</p>
+        </div>
+        <div class="action-group page-head__actions">
+            <a class="button button--primary" href="/admin/queue">Open Queue Board</a>
+        </div>
+    </header>
+
+    @if (Summary is not null)
+    {
+        <section aria-label="Business Summary">
+            <div class="metric-grid">
+                <MetricCard Label="Income (PHP)" Value="@Formatting.MoneyAmount(Summary.IncomeCents)" Note="Paid Charges Less Refunds" />
+                <MetricCard Label="Outstanding Value (PHP)" Value="@Formatting.MoneyAmount(Summary.OutstandingValueCents)" Note="Open Order Value" />
+                <MetricCard Label="Outstanding Work" Value="@Summary.OutstandingOrders.ToString()" Note="Orders Still In Progress" />
+                <MetricCard Label="Queued Jobs" Value="@Summary.QueuedJobs.ToString()" Note="Waiting Across All Printers" />
+                <MetricCard Label="Printing Now" Value="@Summary.PrintingJobs.ToString()" Note="Jobs On Active Printers" />
+                <MetricCard Label="Ready Orders" Value="@Summary.ReadyOrders.ToString()" Note="Waiting For Collection" />
+            </div>
+        </section>
+
+        <div class="section split split--sidebar">
+            <section class="surface" aria-labelledby="printer-usage-title">
+                <div class="surface__head">
+                    <h2 id="printer-usage-title">Printer Usage</h2>
+                    <span class="section-head__note">@Summary.PrinterUsage.Count Printers</span>
+                </div>
+                @if (Summary.PrinterUsage.Count == 0)
+                {
+                    <EmptyState Title="No Printers Available" Message="Add A Printer To Begin Tracking Queue Activity." Icon="0" Size="compact" />
+                }
+                else
+                {
+                    <div class="table-wrap table-wrap--borderless" role="region" aria-label="Printer Usage" tabindex="0">
+                        <table>
+                            <caption class="sr-only">Printer Usage</caption>
+                            <thead>
+                                <tr>
+                                    <th scope="col">Printer</th>
+                                    <th scope="col" class="cell-center">Usage Type</th>
+                                    <th scope="col" class="cell-number">Queued</th>
+                                    <th scope="col" class="cell-number">Completed</th>
+                                    <th scope="col" class="cell-number">Completed Value</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var usage in Summary.PrinterUsage)
+                                {
+                                    <tr @key="usage.PrinterId">
+                                        <td>
+                                            <span class="table-primary">@usage.PrinterName</span>
+                                            <div class="progress" aria-label="@($"{usage.CompletedJobs} Completed Jobs")">
+                                                <div class="progress__bar @GetProgressClass(usage)" style="@GetProgressWidth(usage)"></div>
+                                            </div>
+                                        </td>
+                                        <td class="cell-center">@usage.UsageTypeName</td>
+                                        <td class="cell-number">@usage.QueuedJobs</td>
+                                        <td class="cell-number">@usage.CompletedJobs</td>
+                                        <td class="cell-number">@Formatting.Money(usage.CompletedValueCents)</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </section>
+
+            <aside class="surface" aria-labelledby="activity-title">
+                <div class="surface__head">
+                    <h2 id="activity-title">Recent Activity</h2>
+                    <span class="section-head__note">@Summary.Customers Customers</span>
+                </div>
+                <div class="surface__body">
+                    @if (Summary.RecentActivity.Count == 0)
+                    {
+                        <EmptyState Title="No Activity Yet" Message="Queue And Order Changes Will Appear Here." Icon="—" Size="compact" />
+                    }
+                    else
+                    {
+                        <ul class="activity-list">
+                            @foreach (var activity in Summary.RecentActivity)
+                            {
+                                <li @key="activity.Id">
+                                    <span>@activity.Message</span>
+                                    <span class="activity-list__meta">
+                                        @(activity.UserName ?? "System") · @activity.CreatedAt.ToLocalTime().ToString("MMM d, h:mm tt")
+                                    </span>
+                                </li>
+                            }
+                        </ul>
+                    }
+                </div>
+            </aside>
+        </div>
+    }
+</div>
+
+@code {
+    private AdminDashboardSummary? Summary { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        Summary = await DashboardService.GetAdminSummaryAsync();
+    }
+
+    private string GetProgressWidth(PrinterUsageView usage)
+    {
+        var maximum = Summary?.PrinterUsage.Max(x => x.CompletedJobs) ?? 0;
+        var width = maximum == 0 ? 0 : Math.Round(usage.CompletedJobs * 100d / maximum);
+        return $"width:{Math.Max(width, usage.CompletedJobs > 0 ? 2 : 0)}%";
+    }
+
+    private string GetProgressClass(PrinterUsageView usage) => usage.QueuedJobs > usage.CompletedJobs
+        ? "progress__bar--accent"
+        : string.Empty;
+}

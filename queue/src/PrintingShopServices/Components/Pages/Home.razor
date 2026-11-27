@@ -1,0 +1,71 @@
+﻿@page "/"
+@attribute [Authorize]
+@inject DashboardService Dashboard
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<PageTitle>Dashboard | Printing Shop Services</PageTitle>
+
+<div class="page">
+    <header class="page-head">
+        <div class="page-head__copy">
+            <h1>Dashboard</h1>
+            <p>Track Active Print Work, Ready Orders, And Your Printing History.</p>
+        </div>
+        <div class="action-group page-head__actions">
+            <a class="button button--primary" href="/orders/new">Create Order</a>
+        </div>
+    </header>
+
+    @if (Summary is not null)
+    {
+        <section aria-label="Order Summary">
+            <div class="metric-grid">
+                <MetricCard Label="Active Orders" Value="@Summary.ActiveOrders.ToString()" Note="Queued Or Printing" />
+                <MetricCard Label="Ready For Collection" Value="@Summary.ReadyOrders.ToString()" Note="Completed Printing" />
+                <MetricCard Label="Completed Orders" Value="@Summary.CompletedOrders.ToString()" Note="Finished And Closed" />
+                <MetricCard Label="Total Paid (PHP)" Value="@Formatting.MoneyAmount(Summary.TotalSpentCents)" Note="Across All Orders" />
+            </div>
+        </section>
+
+        <section class="section" aria-labelledby="recent-orders-title">
+            <div class="section-head">
+                <h2 id="recent-orders-title">Recent Orders</h2>
+                <a href="/orders">View All Orders</a>
+            </div>
+
+            @if (Summary.RecentOrders.Count == 0)
+            {
+                <div class="surface">
+                    <EmptyState Title="No Orders Yet" Message="Create Your First Print Order To See It Here." Icon="0">
+                        <Action>
+                            <a class="button button--primary" href="/orders/new">Create Order</a>
+                        </Action>
+                    </EmptyState>
+                </div>
+            }
+            else
+            {
+                <ul class="order-card-grid" aria-label="Recent Orders">
+                    @foreach (var order in Summary.RecentOrders)
+                    {
+                        <OrderCard @key="order.Id" Order="order" />
+                    }
+                </ul>
+            }
+        </section>
+    }
+</div>
+
+@code {
+    private CustomerDashboardSummary? Summary { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authenticationState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var userIdValue = authenticationState.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        if (int.TryParse(userIdValue, out var userId))
+        {
+            Summary = await Dashboard.GetCustomerSummaryAsync(userId);
+        }
+    }
+}

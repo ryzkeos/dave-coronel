@@ -1,0 +1,53 @@
+<div class="upload-control" role="group" aria-labelledby="@($"{Id}-label")">
+    <div class="upload-control__content">
+        <AppIcon Name="upload" CssClass="upload-control__icon" />
+        <div class="upload-control__copy">
+            <strong id="@($"{Id}-label")" class="upload-control__label">@Label</strong>
+            @if (string.IsNullOrWhiteSpace(FileSummary))
+            {
+                <span id="@($"{Id}-description")" class="upload-control__description">@Description</span>
+            }
+            else
+            {
+                <span class="upload-control__summary" aria-live="polite">@FileSummary</span>
+            }
+        </div>
+    </div>
+
+    <label class="button upload-control__action" for="@Id">@ActionLabel</label>
+
+    <InputFile id="@Id"
+               class="sr-only"
+               OnChange="HandleFileSelected"
+               accept="@Accept"
+               aria-label="@Label"
+               aria-describedby="@(string.IsNullOrWhiteSpace(FileSummary) ? $"{Id}-description" : null)" />
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Id { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string Description { get; set; } = string.Empty;
+
+    [Parameter]
+    public string? FileSummary { get; set; }
+
+    [Parameter]
+    public string ActionLabel { get; set; } = "Choose File";
+
+    [Parameter, EditorRequired]
+    public string Accept { get; set; } = string.Empty;
+
+    [Parameter]
+    public EventCallback<InputFileChangeEventArgs> OnChange { get; set; }
+
+    private Task HandleFileSelected(InputFileChangeEventArgs args)
+    {
+        return OnChange.InvokeAsync(args);
+    }
+}
