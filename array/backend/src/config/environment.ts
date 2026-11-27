@@ -1,0 +1,27 @@
+import { z } from "zod";
+
+const environment_schema = z.object({
+  PORT: z.coerce.number().int().positive().default(4003),
+  HOST: z.string().min(1).default("0.0.0.0"),
+  DATABASE_PATH: z.string().min(1).default("./data/array.sqlite"),
+  FRONTEND_ORIGIN: z.string().min(1).default("http://localhost:6003"),
+  COOKIE_NAME: z.string().min(1).default("array_session"),
+  SESSION_TTL_HOURS: z.coerce.number().positive().default(24),
+  SEED_DEMO_EMAIL: z.string().email().default("demo@example.com"),
+  SEED_DEMO_PASSWORD: z.string().min(8).default("demo_pass_1"),
+});
+
+export type Environment = z.infer<typeof environment_schema>;
+
+export function load_environment(
+  source: Record<string, string | undefined> = process.env,
+): Environment {
+  const parsed = environment_schema.safeParse(source);
+  if (!parsed.success) {
+    const issues = parsed.error.issues
+      .map((issue) => `${issue.path.join(".")}: ${issue.message}`)
+      .join("; ");
+    throw new Error(`invalid environment: ${issues}`);
+  }
+  return parsed.data;
+}
