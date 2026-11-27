@@ -8,5 +8,5 @@ const db = open_database(env.DATABASE_PATH);
 const app = create_app({ db, env });
 
 app.listen(env.PORT, env.HOST, () => {
-  console.log(`array backend listening on http://${env.HOST}:${env.PORT}`);
+  console.log(`dayline backend listening on http://${env.HOST}:${env.PORT}`);
 });

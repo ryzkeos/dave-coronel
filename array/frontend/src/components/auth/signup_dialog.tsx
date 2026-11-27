@@ -58,8 +58,8 @@ export function SignupDialog({ onClose }: { onClose: () => void }) {
 
   return (
     <>
-      <Modal open title="Array" onClose={onClose} blur centered>
-        <AuthSubtext>Create Your Account</AuthSubtext>
+      <Modal open title="Sign Up" onClose={onClose} blur centered>
+        <AuthSubtext>Create Your Free Account</AuthSubtext>
         <form className="auth_form" onSubmit={submit} noValidate>
           {form_error ? <Banner kind="danger">{form_error}</Banner> : null}
           <div className="field_row">

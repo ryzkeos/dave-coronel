@@ -40,7 +40,7 @@ export function MainLayout() {
           <div className="app_header_inner">
             <Link to="/" className="brand_link">
               <Icon name="calendar" size={24} />
-              <span className="brand_text">Array</span>
+              <span className="brand_text">Dayline</span>
             </Link>
             <div className="app_header_actions">
               <ThemeToggle />
