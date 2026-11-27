@@ -1,0 +1,364 @@
+@page "/admin/catalog"
+@attribute [Authorize(Roles = "Admin")]
+@inject CatalogService CatalogService
+@using System.ComponentModel.DataAnnotations
+
+<PageTitle>Service Catalog | Printing Shop Services</PageTitle>
+
+<div class="page page--wide">
+    <header class="page-head">
+        <div class="page-head__copy">
+            <h1>Service Catalog</h1>
+            <p>Manage Print Services, Usage Types, And Current Prices. Existing Orders Keep Their Original Price Snapshot.</p>
+        </div>
+        <div class="action-group page-head__actions">
+            <button class="button button--primary" type="button" @onclick="BeginCreateService">Add Service</button>
+        </div>
+    </header>
+
+    @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+    {
+        <div class="notice notice--error" role="alert"><p>@ErrorMessage</p></div>
+    }
+    @if (!string.IsNullOrWhiteSpace(SuccessMessage))
+    {
+        <div class="notice notice--success" role="status"><p>@SuccessMessage</p></div>
+    }
+
+    <div class="split split--sidebar">
+        <section class="surface" aria-labelledby="services-title">
+            <div class="surface__head">
+                <h2 id="services-title">Print Services</h2>
+                <span class="section-head__note">@ServiceItems.Count Services</span>
+            </div>
+            @if (ServiceItems.Count == 0)
+            {
+                <EmptyState Title="No Services Yet" Message="Add A Print Service To Start Accepting Orders." Icon="0" Size="compact" />
+            }
+            else
+            {
+                <div class="table-wrap table-wrap--borderless" role="region" aria-label="Print Services" tabindex="0">
+                    <table>
+                        <caption class="sr-only">Print Services</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Service</th>
+                                <th scope="col" class="cell-center">Usage Type</th>
+                                <th scope="col" class="cell-number">Price</th>
+                                <th scope="col" class="cell-center">Status</th>
+                                <th scope="col" class="cell-actions">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var service in ServiceItems)
+                            {
+                                <tr @key="service.Id">
+                                    <td>
+                                        <span class="table-primary">@service.Name</span>
+                                        @if (!string.IsNullOrWhiteSpace(service.Description))
+                                        {
+                                            <span class="table-secondary">@service.Description</span>
+                                        }
+                                    </td>
+                                    <td class="cell-center">@service.UsageTypeName</td>
+                                    <td class="cell-number">@Formatting.Money(service.BasePriceCents)</td>
+                                    <td class="cell-center"><StatusBadge Value="@(service.IsActive ? "Available" : "Unavailable")" /></td>
+                                    <td class="cell-actions">
+                                        <button class="button button--small" type="button" @onclick="() => BeginEditService(service)">Edit</button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+
+        <aside class="surface catalog-editor" aria-labelledby="service-editor-title">
+            <div class="surface__head">
+                <h2 id="service-editor-title">@(EditingServiceId is null ? "Add Service" : "Edit Service")</h2>
+            </div>
+            <div class="surface__body">
+                <EditForm Model="ServiceForm" OnValidSubmit="SaveServiceAsync" FormName="service-catalog-editor">
+                    <DataAnnotationsValidator />
+                    <div class="form">
+                        <div class="field">
+                            <label for="service-name">Service Name</label>
+                            <InputText id="service-name" class="input" @bind-Value="ServiceForm.Name" />
+                            <ValidationMessage For="@(() => ServiceForm.Name)" />
+                        </div>
+                        <div class="field">
+                            <label for="service-usage">Usage Type</label>
+                            <InputSelect id="service-usage" class="select" @bind-Value="ServiceForm.UsageTypeId">
+                                <option value="0">Select A Usage Type</option>
+                                @foreach (var usageType in UsageTypes.Where(x => x.IsActive || x.Id == ServiceForm.UsageTypeId))
+                                {
+                                    <option value="@usageType.Id">@usageType.Name</option>
+                                }
+                            </InputSelect>
+                            <ValidationMessage For="@(() => ServiceForm.UsageTypeId)" />
+                        </div>
+                        <div class="field">
+                            <label for="service-price">Price Per Copy</label>
+                            <InputNumber id="service-price" class="input" @bind-Value="ServiceForm.Price" min="0" step="0.01" />
+                            <p class="field__hint">Enter The Price In PHP. Orders Save This Value When They Are Submitted.</p>
+                            <ValidationMessage For="@(() => ServiceForm.Price)" />
+                        </div>
+                        <div class="field">
+                            <label for="service-description">Description</label>
+                            <InputTextArea id="service-description" class="textarea" @bind-Value="ServiceForm.Description" />
+                            <ValidationMessage For="@(() => ServiceForm.Description)" />
+                        </div>
+                        <label class="check-field">
+                            <InputCheckbox @bind-Value="ServiceForm.IsActive" />
+                            Available For New Orders
+                        </label>
+                        <div class="action-group form-actions">
+                            @if (EditingServiceId is not null)
+                            {
+                                <button class="button" type="button" @onclick="BeginCreateService">Cancel Edit</button>
+                            }
+                            <button class="button button--primary" type="submit" disabled="@Busy">
+                                @(Busy ? "Saving Service..." : "Save Service")
+                            </button>
+                        </div>
+                    </div>
+                </EditForm>
+            </div>
+        </aside>
+    </div>
+
+    <section class="section surface" aria-labelledby="usage-types-title">
+        <div class="surface__head">
+            <h2 id="usage-types-title">Usage Types</h2>
+            <span class="section-head__note">@UsageTypes.Count Usage Types</span>
+        </div>
+        <div class="surface__body split split--sidebar">
+            <div class="table-wrap table-wrap--borderless" role="region" aria-label="Usage Types" tabindex="0">
+                <table>
+                    <caption class="sr-only">Usage Types</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Usage Type</th>
+                            <th scope="col" class="cell-number">Services</th>
+                            <th scope="col" class="cell-number">Printers</th>
+                            <th scope="col" class="cell-center">Status</th>
+                            <th scope="col" class="cell-actions">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var usageType in UsageTypes)
+                        {
+                            <tr @key="usageType.Id">
+                                <td>
+                                    <span class="table-primary">@usageType.Name</span>
+                                    @if (!string.IsNullOrWhiteSpace(usageType.Description))
+                                    {
+                                        <span class="table-secondary">@usageType.Description</span>
+                                    }
+                                </td>
+                                <td class="cell-number">@usageType.ServiceCount</td>
+                                <td class="cell-number">@usageType.PrinterCount</td>
+                                <td class="cell-center"><StatusBadge Value="@(usageType.IsActive ? "Available" : "Unavailable")" /></td>
+                                <td class="cell-actions">
+                                    <button class="button button--small" type="button" @onclick="() => ToggleUsageTypeAsync(usageType)" disabled="@Busy">
+                                        @(usageType.IsActive ? "Deactivate" : "Activate")
+                                    </button>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="usage-editor">
+                <h3>Add Usage Type</h3>
+                <div>
+                    <EditForm Model="UsageTypeForm" OnValidSubmit="CreateUsageTypeAsync" FormName="usage-type-editor">
+                        <DataAnnotationsValidator />
+                        <div class="form">
+                            <div class="field">
+                                <label for="usage-name">Usage Type Name</label>
+                                <InputText id="usage-name" class="input" @bind-Value="UsageTypeForm.Name" />
+                                <ValidationMessage For="@(() => UsageTypeForm.Name)" />
+                            </div>
+                            <div class="field">
+                                <label for="usage-description">Description</label>
+                                <InputTextArea id="usage-description" class="textarea" @bind-Value="UsageTypeForm.Description" />
+                                <ValidationMessage For="@(() => UsageTypeForm.Description)" />
+                            </div>
+                            <div class="action-group form-actions">
+                                <button class="button button--primary" type="submit" disabled="@Busy">Add Usage Type</button>
+                            </div>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+@code {
+    private IReadOnlyList<ServiceCatalogItem> ServiceItems { get; set; } = Array.Empty<ServiceCatalogItem>();
+    private IReadOnlyList<UsageTypeCatalogItem> UsageTypes { get; set; } = Array.Empty<UsageTypeCatalogItem>();
+    private ServiceFormModel ServiceForm { get; set; } = new();
+    private UsageTypeFormModel UsageTypeForm { get; set; } = new();
+    private int? EditingServiceId { get; set; }
+    private bool Busy { get; set; }
+    private string? ErrorMessage { get; set; }
+    private string? SuccessMessage { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await ReloadAsync();
+    }
+
+    private async Task ReloadAsync()
+    {
+        ServiceItems = await CatalogService.GetServicesAsync(includeInactive: true);
+        UsageTypes = await CatalogService.GetUsageTypesAsync();
+    }
+
+    private void BeginCreateService()
+    {
+        EditingServiceId = null;
+        ServiceForm = new ServiceFormModel();
+        ErrorMessage = null;
+    }
+
+    private void BeginEditService(ServiceCatalogItem service)
+    {
+        EditingServiceId = service.Id;
+        ServiceForm = new ServiceFormModel
+        {
+            UsageTypeId = service.UsageTypeId,
+            Name = service.Name,
+            Description = service.Description,
+            Price = service.BasePriceCents / 100m,
+            IsActive = service.IsActive
+        };
+        ErrorMessage = null;
+    }
+
+    private async Task SaveServiceAsync()
+    {
+        Busy = true;
+        ErrorMessage = null;
+        SuccessMessage = null;
+        try
+        {
+            var priceCents = checked((int)Math.Round(ServiceForm.Price * 100m));
+            OperationResult result;
+            if (EditingServiceId is int serviceId)
+            {
+                result = await CatalogService.UpdateServiceAsync(
+                    serviceId,
+                    ServiceForm.Name,
+                    ServiceForm.Description,
+                    priceCents,
+                    ServiceForm.IsActive);
+            }
+            else
+            {
+                result = await CatalogService.CreateServiceAsync(
+                    ServiceForm.UsageTypeId,
+                    ServiceForm.Name,
+                    ServiceForm.Description,
+                    priceCents);
+            }
+
+            if (!result.Succeeded)
+            {
+                ErrorMessage = result.Error;
+                return;
+            }
+
+            SuccessMessage = EditingServiceId is null ? "The Service Was Added." : "The Service Was Updated.";
+            BeginCreateService();
+            await ReloadAsync();
+        }
+        catch (OverflowException)
+        {
+            ErrorMessage = "The Price Is Outside The Supported Range.";
+        }
+        finally
+        {
+            Busy = false;
+        }
+    }
+
+    private async Task CreateUsageTypeAsync()
+    {
+        Busy = true;
+        ErrorMessage = null;
+        SuccessMessage = null;
+        try
+        {
+            var result = await CatalogService.CreateUsageTypeAsync(UsageTypeForm.Name, UsageTypeForm.Description);
+            if (!result.Succeeded)
+            {
+                ErrorMessage = result.Error;
+                return;
+            }
+
+            SuccessMessage = "The Usage Type Was Added.";
+            UsageTypeForm = new UsageTypeFormModel();
+            await ReloadAsync();
+        }
+        finally
+        {
+            Busy = false;
+        }
+    }
+
+    private async Task ToggleUsageTypeAsync(UsageTypeCatalogItem usageType)
+    {
+        Busy = true;
+        ErrorMessage = null;
+        SuccessMessage = null;
+        try
+        {
+            var result = await CatalogService.SetUsageTypeActiveAsync(usageType.Id, !usageType.IsActive);
+            if (!result.Succeeded)
+            {
+                ErrorMessage = result.Error;
+                return;
+            }
+
+            SuccessMessage = $"The Usage Type Was {(usageType.IsActive ? "Deactivated" : "Activated")}.";
+            await ReloadAsync();
+        }
+        finally
+        {
+            Busy = false;
+        }
+    }
+
+    private sealed class ServiceFormModel
+    {
+        [Required(ErrorMessage = "Service Name Is Required.")]
+        [StringLength(160, ErrorMessage = "Service Name Must Be 160 Characters Or Fewer.")]
+        public string Name { get; set; } = string.Empty;
+
+        [Range(1, int.MaxValue, ErrorMessage = "Select A Usage Type.")]
+        public int UsageTypeId { get; set; }
+
+        [Range(0, 10_000_000, ErrorMessage = "Enter A Valid Price.")]
+        public decimal Price { get; set; }
+
+        [StringLength(1000, ErrorMessage = "Description Must Be 1000 Characters Or Fewer.")]
+        public string? Description { get; set; }
+
+        public bool IsActive { get; set; } = true;
+    }
+
+    private sealed class UsageTypeFormModel
+    {
+        [Required(ErrorMessage = "Usage Type Name Is Required.")]
+        [StringLength(120, ErrorMessage = "Usage Type Name Must Be 120 Characters Or Fewer.")]
+        public string Name { get; set; } = string.Empty;
+
+        [StringLength(500, ErrorMessage = "Description Must Be 500 Characters Or Fewer.")]
+        public string? Description { get; set; }
+    }
+}

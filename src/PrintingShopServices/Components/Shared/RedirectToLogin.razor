@@ -1,0 +1,11 @@
+@inject NavigationManager Navigation
+
+@code {
+    protected override void OnInitialized()
+    {
+        var relativePath = "/" + Navigation.ToBaseRelativePath(Navigation.Uri).Split('?')[0];
+        Navigation.NavigateTo(
+            $"/sign-in?returnUrl={Uri.EscapeDataString(relativePath)}",
+            forceLoad: true);
+    }
+}

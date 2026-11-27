@@ -1,0 +1,231 @@
+@page "/admin/printers"
+@attribute [Authorize(Roles = "Admin")]
+@inject CatalogService CatalogService
+@using System.ComponentModel.DataAnnotations
+
+<PageTitle>Printers | Printing Shop Services</PageTitle>
+
+<div class="page page--wide">
+    <header class="page-head">
+        <div class="page-head__copy">
+            <h1>Printers</h1>
+            <p>Assign Every Printer To One Usage Type. Each Printer Maintains Its Own FIFO Queue.</p>
+        </div>
+        <div class="action-group page-head__actions">
+            <button class="button button--primary" type="button" @onclick="BeginCreatePrinter">Add Printer</button>
+        </div>
+    </header>
+
+    @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+    {
+        <div class="notice notice--error" role="alert"><p>@ErrorMessage</p></div>
+    }
+    @if (!string.IsNullOrWhiteSpace(SuccessMessage))
+    {
+        <div class="notice notice--success" role="status"><p>@SuccessMessage</p></div>
+    }
+
+    <div class="split split--sidebar">
+        <section class="surface" aria-labelledby="printers-title">
+            <div class="surface__head">
+                <h2 id="printers-title">Printer Fleet</h2>
+                <span class="section-head__note">@PrinterItems.Count Printers</span>
+            </div>
+            @if (PrinterItems.Count == 0)
+            {
+                <EmptyState Title="No Printers Yet" Message="Add A Printer And Assign Its Usage Type." Icon="0" Size="compact" />
+            }
+            else
+            {
+                <div class="table-wrap table-wrap--borderless" role="region" aria-label="Printers" tabindex="0">
+                    <table>
+                        <caption class="sr-only">Printers</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Printer</th>
+                                <th scope="col" class="cell-center">Usage Type</th>
+                                <th scope="col" class="cell-center">Status</th>
+                                <th scope="col" class="cell-actions">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var printer in PrinterItems)
+                            {
+                                <tr @key="printer.Id">
+                                    <td>
+                                        <span class="table-primary">@printer.Name</span>
+                                        @if (!string.IsNullOrWhiteSpace(printer.Description))
+                                        {
+                                            <span class="table-secondary">@printer.Description</span>
+                                        }
+                                    </td>
+                                    <td class="cell-center">@printer.UsageTypeName</td>
+                                    <td class="cell-center"><StatusBadge Value="@printer.Status" /></td>
+                                    <td class="cell-actions">
+                                        <button class="button button--small" type="button" @onclick="() => BeginEditPrinter(printer)">Edit</button>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </section>
+
+        <aside class="surface catalog-editor" aria-labelledby="printer-editor-title">
+            <div class="surface__head">
+                <h2 id="printer-editor-title">@(EditingPrinterId is null ? "Add Printer" : "Edit Printer")</h2>
+            </div>
+            <div class="surface__body">
+                <EditForm Model="PrinterForm" OnValidSubmit="SavePrinterAsync" FormName="printer-editor">
+                    <DataAnnotationsValidator />
+                    <div class="form">
+                        <div class="field">
+                            <label for="printer-name">Printer Name</label>
+                            <InputText id="printer-name" class="input" @bind-Value="PrinterForm.Name" />
+                            <ValidationMessage For="@(() => PrinterForm.Name)" />
+                        </div>
+                        <div class="field">
+                            <label for="printer-usage">Dedicated Usage Type</label>
+                            @if (EditingPrinterId is null)
+                            {
+                                <InputSelect id="printer-usage" class="select" @bind-Value="PrinterForm.UsageTypeId">
+                                    <option value="0">Select A Usage Type</option>
+                                    @foreach (var usageType in UsageTypes.Where(x => x.IsActive))
+                                    {
+                                        <option value="@usageType.Id">@usageType.Name</option>
+                                    }
+                                </InputSelect>
+                                <ValidationMessage For="@(() => PrinterForm.UsageTypeId)" />
+                            }
+                            else
+                            {
+                                <div class="input" aria-readonly="true">@PrinterItems.First(x => x.Id == EditingPrinterId).UsageTypeName</div>
+                                <p class="field__hint">A Printer Keeps Its Usage Type After Creation So Existing Queue Work Remains Valid.</p>
+                            }
+                        </div>
+                        <div class="field">
+                            <label for="printer-status">Printer Status</label>
+                            <InputSelect id="printer-status" class="select" @bind-Value="PrinterForm.Status">
+                                @foreach (var status in Enum.GetValues<PrinterStatus>())
+                                {
+                                    <option value="@status">@status</option>
+                                }
+                            </InputSelect>
+                        </div>
+                        <div class="field">
+                            <label for="printer-description">Description</label>
+                            <InputTextArea id="printer-description" class="textarea" @bind-Value="PrinterForm.Description" />
+                            <ValidationMessage For="@(() => PrinterForm.Description)" />
+                        </div>
+                        <div class="action-group form-actions">
+                            @if (EditingPrinterId is not null)
+                            {
+                                <button class="button" type="button" @onclick="BeginCreatePrinter">Cancel Edit</button>
+                            }
+                            <button class="button button--primary" type="submit" disabled="@Busy">
+                                @(Busy ? "Saving Printer..." : "Save Printer")
+                            </button>
+                        </div>
+                    </div>
+                </EditForm>
+            </div>
+        </aside>
+    </div>
+</div>
+
+@code {
+    private IReadOnlyList<PrinterCatalogItem> PrinterItems { get; set; } = Array.Empty<PrinterCatalogItem>();
+    private IReadOnlyList<UsageTypeCatalogItem> UsageTypes { get; set; } = Array.Empty<UsageTypeCatalogItem>();
+    private PrinterFormModel PrinterForm { get; set; } = new();
+    private int? EditingPrinterId { get; set; }
+    private bool Busy { get; set; }
+    private string? ErrorMessage { get; set; }
+    private string? SuccessMessage { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await ReloadAsync();
+    }
+
+    private async Task ReloadAsync()
+    {
+        PrinterItems = await CatalogService.GetPrintersAsync(includeInactive: true);
+        UsageTypes = await CatalogService.GetUsageTypesAsync();
+    }
+
+    private void BeginCreatePrinter()
+    {
+        EditingPrinterId = null;
+        PrinterForm = new PrinterFormModel();
+        ErrorMessage = null;
+    }
+
+    private void BeginEditPrinter(PrinterCatalogItem printer)
+    {
+        EditingPrinterId = printer.Id;
+        PrinterForm = new PrinterFormModel
+        {
+            UsageTypeId = printer.UsageTypeId,
+            Name = printer.Name,
+            Description = printer.Description,
+            Status = printer.Status
+        };
+        ErrorMessage = null;
+    }
+
+    private async Task SavePrinterAsync()
+    {
+        Busy = true;
+        ErrorMessage = null;
+        SuccessMessage = null;
+        try
+        {
+            OperationResult result;
+            if (EditingPrinterId is int printerId)
+            {
+                result = await CatalogService.UpdatePrinterAsync(
+                    printerId,
+                    PrinterForm.Name,
+                    PrinterForm.Description,
+                    PrinterForm.Status);
+            }
+            else
+            {
+                result = await CatalogService.CreatePrinterAsync(
+                    PrinterForm.UsageTypeId,
+                    PrinterForm.Name,
+                    PrinterForm.Description);
+            }
+
+            if (!result.Succeeded)
+            {
+                ErrorMessage = result.Error;
+                return;
+            }
+
+            SuccessMessage = EditingPrinterId is null ? "The Printer Was Added." : "The Printer Was Updated.";
+            BeginCreatePrinter();
+            await ReloadAsync();
+        }
+        finally
+        {
+            Busy = false;
+        }
+    }
+
+    private sealed class PrinterFormModel
+    {
+        [Required(ErrorMessage = "Printer Name Is Required.")]
+        [StringLength(160, ErrorMessage = "Printer Name Must Be 160 Characters Or Fewer.")]
+        public string Name { get; set; } = string.Empty;
+
+        [Range(1, int.MaxValue, ErrorMessage = "Select A Usage Type.")]
+        public int UsageTypeId { get; set; }
+
+        public PrinterStatus Status { get; set; } = PrinterStatus.Active;
+
+        [StringLength(500, ErrorMessage = "Description Must Be 500 Characters Or Fewer.")]
+        public string? Description { get; set; }
+    }
+}

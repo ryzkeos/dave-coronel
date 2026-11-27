@@ -1,0 +1,26 @@
+@using System.Text.RegularExpressions
+
+<span class="status-badge status-badge--@CssClass">
+    <span class="status-badge__mark" aria-hidden="true"></span>
+    @DisplayText
+</span>
+
+@code {
+    [Parameter, EditorRequired]
+    public object Value { get; set; } = string.Empty;
+
+    private string CssClass => Value switch
+    {
+        Enum enumValue => enumValue.ToString().ToLowerInvariant(),
+        _ => Value.ToString()?.ToLowerInvariant() ?? string.Empty
+    };
+
+    private string DisplayText => Value switch
+    {
+        Enum enumValue => Humanize(enumValue.ToString()),
+        _ => Value.ToString() ?? string.Empty
+    };
+
+    private static string Humanize(string value) =>
+        Regex.Replace(value, "([a-z])([A-Z])", "$1 $2");
+}

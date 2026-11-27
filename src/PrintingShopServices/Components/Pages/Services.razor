@@ -1,0 +1,77 @@
+@page "/services"
+@attribute [Authorize]
+@inject CatalogService Catalog
+
+<PageTitle>Services | Printing Shop Services</PageTitle>
+
+<div class="page">
+    <header class="page-head">
+        <div class="page-head__copy">
+            <h1>Print Services</h1>
+            <p>Choose A Service, Upload Your Artwork, And Confirm The Number Of Copies.</p>
+        </div>
+        <div class="action-group page-head__actions">
+            <a class="button button--primary" href="/orders/new">Create Order</a>
+        </div>
+    </header>
+
+    @if (ServiceItems.Count == 0)
+    {
+        <div class="surface">
+            <EmptyState Title="No Services Available" Message="The Service Catalog Is Being Updated. Check Back Soon." Icon="0" />
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap" role="region" aria-label="Print Services" tabindex="0">
+            <table>
+                <caption class="sr-only">Print Services</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Service</th>
+                        <th scope="col" class="cell-center">Usage Type</th>
+                        <th scope="col" class="cell-number">Price Per Copy</th>
+                        <th scope="col" class="cell-center">Status</th>
+                        <th scope="col" class="cell-actions">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var service in ServiceItems)
+                    {
+                        <tr @key="service.Id">
+                            <td>
+                                <span class="table-primary">@service.Name</span>
+                                @if (!string.IsNullOrWhiteSpace(service.Description))
+                                {
+                                    <span class="table-secondary">@service.Description</span>
+                                }
+                            </td>
+                            <td class="cell-center">@service.UsageTypeName</td>
+                            <td class="cell-number">@Formatting.Money(service.BasePriceCents)</td>
+                            <td class="cell-center"><StatusBadge Value="@(service.IsActive ? "Available" : "Unavailable")" /></td>
+                            <td class="cell-actions">
+                                @if (service.IsActive)
+                                {
+                                    <a class="button button--small" href="@($"/orders/new?serviceId={service.Id}")">Order This Service</a>
+                                }
+                                else
+                                {
+                                    <span aria-disabled="true">Unavailable</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@code {
+    private IReadOnlyList<ServiceCatalogItem> ServiceItems { get; set; } = Array.Empty<ServiceCatalogItem>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        ServiceItems = await Catalog.GetServicesAsync();
+    }
+}

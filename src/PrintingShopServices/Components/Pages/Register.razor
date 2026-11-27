@@ -1,0 +1,148 @@
+@page "/register"
+@attribute [AllowAnonymous]
+@inject IJSRuntime JS
+@inject NavigationManager Navigation
+@using System.ComponentModel.DataAnnotations
+
+<PageTitle>Register | Printing Shop Services</PageTitle>
+
+<div class="auth-page">
+    <section class="auth-shell" aria-labelledby="register-title">
+        <div class="auth-shell__head">
+            <h1 id="register-title">Register</h1>
+            <p>Create An Account To Submit And Track Print Orders.</p>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+        {
+            <div class="notice notice--error" role="alert">
+                <p>@ErrorMessage</p>
+            </div>
+        }
+
+        <EditForm Model="Model" OnValidSubmit="RegisterAsync" FormName="register">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+
+            <div class="form">
+                <div class="field">
+                    <label for="register-name">Full Name</label>
+                    <InputText id="register-name" class="input" @bind-Value="Model.FullName" autocomplete="name" />
+                    <ValidationMessage For="@(() => Model.FullName)" />
+                </div>
+
+                <div class="field">
+                    <label for="register-email">Email Address</label>
+                    <InputText id="register-email" class="input" @bind-Value="Model.Email" autocomplete="email" />
+                    <ValidationMessage For="@(() => Model.Email)" />
+                </div>
+
+                <div class="field">
+                    <label for="register-password">Password</label>
+                    <PasswordInput Id="register-password"
+                                   @bind-Value="Model.Password"
+                                   Autocomplete="new-password">
+                        <HelpContent>
+                            <ul>
+                                <li>Use At Least 8 Characters.</li>
+                                <li>Include An Uppercase Letter.</li>
+                                <li>Include A Lowercase Letter.</li>
+                                <li>Include A Number.</li>
+                            </ul>
+                        </HelpContent>
+                    </PasswordInput>
+                    <ValidationMessage For="@(() => Model.Password)" />
+                </div>
+
+                <div class="action-group form-actions auth-form__actions">
+                    <button class="button button--primary" type="submit" disabled="@Busy">
+                        @(Busy ? "Creating Account..." : "Create Account")
+                    </button>
+                </div>
+            </div>
+        </EditForm>
+
+        <p class="auth-switch">
+            Already Have An Account? <a href="@SignInUrl">Sign In</a>
+        </p>
+    </section>
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    public string? ReturnUrl { get; set; }
+
+    private RegisterModel Model { get; set; } = new();
+    private string? ErrorMessage { get; set; }
+    private bool Busy { get; set; }
+
+    private string SignInUrl => string.IsNullOrWhiteSpace(ReturnUrl)
+        ? "/sign-in"
+        : $"/sign-in?returnUrl={Uri.EscapeDataString(ReturnUrl)}";
+
+    private async Task RegisterAsync()
+    {
+        if (Busy)
+        {
+            return;
+        }
+
+        Busy = true;
+        ErrorMessage = null;
+        try
+        {
+            var result = await JS.InvokeAsync<JsAuthResult>(
+                "printingShopAuth.postJson",
+                $"{Navigation.BaseUri}api/auth/register",
+                new RegisterRequest(Model.FullName, Model.Email, Model.Password));
+            if (!result.Ok)
+            {
+                ErrorMessage = result.Error ?? "The Account Could Not Be Created.";
+                return;
+            }
+
+            Navigation.NavigateTo(GetSafeReturnUrl(), forceLoad: true);
+        }
+        catch (HttpRequestException)
+        {
+            ErrorMessage = "The Registration Service Is Unavailable. Try Again.";
+        }
+        finally
+        {
+            Busy = false;
+        }
+    }
+
+    private string GetSafeReturnUrl()
+    {
+        if (string.IsNullOrWhiteSpace(ReturnUrl) ||
+            !ReturnUrl.StartsWith('/') ||
+            ReturnUrl.StartsWith("//") ||
+            ReturnUrl.StartsWith("/register", StringComparison.OrdinalIgnoreCase))
+        {
+            return "/";
+        }
+
+        return ReturnUrl;
+    }
+
+    private sealed class JsAuthResult
+    {
+        public bool Ok { get; set; }
+        public string? Error { get; set; }
+    }
+
+    private sealed class RegisterModel
+    {
+        [Required(ErrorMessage = "Full Name Is Required.")]
+        [StringLength(120, ErrorMessage = "Full Name Must Be 120 Characters Or Fewer.")]
+        public string FullName { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Email Address Is Required.")]
+        [EmailAddress(ErrorMessage = "Enter A Valid Email Address.")]
+        public string Email { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "Password Is Required.")]
+        public string Password { get; set; } = string.Empty;
+    }
+}

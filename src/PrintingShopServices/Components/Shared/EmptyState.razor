@@ -1,0 +1,31 @@
+<div class="empty-state empty-state--@Size empty-state--@Alignment">
+    <div class="empty-state__icon" aria-hidden="true">@Icon</div>
+    <div class="empty-state__copy">
+        <h3>@Title</h3>
+        <p>@Message</p>
+    </div>
+    @if (Action is not null)
+    {
+        <div class="action-group empty-state__action">@Action</div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string Message { get; set; } = string.Empty;
+
+    [Parameter]
+    public string Icon { get; set; } = "—";
+
+    [Parameter]
+    public string Size { get; set; } = "panel";
+
+    [Parameter]
+    public string Alignment { get; set; } = "start";
+
+    [Parameter]
+    public RenderFragment? Action { get; set; }
+}

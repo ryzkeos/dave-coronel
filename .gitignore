@@ -1,0 +1,27 @@
+# .NET build output
+bin/
+obj/
+
+# Local application data
+src/PrintingShopServices/App_Data/
+*.db
+*.db-shm
+*.db-wal
+
+# Node and Playwright
+node_modules/
+test-results/
+playwright-report/
+blob-report/
+.playwright/
+
+# IDE and OS files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+.DS_Store
+
+# Logs
+*.log
