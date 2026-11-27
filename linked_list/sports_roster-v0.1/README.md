@@ -38,15 +38,15 @@ npm run dev
 ```
 
 1. Edit `backend/.env` and set `ADMIN_EMAIL` and `ADMIN_PASSWORD` before the first start. The admin account and four starter sports (Basketball, Volleyball, Football, Baseball) are created once.
-2. Open `http://localhost:3000` and sign in as the admin.
+2. Open `http://localhost:6011` and sign in as the admin.
 3. Open Users and create coaches. Open Teams and create a team for each coach.
 4. Players open Create Account, fill in their profile and apply to a team.
 5. Coaches open Applications, then approve with a position and jersey number, or reject with a reason.
 
 Ports and devices:
 
-- Backend listens on `0.0.0.0:4000`. Frontend listens on `0.0.0.0:3000`.
-- The frontend forwards `/api` to the backend, so cookies stay on one origin. Open `http://<device_ip>:3000` from any device on the network.
+- Backend listens on `0.0.0.0:4011`. Frontend listens on `0.0.0.0:6011`.
+- The frontend forwards `/api` to the backend, so cookies stay on one origin. Open `http://<device_ip>:6011` from any device on the network.
 - Backend CORS allows all origins by default (`CORS_ORIGINS=*`). To restrict it, list origins separated by commas. Session cookies only work through the frontend proxy.
 - If the backend runs elsewhere, set `BACKEND_URL` in `frontend/.env`.
 
