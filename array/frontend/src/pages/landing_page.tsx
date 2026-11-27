@@ -29,10 +29,6 @@ export function LandingPage() {
   return (
     <section className="landing" aria-labelledby="landing_title">
       <div className="landing_content">
-        <span className="landing_brand">
-          <Icon name="calendar" size={28} />
-          Array
-        </span>
         <h1 id="landing_title">Plan Every Day, One Date at a Time</h1>
         <p>Pick a date, add your tasks, and see your whole month at a glance.</p>
         <div className="landing_actions">

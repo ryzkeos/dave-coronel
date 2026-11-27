@@ -43,7 +43,7 @@ export function LoginDialog({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <Modal open title="Array" onClose={onClose} blur centered>
+    <Modal open title="Log In" onClose={onClose} blur centered>
       <AuthSubtext>Log In To Your Calendar</AuthSubtext>
       <form className="auth_form" onSubmit={submit} noValidate>
         {form_error ? <Banner kind="danger">{form_error}</Banner> : null}

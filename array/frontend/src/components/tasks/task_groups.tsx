@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { format_long_date, format_short_date } from "../../shared/utils/date_utils";
 import type { Task } from "../../types/api_types";
-import { TaskRow } from "./task_list";
+import { TaskTable } from "./task_list";
 
 interface TaskGroupsProps {
   tasks: Task[];
@@ -31,11 +31,7 @@ export function TaskGroups({ tasks, busy_id, on_toggle, on_edit, on_delete }: Ta
               {group.items.length} {group.items.length === 1 ? "Task" : "Tasks"}
             </span>
           </div>
-          <ul className="plain_list task_list">
-            {group.items.map((task) => (
-              <TaskRow key={task.id} task={task} busy={busy_id === task.id} on_toggle={on_toggle} on_edit={on_edit} on_delete={on_delete} />
-            ))}
-          </ul>
+          <TaskTable tasks={group.items} label={`Tasks on ${format_long_date(group.date)}`} busy_id={busy_id} on_toggle={on_toggle} on_edit={on_edit} on_delete={on_delete} />
         </section>
       ))}
     </div>

@@ -6,10 +6,10 @@ import { SkeletonLines } from "../components/common/skeleton";
 import { use_toast } from "../components/common/toast_provider";
 import { EditTaskModal } from "../components/tasks/edit_task_modal";
 import { TaskForm } from "../components/tasks/task_form";
-import { TaskRow } from "../components/tasks/task_list";
+import { TaskTable } from "../components/tasks/task_list";
 import { use_task_actions } from "../components/tasks/use_task_actions";
 import { task_service } from "../services/task_service";
-import { format_short_date, month_grid, parse_iso_date, to_iso_date, today_iso, type MonthView } from "../shared/utils/date_utils";
+import { format_long_date, format_short_date, month_grid, parse_iso_date, to_iso_date, today_iso, type MonthView } from "../shared/utils/date_utils";
 import { use_async_data } from "../shared/hooks/use_async_data";
 import { use_auth } from "../state/auth_context";
 import type { TaskInput } from "../types/api_types";
@@ -105,11 +105,7 @@ export function CalendarPage() {
         ) : day_tasks.length === 0 ? (
           <EmptyState icon="inbox" title="No Tasks on This Date" description="Use the Add Task panel to plan this day." />
         ) : (
-          <ul className="plain_list task_list">
-            {day_tasks.map((task) => (
-              <TaskRow key={task.id} task={task} busy={actions.busy_id === task.id} on_toggle={actions.toggle} on_edit={actions.start_edit} on_delete={actions.remove} />
-            ))}
-          </ul>
+          <TaskTable tasks={day_tasks} label={`Tasks on ${format_long_date(selected)}`} busy_id={actions.busy_id} on_toggle={actions.toggle} on_edit={actions.start_edit} on_delete={actions.remove} />
         )}
       </section>
       {actions.editing ? <EditTaskModal task={actions.editing} onClose={actions.stop_edit} on_saved={tasks.reload} /> : null}
