@@ -3,6 +3,7 @@ import { PasswordHelpDialog } from "../components/auth/password_help_dialog";
 import { Avatar } from "../components/common/avatar";
 import { Banner } from "../components/common/banner";
 import { Button } from "../components/common/button";
+import { Row } from "../components/common/row";
 import { SelectField } from "../components/common/select_field";
 import { TextField } from "../components/common/text_field";
 import { use_toast } from "../components/common/toast_provider";
@@ -79,11 +80,11 @@ function ProfileForm() {
         <TextField {...field("last_name")} autoComplete="family-name" />
       </div>
       <SelectField label="Week Starts On" options={WEEK_START_OPTIONS} value={week_start} onChange={(event) => set_week_start(event.target.value as WeekStart)} />
-      <div className="row_actions row_actions_split profile_card_actions">
+      <Row justify="between" className="profile_card_actions">
         <Button type="submit" loading={saving}>
           Save Changes
         </Button>
-      </div>
+      </Row>
     </form>
   );
 }
@@ -129,11 +130,11 @@ function PasswordForm() {
       {form_error ? <Banner kind="danger">{form_error}</Banner> : null}
       <TextField label="Current Password" reveal autoComplete="current-password" value={values.current_password} onChange={change("current_password")} error={errors.current_password} />
       <TextField label="New Password" reveal autoComplete="new-password" value={values.new_password} onChange={change("new_password")} error={errors.new_password} on_help={() => set_help_open(true)} help_label="Password Help" />
-      <div className="row_actions row_actions_split profile_card_actions">
+      <Row justify="between" className="profile_card_actions">
         <Button type="submit" loading={saving}>
           Change Password
         </Button>
-      </div>
+      </Row>
     </form>
   );
 }
@@ -215,13 +216,13 @@ function ProfileHero() {
           <p className="profile_since">Member Since {format_date(user.created_at)}</p>
         </div>
       </div>
-      <ul className="stats plain_list" aria-label="Your Tasks">
+      <Row as="ul" justify="around" wrap className="stats plain_list" aria-label="Your Tasks">
         <Stat value={shown(total === undefined || done === undefined ? undefined : total - done)} label="Open" />
         <Stat value={shown(done)} label="Done" />
         <Stat value={shown(total)} label="Total" />
-      </ul>
-      <div className="row_actions row_actions_split profile_photo_actions">
-        <input ref={input} type="file" accept={PHOTO_TYPES.join(",")} hidden onChange={choose} aria-label="Photo File" />
+      </Row>
+      <input ref={input} type="file" accept={PHOTO_TYPES.join(",")} hidden onChange={choose} aria-label="Photo File" />
+      <Row justify="between" className="profile_photo_actions">
         <Button variant="secondary" loading={busy === "upload"} disabled={busy !== null} onClick={() => input.current?.click()}>
           {user.avatar_version ? "Change Photo" : "Upload Photo"}
         </Button>
@@ -230,7 +231,7 @@ function ProfileHero() {
             Remove Photo
           </Button>
         ) : null}
-      </div>
+      </Row>
     </section>
   );
 }

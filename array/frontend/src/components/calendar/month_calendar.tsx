@@ -1,5 +1,6 @@
 import { useEffect, useRef, type KeyboardEvent } from "react";
 import { IconButton } from "../common/button";
+import { Row } from "../common/row";
 import { Icon } from "../common/icon";
 import {
   MONTH_NAMES,
@@ -89,7 +90,7 @@ export function MonthCalendar({ view, on_view_change, selected, on_select, week_
         <h2 aria-live="polite">
           {MONTH_NAMES[view.month - 1]} {view.year}
         </h2>
-        <div className="month_controls">
+        <Row justify="between" className="month_controls">
           <button type="button" className="btn btn_secondary month_today" aria-label="Go to Today" onClick={() => on_select(today)}>
             <Icon name="calendar" size={18} className="month_today_icon" />
             <span className="month_today_text">Today</span>
@@ -100,7 +101,7 @@ export function MonthCalendar({ view, on_view_change, selected, on_select, week_
           <IconButton label="Next Month" onClick={() => go_month(1)}>
             <Icon name="chevron_right" />
           </IconButton>
-        </div>
+        </Row>
       </div>
       <div className="month_grid" role="grid" aria-label={`${MONTH_NAMES[view.month - 1]} ${view.year}`} aria-busy={loading || undefined} ref={grid} onKeyDown={on_key}>
         <div className="month_row" role="row">

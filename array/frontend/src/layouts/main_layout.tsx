@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Icon, type IconName } from "../components/common/icon";
 import { ProfileBlock } from "../components/navigation/profile_block";
+import { Row } from "../components/common/row";
 import { ThemeToggle } from "../components/common/theme_toggle";
 import { use_toast } from "../components/common/toast_provider";
 import { use_auth } from "../state/auth_context";
@@ -62,14 +63,14 @@ export function MainLayout() {
       )}
       <div className={user ? "app_body" : "app_body app_body_plain"}>
         {user ? (
-          <nav className="side_nav" aria-label="Main">
+          <Row as="nav" justify="around" className="side_nav" aria-label="Main">
             {SIDE_LINKS.map((link) => (
               <NavLink key={link.to} to={link.to} end={link.end} className="side_link">
                 <Icon name={link.icon} size={20} />
                 <span>{link.label}</span>
               </NavLink>
             ))}
-          </nav>
+          </Row>
         ) : null}
         <main id="main" className={`page${landing ? " page_full" : ""}`} tabIndex={-1}>
           <Outlet />
