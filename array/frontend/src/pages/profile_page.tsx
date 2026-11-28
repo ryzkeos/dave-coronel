@@ -3,6 +3,7 @@ import { PasswordHelpDialog } from "../components/auth/password_help_dialog";
 import { Avatar } from "../components/common/avatar";
 import { Banner } from "../components/common/banner";
 import { Button } from "../components/common/button";
+import { Icon } from "../components/common/icon";
 import { Row } from "../components/common/row";
 import { SelectField } from "../components/common/select_field";
 import { TextField } from "../components/common/text_field";
@@ -80,7 +81,7 @@ function ProfileForm() {
         <TextField {...field("last_name")} autoComplete="family-name" />
       </div>
       <SelectField label="Week Starts On" options={WEEK_START_OPTIONS} value={week_start} onChange={(event) => set_week_start(event.target.value as WeekStart)} />
-      <Row justify="between" className="profile_card_actions">
+      <Row justify="between" className="profile_card_actions row_buttons">
         <Button type="submit" loading={saving}>
           Save Changes
         </Button>
@@ -130,7 +131,7 @@ function PasswordForm() {
       {form_error ? <Banner kind="danger">{form_error}</Banner> : null}
       <TextField label="Current Password" reveal autoComplete="current-password" value={values.current_password} onChange={change("current_password")} error={errors.current_password} />
       <TextField label="New Password" reveal autoComplete="new-password" value={values.new_password} onChange={change("new_password")} error={errors.new_password} on_help={() => set_help_open(true)} help_label="Password Help" />
-      <Row justify="between" className="profile_card_actions">
+      <Row justify="between" className="profile_card_actions row_buttons">
         <Button type="submit" loading={saving}>
           Change Password
         </Button>
@@ -152,14 +153,14 @@ function Stat({ value, label }: { value: number | string; label: string }) {
 }
 
 /**
- * the top of the Profile page: picture, name and email, the photo buttons, and three counts of
+ * the top of the Profile page: picture with its edit button, name and email, and three counts of
  * the user's tasks. the big and the small text in one row share the same vertical center.
  */
 function ProfileHero() {
   const { user, set_user } = use_auth();
   const toast = use_toast();
   const input = useRef<HTMLInputElement>(null);
-  const [busy, set_busy] = useState<"upload" | "remove" | null>(null);
+  const [busy, set_busy] = useState(false);
   const counts = use_async_data(async () => {
     const tasks = await task_service.list();
     return { total: tasks.length, done: tasks.filter((task) => task.done).length };
@@ -179,26 +180,14 @@ function ProfileHero() {
       toast.show("The Image Is Too Large, the Limit Is 2 MB", "error");
       return;
     }
-    set_busy("upload");
+    set_busy(true);
     try {
       set_user(await auth_service.upload_avatar(file));
       toast.show("Profile Photo Updated", "success");
     } catch (caught) {
       toast.show(error_message_from(caught), "error");
     } finally {
-      set_busy(null);
-    }
-  };
-
-  const remove = async () => {
-    set_busy("remove");
-    try {
-      set_user(await auth_service.remove_avatar());
-      toast.show("Profile Photo Removed", "success");
-    } catch (caught) {
-      toast.show(error_message_from(caught), "error");
-    } finally {
-      set_busy(null);
+      set_busy(false);
     }
   };
 
@@ -209,7 +198,12 @@ function ProfileHero() {
   return (
     <section className="card profile_hero" aria-label="Account">
       <div className="profile_identity">
-        <Avatar user={user} large />
+        <div className="avatar_edit_wrap">
+          <Avatar user={user} large />
+          <button type="button" className="avatar_edit" aria-label="Change Photo" title="Change Photo" disabled={busy} aria-busy={busy || undefined} onClick={() => input.current?.click()}>
+            <Icon name={busy ? "spinner" : "edit"} size={14} className={busy ? "spinner" : undefined} />
+          </button>
+        </div>
         <div className="profile_identity_text">
           <h2 className="profile_name_large">{full_name(user)}</h2>
           <p className="profile_email">{user.email}</p>
@@ -222,16 +216,6 @@ function ProfileHero() {
         <Stat value={shown(total)} label="Total" />
       </Row>
       <input ref={input} type="file" accept={PHOTO_TYPES.join(",")} hidden onChange={choose} aria-label="Photo File" />
-      <Row justify="between" className="profile_photo_actions">
-        <Button variant="secondary" loading={busy === "upload"} disabled={busy !== null} onClick={() => input.current?.click()}>
-          {user.avatar_version ? "Change Photo" : "Upload Photo"}
-        </Button>
-        {user.avatar_version ? (
-          <Button variant="ghost" loading={busy === "remove"} disabled={busy !== null} onClick={remove}>
-            Remove Photo
-          </Button>
-        ) : null}
-      </Row>
     </section>
   );
 }

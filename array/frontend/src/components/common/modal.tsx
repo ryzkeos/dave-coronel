@@ -95,7 +95,7 @@ export function Modal({ open, title, onClose, children, footer, wide = false, bl
         <h2 id={title_id}>{title}</h2>
         {children}
         {footer ? (
-          <Row justify="between" className="modal_footer">
+          <Row justify="between" className="modal_footer row_buttons">
             {footer}
           </Row>
         ) : null}
