@@ -33,7 +33,7 @@ Main features:
 Requirements: Node.js 22 or newer.
 
 ```bash
-cd tree/dave_coronel-v0.1
+cd tree
 npm run install_all
 cp backend/.env.example backend/.env
 cp frontend/.env.example frontend/.env.local
@@ -75,7 +75,7 @@ Notes:
 Structure:
 
 ```text
-dave_coronel-v0.1/
+tree/
   backend/    express, typescript, better-sqlite3 (src/routes, services, db, middleware)
   frontend/   next, react, typescript (src/app, components, services, state, shared)
   README.md
