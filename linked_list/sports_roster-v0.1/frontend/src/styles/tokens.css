@@ -1,0 +1,94 @@
+:root {
+  --font_sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  --space_4: 0.25rem;
+  --space_8: 0.5rem;
+  --space_12: 0.75rem;
+  --space_16: 1rem;
+  --space_24: 1.5rem;
+  --space_32: 2rem;
+
+  --radius_sm: 0.375rem;
+  --radius_md: 0.625rem;
+  --radius_lg: 1rem;
+  --radius_pill: 999px;
+  --border_width: 1px;
+
+  --control_height: 3rem;
+  --touch_target: 2.75rem;
+  --row_height: 3.5rem;
+
+  --text_title: 1.5rem;
+  --text_section: 1.125rem;
+  --text_body: 0.9375rem;
+  --text_caption: 0.8125rem;
+
+  --z_base: 1;
+  --z_header: 50;
+  --z_menu: 60;
+  --z_modal: 100;
+  --z_popover: 120;
+  --z_toast: 200;
+
+  --page_gutter: var(--space_16);
+
+  color-scheme: dark;
+  --bg: #08080a;
+  --surface: #111114;
+  --surface_2: #18181d;
+  --surface_hover: #1e1e24;
+  --border: #2c2c34;
+  --border_strong: #43434e;
+  --text: #f2f2f4;
+  --muted: #a3a3ae;
+  --accent: #f2b01e;
+  --accent_ink: #f2b01e;
+  --on_accent: #1a1203;
+  --accent_soft: color-mix(in srgb, var(--accent) 14%, transparent);
+  --success: #3ddc97;
+  --warning: #ff8a3d;
+  --error: #ff6b78;
+  --info: #5aa9ff;
+  --overlay: rgb(0 0 0 / 0.6);
+  --shadow_md: 0 0.5rem 1.5rem rgb(0 0 0 / 0.45);
+  --label_bg: var(--bg);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f3f3f6;
+  --surface: #ffffff;
+  --surface_2: #eeeef2;
+  --surface_hover: #e6e6ec;
+  --border: #d3d3dc;
+  --border_strong: #9a9aa8;
+  --text: #121216;
+  --muted: #565663;
+  --accent: #f2b01e;
+  --accent_ink: #7d5200;
+  --on_accent: #1a1203;
+  --success: #0b7a4b;
+  --warning: #a34a07;
+  --error: #c0283a;
+  --info: #1a58b8;
+  --overlay: rgb(10 10 16 / 0.45);
+  --shadow_md: 0 0.5rem 1.5rem rgb(20 20 30 / 0.15);
+}
+
+@media (min-width: 40.0625rem) {
+  :root {
+    --page_gutter: var(--space_24);
+  }
+}
+
+@media (max-width: 40rem) {
+  :root {
+    --control_height: 2.75rem;
+    --row_height: 3.25rem;
+    --text_title: 1.25rem;
+  }
+}

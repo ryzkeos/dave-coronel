@@ -1,0 +1,46 @@
+# Exam Tree
+
+Quizzes and examinations, organized by subject.
+
+## About
+
+Exam Tree helps teachers and admins create, organize, and manage quizzes and examination questions in one tree. Students browse the same tree, open a quiz file, and answer it.
+
+The tree always runs 7 levels deep, from the top to a quiz file:
+
+1. All Subjects
+2. Subject
+3. Subject Category
+4. Week Number
+5. Topic
+6. Assessment Type
+7. Quiz File
+
+Pick any quiz file and its questions open in a separate panel beside the tree. Teachers add, edit, and delete questions there. Students start the quiz from the same panel, answer it with a timer, and get a scored review.
+
+Main features:
+
+- Roles: admin, teacher, student, with the backend enforcing every permission.
+- Question types: multiple choice, true or false, identification.
+- Quiz settings: time limit, passing score, attempts allowed, open and close dates, shuffle, show answers.
+- Auto-saved progress, auto-submit when time runs out, and server-side grading.
+- Dashboards per role, attempt history, student results per quiz.
+- Admin user management and an activity log.
+- Light and dark themes, fully responsive from phones to desktops.
+
+The backend runs on port 4000 and the frontend on 3000. The frontend calls `/api` and Next proxies it to the backend, so session cookies stay same-origin and HttpOnly. Both servers listen on all interfaces and CORS allows every origin, so another device on the same network opens the app at the host address.
+
+Students can sign up on their own. Teacher and admin accounts are created by an admin.
+
+## Credits
+
+- Author: ryzkeos
+- Published: November 28, 2026
+- Built with: Next.js, React, TypeScript, Node.js, Express, SQLite
+
+## Version history
+
+### v0.1 (2026-11-28)
+
+- Added the 7 level quiz tree, the roles, the quiz taking and the grading.
+- Added the dashboards, the admin tools and the seed data.

@@ -1,0 +1,274 @@
+@page "/admin/queue"
+@attribute [Authorize(Policy = "StaffOnly")]
+@inject QueueService Queue
+@inject CatalogService Catalog
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<PageTitle>Queue Board | Printing Shop Services</PageTitle>
+
+<div class="page page--wide">
+    <header class="page-head">
+        <div class="page-head__copy">
+            <h1>Queue Board</h1>
+            <p>Each Printer Has Its Own FIFO Queue. Start The Head Job, Reorder Requests, Or Reassign Eligible Work.</p>
+        </div>
+        <div class="action-group page-head__actions">
+            <button class="button" type="button" @onclick="ReloadAsync" disabled="@Busy">Refresh Queue</button>
+        </div>
+    </header>
+
+    @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+    {
+        <div class="notice notice--error" role="alert"><p>@ErrorMessage</p></div>
+    }
+    @if (!string.IsNullOrWhiteSpace(SuccessMessage))
+    {
+        <div class="notice notice--success" role="status"><p>@SuccessMessage</p></div>
+    }
+
+    @if (Board.Count == 0)
+    {
+        <div class="surface">
+            <EmptyState Title="No Printer Queues" Message="Add Printers And Assign Their Usage Types To Start Managing Queue Work." Icon="0">
+                <Action>
+                    <a class="button button--primary" href="/admin/printers">Manage Printers</a>
+                </Action>
+            </EmptyState>
+        </div>
+    }
+    else
+    {
+        @foreach (var usageGroup in Board.GroupBy(x => x.UsageTypeName))
+        {
+            <section class="usage-heading" aria-labelledby="@($"usage-{usageGroup.Key.GetHashCode():x}")">
+                <h2 id="@($"usage-{usageGroup.Key.GetHashCode():x}")">@usageGroup.Key</h2>
+            </section>
+            <div class="queue-board">
+                @foreach (var lane in usageGroup)
+                {
+                    <section class="queue-lane" aria-labelledby="@($"printer-{lane.PrinterId}")">
+                        <header class="queue-lane__head">
+                            <div>
+                                <h3 id="@($"printer-{lane.PrinterId}")">@lane.PrinterName</h3>
+                                <span class="queue-lane__usage">@lane.QueuedJobs.Count Jobs Waiting</span>
+                            </div>
+                            <StatusBadge Value="@lane.PrinterStatus" />
+                        </header>
+                        <div class="queue-lane__body">
+                            @if (lane.ActiveJob is not null)
+                            {
+                                <div class="queue-current">
+                                    <span class="queue-current__label">Current Job</span>
+                                    <div class="queue-job__head">
+                                        <div class="queue-job__title">
+                                            <strong>@lane.ActiveJob.OrderNumber</strong>
+                                            <span class="queue-job__meta">@lane.ActiveJob.ServiceName · @lane.ActiveJob.CustomerName</span>
+                                        </div>
+                                        <StatusBadge Value="@lane.ActiveJob.Status" />
+                                    </div>
+                                    <div class="queue-job__meta">
+                                        @lane.ActiveJob.Copies Copies · @Formatting.Money(lane.ActiveJob.TotalPriceCents)
+                                    </div>
+                                    @if (lane.ActiveJob.Status == JobStatus.Printing)
+                                    {
+                                        <div class="queue-job__actions">
+                                            <button class="button button--small button--primary" type="button" @onclick="() => MarkReadyAsync(lane.ActiveJob.OrderId)" disabled="@Busy">Mark Ready</button>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            else if (lane.QueuedJobs.Count > 0)
+                            {
+                                <button class="button button--primary button--wide" type="button" @onclick="() => StartNextAsync(lane.PrinterId)" disabled="@Busy">
+                                    Start Next Job
+                                </button>
+                            }
+
+                            @if (lane.QueuedJobs.Count == 0)
+                            {
+                                <div class="queue-empty">No Queued Jobs</div>
+                            }
+                            else
+                            {
+                                <ol class="queue-list" aria-label="@($"Queue for {lane.PrinterName}")">
+                                    @foreach (var job in lane.QueuedJobs)
+                                    {
+                                        <li class="queue-job">
+                                            <div class="queue-job__head">
+                                                <div class="queue-job__title">
+                                                    <strong>@job.OrderNumber</strong>
+                                                    <span class="queue-job__meta">@job.ServiceName · @job.CustomerName</span>
+                                                </div>
+                                                <StatusBadge Value="@job.Status" />
+                                            </div>
+                                            <div class="queue-job__meta">
+                                                @job.Copies Copies · @Formatting.Money(job.TotalPriceCents) · Submitted @job.CreatedAt.ToLocalTime().ToString("MMM d, h:mm tt")
+                                            </div>
+                                            <div class="queue-job__actions">
+                                                <button class="button button--small" type="button" @onclick="() => MoveEarlierAsync(job.OrderId)" disabled="@(Busy || job.PreviousJobId is null)">Move Earlier</button>
+                                                <button class="button button--small" type="button" @onclick="() => MoveLaterAsync(job.OrderId)" disabled="@(Busy || job.NextJobId is null)">Move Later</button>
+                                                @if (GetReassignmentTargets(lane).Count > 0)
+                                                {
+                                                    <select class="select select--compact" aria-label="@($"Reassign {job.OrderNumber}")" value="@GetReassignTarget(job.JobId)" @onchange="args => SetReassignTarget(job.JobId, args)">
+                                                        <option value="0">Choose Printer</option>
+                                                        @foreach (var target in GetReassignmentTargets(lane))
+                                                        {
+                                                            <option value="@target.Id">@target.Name</option>
+                                                        }
+                                                    </select>
+                                                    <button class="button button--small" type="button" @onclick="() => ReassignAsync(job.OrderId)" disabled="@(Busy || GetReassignTarget(job.JobId) == 0)">Reassign</button>
+                                                }
+                                                <button class="button button--small button--danger" type="button" @onclick="() => CancelAsync(job.OrderId)" disabled="@Busy">
+                                                    @(ConfirmCancelOrderId == job.OrderId ? "Confirm Cancellation" : "Cancel")
+                                                </button>
+                                            </div>
+                                        </li>
+                                    }
+                                </ol>
+                            }
+                        </div>
+                    </section>
+                }
+            </div>
+        }
+    }
+</div>
+
+@code {
+    private IReadOnlyList<PrinterQueueView> Board { get; set; } = Array.Empty<PrinterQueueView>();
+    private IReadOnlyList<PrinterCatalogItem> Printers { get; set; } = Array.Empty<PrinterCatalogItem>();
+    private readonly Dictionary<int, int> ReassignTargets = new();
+    private int CurrentUserId { get; set; }
+    private int ConfirmCancelOrderId { get; set; }
+    private bool Busy { get; set; }
+    private string? ErrorMessage { get; set; }
+    private string? SuccessMessage { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authenticationState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        CurrentUserId = int.TryParse(authenticationState.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value, out var userId)
+            ? userId
+            : 0;
+        await ReloadAsync();
+    }
+
+    private async Task ReloadAsync()
+    {
+        Board = await Queue.GetBoardAsync();
+        Printers = await Catalog.GetPrintersAsync(includeInactive: true);
+    }
+
+    private async Task StartNextAsync(int printerId)
+    {
+        await ApplyAsync(
+            () => Queue.StartNextAsync(printerId, CurrentUserId),
+            "The Next Job Started Printing.");
+    }
+
+    private async Task MarkReadyAsync(int orderId)
+    {
+        await ApplyAsync(
+            () => Queue.MarkReadyAsync(orderId, CurrentUserId),
+            "The Job Is Ready For Collection.");
+    }
+
+    private async Task MoveEarlierAsync(int orderId)
+    {
+        await ApplyAsync(
+            () => Queue.MoveEarlierAsync(orderId, CurrentUserId),
+            "The Job Moved Earlier In The Queue.");
+    }
+
+    private async Task MoveLaterAsync(int orderId)
+    {
+        await ApplyAsync(
+            () => Queue.MoveLaterAsync(orderId, CurrentUserId),
+            "The Job Moved Later In The Queue.");
+    }
+
+    private async Task ReassignAsync(int orderId)
+    {
+        var job = Board.SelectMany(x => x.QueuedJobs).FirstOrDefault(x => x.OrderId == orderId);
+        if (job is null)
+        {
+            return;
+        }
+
+        var targetPrinterId = GetReassignTarget(job.JobId);
+        if (targetPrinterId == 0)
+        {
+            ErrorMessage = "Choose A Printer Before Reassigning The Job.";
+            return;
+        }
+
+        await ApplyAsync(
+            () => Queue.ReassignAsync(orderId, targetPrinterId, CurrentUserId),
+            "The Job Was Reassigned.");
+        ReassignTargets.Remove(job.JobId);
+    }
+
+    private async Task CancelAsync(int orderId)
+    {
+        if (ConfirmCancelOrderId != orderId)
+        {
+            ConfirmCancelOrderId = orderId;
+            return;
+        }
+
+        await ApplyAsync(
+            () => Queue.CancelAsync(orderId, CurrentUserId),
+            "The Job Was Cancelled And Removed From The Queue.");
+        ConfirmCancelOrderId = 0;
+    }
+
+    private async Task ApplyAsync(Func<Task<OperationResult>> action, string successMessage)
+    {
+        if (Busy)
+        {
+            return;
+        }
+
+        Busy = true;
+        ErrorMessage = null;
+        SuccessMessage = null;
+        try
+        {
+            var result = await action();
+            if (!result.Succeeded)
+            {
+                ErrorMessage = result.Error;
+                return;
+            }
+
+            SuccessMessage = successMessage;
+            await ReloadAsync();
+        }
+        finally
+        {
+            Busy = false;
+        }
+    }
+
+    private IReadOnlyList<PrinterCatalogItem> GetReassignmentTargets(PrinterQueueView lane)
+    {
+        return Printers
+            .Where(x => x.UsageTypeName == lane.UsageTypeName && x.IsActive && x.Id != lane.PrinterId)
+            .ToList();
+    }
+
+    private int GetReassignTarget(int jobId) => ReassignTargets.TryGetValue(jobId, out var target) ? target : 0;
+
+    private void SetReassignTarget(int jobId, ChangeEventArgs args)
+    {
+        var value = int.TryParse(args.Value?.ToString(), out var target) ? target : 0;
+        if (value == 0)
+        {
+            ReassignTargets.Remove(jobId);
+        }
+        else
+        {
+            ReassignTargets[jobId] = value;
+        }
+    }
+}

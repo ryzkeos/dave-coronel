@@ -1,0 +1,54 @@
+.shell {
+  min-height: 100dvh;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: var(--z_header);
+  border-bottom: var(--border_width) solid var(--border);
+  background: var(--header_bg);
+  backdrop-filter: blur(0.75rem);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space_3);
+  max-width: var(--page_width);
+  min-height: var(--header_height);
+  margin: 0 auto;
+  padding: var(--space_2) var(--space_4);
+}
+
+.tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space_2);
+}
+
+.nav_row {
+  max-width: var(--page_width);
+  margin: 0 auto;
+  padding: 0 var(--space_4);
+}
+
+.main {
+  max-width: var(--page_width);
+  margin: 0 auto;
+  padding: var(--space_6) var(--space_4) var(--space_8);
+  display: grid;
+  gap: var(--space_6);
+}
+
+.boot {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: var(--space_4);
+}
+
+.boot_inner {
+  width: min(100%, 24rem);
+}

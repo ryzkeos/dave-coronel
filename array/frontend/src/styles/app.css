@@ -1,0 +1,266 @@
+/* app shell: the header and the body fill the screen height. the side navigation and the page each know their height. */
+.app_body { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 13.5rem minmax(0, 1fr); width: 100%; max-width: 88rem; margin-inline: auto; align-items: stretch; }
+.app_body_plain { grid-template-columns: minmax(0, 1fr); max-width: none; }
+.app_body .page { max-width: none; min-height: 0; min-width: 0; margin: 0; padding: var(--space_4); overflow: auto; overscroll-behavior: contain; }
+.app_body_plain .page_full { padding: 0; }
+.app_header_inner { max-width: 88rem; }
+
+.side_nav {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: var(--space_1);
+  min-height: 0;
+  margin: var(--space_4) 0 var(--space_4) var(--space_4);
+  padding: var(--space_2);
+  overflow-y: auto;
+  background: var(--color_surface);
+  border: var(--border_width) solid var(--color_border);
+  border-radius: var(--radius_lg);
+}
+.side_link {
+  display: flex;
+  align-items: center;
+  gap: var(--space_3);
+  flex: none;
+  min-height: var(--touch_target);
+  padding-inline: var(--space_3);
+  border-radius: var(--radius_md);
+  color: var(--color_text_muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.side_link:hover { background: var(--color_surface_alt); color: var(--color_text); }
+.side_link[aria-current="page"] { background: var(--color_surface_alt); color: var(--color_text); font-weight: var(--weight_medium); box-shadow: inset 3px 0 0 var(--color_primary); }
+
+/* shared bits */
+.plain_list { list-style: none; margin: 0; padding: 0; }
+a.icon_btn { text-decoration: none; }
+.section_head { display: flex; align-items: center; justify-content: space-between; gap: var(--space_3); margin-bottom: var(--space_3); }
+.section_head h2 { margin: 0; min-width: 0; }
+.section_head h2 a { color: inherit; text-decoration: none; }
+.section_head h2 a:hover { text-decoration: underline; }
+.section_note { color: var(--color_text_muted); font-size: var(--text_sm); white-space: nowrap; }
+.section_head .section_note { text-align: right; }
+.page_header { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space_3); flex-wrap: wrap; }
+.page_header h1, .page_header p { margin: 0; }
+.field_textarea { min-height: 5.5rem; resize: vertical; line-height: var(--leading_normal); }
+.field_row > * { min-width: 0; }
+
+/* tags */
+.tag { display: inline-flex; align-items: center; padding: 0.125rem var(--space_2); border-radius: 999px; border: var(--border_width) solid currentColor; font-size: var(--text_xs); font-weight: var(--weight_medium); white-space: nowrap; }
+.tag_priority_low { color: var(--color_info); background: var(--color_info_bg); }
+.tag_priority_medium { color: var(--color_warning); background: var(--color_warning_bg); }
+.tag_priority_high { color: var(--color_danger); background: var(--color_danger_bg); }
+
+/* calendar page: the month and the Add Task panel share the top row, the tasks are below.
+   every panel gets a share of the screen height and scrolls inside itself when it is too small. */
+.calendar_page { height: 100%; min-height: 40rem; display: grid; grid-template-rows: minmax(27rem, 3fr) minmax(9rem, 2fr); gap: var(--space_4); }
+.calendar_top { min-height: 0; display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: var(--space_4); }
+.calendar_top > .card, .day_tasks { min-width: 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.calendar_top > .add_task { overflow: auto; }
+.calendar_page .card { padding: var(--space_4); }
+.section_head { flex: none; }
+.add_task .state_block { flex: 1; min-height: 0; display: grid; place-content: center; overflow: auto; }
+.day_tasks > .state_block, .day_tasks > .table_wrapper, .day_tasks > .stack { flex: 1 1 0; min-height: 0; overflow: auto; align-content: start; }
+.day_tasks > .state_block { display: grid; place-content: center; overflow: auto; }
+.day_tasks > .table_wrapper { max-height: none; }
+
+.task_form { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.task_form .field { margin-block: 0; display: grid; grid-template-rows: auto 1.25rem; }
+.task_form .field_message { margin: 2px 0 0; line-height: 1.2; font-size: var(--text_xs); }
+.task_form .field_row { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
+.field_grow { flex: 1 1 auto; min-height: 4.5rem; grid-template-rows: minmax(0, 1fr) 1.25rem !important; }
+.field_grow .field_control { height: 100%; min-height: 0; }
+.field_grow .field_textarea { height: 100%; min-height: 0; resize: none; }
+/* the placeholder of a multi line field rests at its upper left, like the first line of text */
+.field_textarea { padding-top: var(--space_3); padding-bottom: var(--space_3); line-height: 1.5; }
+.field_textarea:placeholder-shown:not(:focus) ~ .field_label { top: calc(var(--space_3) + 0.75rem); }
+/* buttons share the row evenly. one button fills it, two split it. */
+.task_form_actions { flex: none; margin-top: var(--space_1); }
+
+.month_calendar { min-width: 0; }
+.month_head { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--space_3); margin-bottom: var(--space_3); }
+.month_head h2 { margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.month_controls { gap: var(--space_1); flex: none; }
+.month_today_icon { display: none; }
+.month_grid { flex: 1; min-height: 0; display: grid; grid-template-rows: auto repeat(6, minmax(0, 1fr)); gap: var(--space_1); }
+.month_row { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space_1); min-height: 0; }
+.month_row > [role="gridcell"] { display: grid; min-height: 0; }
+.month_weekday { display: grid; place-items: center; height: 1.75rem; color: var(--color_text_muted); font-size: var(--text_xs); font-weight: var(--weight_medium); }
+.month_day {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  height: 100%;
+  padding: 0;
+  background: transparent;
+  border: var(--border_width) solid var(--color_border);
+  border-radius: var(--radius_md);
+  color: var(--color_text);
+  font: inherit;
+  cursor: pointer;
+  overflow: hidden;
+}
+.month_day:hover { background: var(--color_surface_alt); }
+.month_day_outside { color: var(--color_text_muted); border-style: dashed; opacity: 0.7; }
+.month_day_number { display: inline-grid; place-items: center; min-width: 1.75rem; height: 1.75rem; line-height: 1; }
+.month_day_today .month_day_number { padding-inline: var(--space_1); border-radius: 999px; background: var(--color_primary); color: var(--color_on_primary); font-weight: var(--weight_bold); }
+.month_day_selected { border-color: var(--color_primary); box-shadow: 0 0 0 2px var(--color_primary); background: var(--color_surface_alt); }
+.month_day_count { position: absolute; top: 3px; right: 4px; min-width: 1rem; padding: 0 4px; border-radius: 999px; background: var(--color_info_bg); color: var(--color_info); font-size: 0.625rem; font-weight: var(--weight_bold); text-align: center; line-height: 1rem; }
+.month_day_count_done { background: var(--color_success_bg); color: var(--color_success); }
+
+/* task table: fixed columns, so Time, Priority and Actions line up on every row */
+.task_table { table-layout: fixed; width: 100% !important; min-width: 22rem; }
+.task_table .col_check { width: 3rem; }
+.task_table .col_time { width: 7rem; }
+.task_table .col_priority { width: 6rem; }
+.task_table .col_actions { width: 6.5rem; }
+.task_table th, .task_table td { padding: var(--space_1) var(--space_2); max-width: none; vertical-align: middle; }
+.task_table td { height: 3.25rem; }
+.task_table tbody tr:last-child td { border-bottom: 0; }
+.task_table .task_title { font-weight: var(--weight_medium); }
+.task_row_done .task_title { text-decoration: line-through; color: var(--color_text_muted); font-weight: var(--weight_regular); }
+.task_check { display: inline-grid; place-items: center; width: var(--touch_target); height: var(--touch_target); background: none; border: 0; cursor: pointer; color: var(--color_text); }
+.task_check:disabled { opacity: 0.5; cursor: progress; }
+.task_check_box { display: inline-grid; place-items: center; width: 1.375rem; height: 1.375rem; border: 2px solid var(--color_text_muted); border-radius: var(--radius_sm); }
+.task_check[aria-checked="true"] .task_check_box { background: var(--color_primary); border-color: var(--color_primary); color: var(--color_on_primary); }
+.task_time { display: inline-flex; align-items: center; gap: var(--space_1); color: var(--color_text_muted); font-size: var(--text_sm); font-variant-numeric: tabular-nums; }
+.task_actions { display: inline-flex; align-items: center; justify-content: center; }
+.btn_danger_text { color: var(--color_danger); }
+.task_groups { display: grid; gap: var(--space_4); }
+.label_short { display: none; }
+
+/* header profile block */
+.profile_block { display: flex; align-items: center; gap: var(--space_1); margin-left: var(--space_1); padding-left: var(--space_3); border-left: var(--border_width) solid var(--color_border); }
+.profile_link { display: inline-flex; align-items: center; gap: var(--space_2); min-width: 0; min-height: var(--touch_target); color: var(--color_text); text-decoration: none; }
+.profile_link:hover { color: var(--color_primary); }
+.profile_name { max-width: 10rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* profile page: it fits the screen. the top card holds the person, the two forms share the rest. */
+.profile_page { height: 100%; min-height: 34rem; display: grid; grid-template-rows: auto minmax(0, 1fr); gap: var(--space_4); }
+.profile_hero { display: grid; grid-template-columns: minmax(0, 1fr) auto 16rem; align-items: center; gap: var(--space_5); padding: var(--space_4); }
+.profile_identity { display: flex; align-items: center; gap: var(--space_4); min-width: 0; }
+.profile_identity_text { min-width: 0; display: grid; gap: 2px; }
+.profile_identity_text h2, .profile_identity_text p { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.profile_name_large { font-size: var(--text_xl, 1.5rem); line-height: 1.2; }
+.profile_email { color: var(--color_text); }
+.profile_since { color: var(--color_text_muted); font-size: var(--text_sm); }
+.avatar_large { width: 4.5rem; height: 4.5rem; font-size: var(--text_lg); }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.stats { align-items: stretch; gap: var(--space_2); }
+.stat { display: flex; align-items: center; justify-content: center; gap: var(--space_2); min-width: 5.5rem; padding: var(--space_2) var(--space_3); border: var(--border_width) solid var(--color_border); border-radius: var(--radius_md); background: var(--color_surface_alt); white-space: nowrap; }
+.stat_value { font-size: var(--text_xl, 1.5rem); line-height: 1; font-variant-numeric: tabular-nums; }
+.stat_label { color: var(--color_text_muted); font-size: var(--text_sm); }
+.profile_photo_actions { align-self: center; }
+.profile_columns { min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: var(--space_4); }
+.profile_card { min-height: 0; min-width: 0; display: flex; flex-direction: column; overflow: auto; padding: var(--space_4); }
+.profile_card .field { margin-block: 0; display: grid; grid-template-rows: auto 1.25rem; }
+.profile_card .field_message { margin: 2px 0 0; line-height: 1.2; font-size: var(--text_xs); }
+.profile_card_actions { margin-top: auto; padding-top: var(--space_2); }
+
+/* landing */
+.landing { min-height: 100%; display: grid; place-items: center; padding: var(--space_6) var(--space_4); background: radial-gradient(60rem 30rem at 50% -10%, var(--color_info_bg), transparent), var(--color_bg); }
+.landing_content { width: min(40rem, 100%); display: grid; justify-items: center; gap: var(--space_4); text-align: center; }
+.landing h1 { margin: 0; font-size: clamp(2rem, 6vw, 3.25rem); line-height: 1.15; letter-spacing: -0.02em; padding-bottom: 0.1em; }
+.landing p { margin: 0; color: var(--color_text_muted); font-size: var(--text_lg); }
+.landing_actions { gap: var(--space_3); width: 100%; }
+.btn_hero { min-height: 3.25rem; padding-inline: var(--space_5); }
+.btn_hero_ghost { background: transparent; border: var(--border_width) solid var(--color_border); color: var(--color_text); text-decoration: none; }
+.landing_preview { width: 100%; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: var(--space_1); padding: var(--space_3); margin-top: var(--space_3); background: var(--color_surface); border: var(--border_width) solid var(--color_border); border-radius: var(--radius_lg); box-shadow: var(--shadow_md); }
+.landing_day { position: relative; display: grid; place-items: center; aspect-ratio: 1.2; border: var(--border_width) solid var(--color_border); border-radius: var(--radius_sm); font-size: var(--text_sm); }
+.landing_day_off { border-style: dashed; opacity: 0.4; }
+.landing_day_on { border-color: var(--color_primary); box-shadow: 0 0 0 2px var(--color_primary); }
+.landing_day i { position: absolute; right: 3px; bottom: 3px; min-width: 1.1rem; border-radius: 999px; background: var(--color_info_bg); color: var(--color_info); font-size: 0.65rem; font-style: normal; font-weight: var(--weight_bold); text-align: center; line-height: 1.1rem; }
+
+/* medium screens: the Add Task panel goes under the calendar */
+@media (max-width: 62rem) {
+  .calendar_page { height: auto; min-height: 100%; grid-template-rows: auto minmax(10rem, 1fr); }
+  .calendar_top { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; }
+  .month_grid { grid-template-rows: auto repeat(6, 2.75rem); }
+  .field_grow { min-height: 4rem; }
+  .profile_page { height: auto; min-height: 100%; grid-template-rows: auto auto; }
+  .profile_hero { grid-template-columns: minmax(0, 1fr) auto; }
+  .profile_photo_actions { grid-column: 1 / -1; }
+}
+
+@media (max-width: 47.99rem) {
+  .profile_columns { grid-template-columns: 1fr; }
+  .profile_hero { grid-template-columns: minmax(0, 1fr); }
+  .profile_photo_actions { width: 100%; }
+  .profile_identity { flex-direction: column; text-align: center; }
+  .stats { width: 100%; }
+  .stat { padding-inline: var(--space_2); }
+  .avatar_large { width: 5rem; height: 5rem; }
+}
+
+/* phones: everything is made smaller so the calendar, the form and the task list fit one screen */
+@media (max-width: 40rem) {
+  .profile_name { display: none; }
+  .profile_block { padding-left: var(--space_2); margin-left: 0; }
+  .app_header_inner { gap: var(--space_2); padding-inline: var(--space_3); }
+  .label_long { display: none; }
+  .label_short { display: inline; }
+
+  /* the side navigation becomes a bar under the page. the items share the width evenly. */
+  .app_body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  .side_nav { order: 2; flex-direction: row; align-items: center; justify-content: space-around; margin: 0; padding: var(--space_1) var(--space_2); border-width: var(--border_width) 0 0; border-radius: 0; overflow: hidden; }
+  .side_link { flex-direction: column; justify-content: center; gap: 0; min-width: 0; padding-inline: var(--space_1); font-size: var(--text_xs); }
+  .side_link[aria-current="page"] { box-shadow: inset 0 3px 0 var(--color_primary); }
+
+  .app_body .page { padding: var(--space_2) var(--space_3); }
+  .calendar_page { gap: var(--space_1); grid-template-rows: auto minmax(7rem, 1fr); }
+  .calendar_top { gap: var(--space_1); }
+  .calendar_page .card { padding: var(--space_2) var(--space_3); }
+  .calendar_page .section_head { margin-bottom: var(--space_1); }
+  .calendar_page h2 { margin-bottom: 0; font-size: var(--text_base); }
+  .month_head { margin-bottom: var(--space_1); }
+  .month_controls { gap: 0; }
+  .month_today { padding-inline: var(--space_3); margin-right: var(--space_1); }
+  .month_grid { grid-template-rows: auto repeat(6, 2.125rem); gap: 2px; }
+  .month_row { gap: 2px; }
+  .month_weekday { height: 1.25rem; }
+  .month_day_number { min-width: 1.5rem; height: 1.5rem; font-size: var(--text_sm); }
+  .month_day_count { top: 1px; right: 2px; min-width: 0; padding: 0 3px; line-height: 0.875rem; }
+  .task_form .field_message { display: none; }
+  .task_form .field { grid-template-rows: auto 0.75rem; }
+  .task_form .field_has_error + .field_message { display: block; }
+  .field_grow { min-height: 0; }
+  .field_grow .field_textarea { height: var(--touch_target); }
+  .toast_region { bottom: calc(var(--touch_target) + var(--space_6)); }
+  /* the priority becomes a colored dot. its text stays for screen readers (font size 0). */
+  .task_table { min-width: 19rem; }
+  .task_table .col_check { width: 2.5rem; }
+  .task_table .col_time { width: 4.75rem; }
+  .task_table .col_priority { width: 2.5rem; }
+  .task_table .col_actions { width: 4.75rem; }
+  .task_table .tag { width: 0.875rem; height: 0.875rem; padding: 0; border: 0; border-radius: 50%; background: currentColor; font-size: 0; }
+  .task_table .btn_icon { min-width: 2.25rem; min-height: 2.25rem; padding: 6px; }
+  .task_table .task_check { width: 2.25rem; margin-left: -2px; }
+  .task_groups .card { padding: var(--space_2); }
+  .task_groups .section_head { padding-inline: var(--space_1); }
+  .task_table th, .task_table td { padding-inline: 2px; font-size: var(--text_sm); }
+  .task_table td { height: 2.75rem; }
+  .task_time svg { display: none; }
+}
+@media (max-width: 40rem) and (max-height: 48rem) {
+  .landing_preview { display: none; }
+  .month_grid { grid-template-rows: auto repeat(6, 1.75rem); }
+}
+@media (max-width: 22.5rem) {
+  .month_today_text { display: none; }
+  .month_today_icon { display: inline; }
+  .month_today { padding-inline: var(--space_2); }
+}
+
+
+/* labels, headings, tags and notes stay on one line. long ones are cut with an ellipsis. */
+.btn, .tag, .side_link span, .field_label, .section_note, .page_header > *, th, .stat, .calendar_weekday, .month_weekday, .calendar_link { white-space: nowrap; }
+.section_head h2, .page_header h1, .page_header p, .month_head h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.section_note { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+
+/* a large text and a small text in one row share the same vertical center */
+.page_header { align-items: center; flex-wrap: nowrap; }
+.page_header h1, .page_header p, .section_head h2 { margin: 0; line-height: 1.2; }
+.section_head, .month_head, .profile_identity, .stat { align-items: center; }

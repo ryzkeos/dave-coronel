@@ -1,0 +1,58 @@
+import cookie_parser from "cookie-parser";
+import cors from "cors";
+import express, { type ErrorRequestHandler } from "express";
+import { load_user } from "./middleware/auth.js";
+import { attempts_router } from "./routes/attempts.js";
+import { auth_router } from "./routes/auth.js";
+import { dashboard_router } from "./routes/dashboard.js";
+import { logs_router } from "./routes/logs.js";
+import { nodes_router } from "./routes/nodes.js";
+import { quizzes_router } from "./routes/quizzes.js";
+import { search_router } from "./routes/search.js";
+import { users_router } from "./routes/users.js";
+import { AppError } from "./utils/errors.js";
+
+export const app = express();
+
+app.disable("x-powered-by");
+app.set("trust proxy", true);
+app.use(cors({ origin: true, credentials: true }));
+app.use(express.json({ limit: "100kb" }));
+app.use(cookie_parser());
+app.use(load_user);
+
+app.get("/api/health", (_req, res) => {
+  res.json({ status: "ok" });
+});
+
+app.use("/api/auth", auth_router);
+app.use("/api/users", users_router);
+app.use("/api/logs", logs_router);
+app.use("/api", nodes_router);
+app.use("/api", quizzes_router);
+app.use("/api", attempts_router);
+app.use("/api", dashboard_router);
+app.use("/api", search_router);
+
+app.use("/api", (_req, _res, next) => {
+  next(new AppError(404, "not_found", "This Endpoint Was Not Found."));
+});
+
+const error_handler: ErrorRequestHandler = (error, _req, res, _next) => {
+  if (error instanceof AppError) {
+    res.status(error.status).json({ error: { code: error.code, message: error.message, fields: error.fields } });
+    return;
+  }
+  const status = (error as { status?: number })?.status;
+  if (status === 400 || (error as { type?: string })?.type === "entity.parse.failed") {
+    res.status(400).json({ error: { code: "bad_request", message: "The Request Could Not Be Read." } });
+    return;
+  }
+  if (status === 413) {
+    res.status(413).json({ error: { code: "too_large", message: "The Request Is Too Large." } });
+    return;
+  }
+  console.error("unhandled error:", error instanceof Error ? error.message : "unknown");
+  res.status(500).json({ error: { code: "server_error", message: "Something Went Wrong On The Server. Try Again Soon." } });
+};
+app.use(error_handler);

@@ -1,0 +1,36 @@
+# Course Atlas
+
+The PLV CEIT course guide, from program down to a single course.
+
+## About
+
+Course Atlas helps students of the College of Engineering and Information Technology (CEIT) at Pamantasan ng Lungsod ng Valenzuela (PLV) find their courses. Information is split into five levels: Programs, Year Levels, Semesters, Courses and Course Information. A stack trail with Back and Forward buttons shows where you are and keeps navigation simple on phones and laptops. Admins add and edit every level with pictures. Users sign up with a name, email and password and can set a profile photo.
+
+- Five levels: Programs, then a program (year levels), then a year level (semesters), then a semester (courses), then a course (units, hours, prerequisites, description).
+- Admin tools on every page: Add, Edit and Delete.
+- Header search with a filter by programs or courses.
+- Sample data on the first start: BSIT, BSCE and BSEE, with year levels, semesters and courses.
+- Shared `DateField`, `TimeField` and `DateTimeField` that open a popover (a bottom sheet under 40rem). Stored values are `YYYY-MM-DD`, `HH:MM` and `YYYY-MM-DDTHH:mm`.
+- Shared `Row` component with an explicit `justify` for rows of buttons, chips and nav items.
+- No native date, time or select pickers are shown.
+
+The backend runs on port 4007 and the frontend on 6007. Both listen on all interfaces, the frontend proxies `/api` and `/uploads` to the backend, and private network origins are allowed by default, so another device on the same network opens the app at the host address. The data is stored in `backend/data/course_atlas.sqlite` and the uploads in `backend/data/uploads/`.
+
+The program list follows the PLV article on Wikipedia. Course codes, titles, units and prerequisites are sample data and not the official curriculum. Replace them with the official PLV curriculum in the admin screens.
+
+## Credits
+
+- Author: ryzkeos
+- Published: November 28, 2026
+- Built with: React, TypeScript, Vite, Node.js, Express, SQLite, Zod
+
+## Version history
+
+### v0.1 (2026-11-28)
+
+- Added the five information levels, the sample curriculum, the search, the accounts, the profile photos and the admin tools.
+
+### v0.2 (2026-11-28)
+
+- Added the custom date, time and select controls and the shared Row layout.
+- Added the global native control reset.

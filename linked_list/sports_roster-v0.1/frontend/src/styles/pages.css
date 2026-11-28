@@ -1,0 +1,69 @@
+.card { --label_bg: var(--surface); display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--space_16); background: var(--surface); border: var(--border_width) solid var(--border); border-radius: var(--radius_lg); padding: var(--space_16); min-width: 0; }
+@media (min-width: 40.0625rem) { .card { padding: var(--space_24); } }
+.card_grid { gap: var(--space_24); align-items: stretch; }
+.card_grid > * { flex: 1 1 22rem; max-width: 32rem; }
+.card_skeleton { display: grid; gap: var(--space_16); }
+.stack { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space_24); min-width: 0; }
+.stack_sm { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space_16); min-width: 0; }
+.toolbar { column-gap: var(--space_16); }
+.two_col { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space_24); align-items: stretch; }
+@media (min-width: 56rem) { .two_col { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+
+.stat_row { gap: var(--space_16); }
+.stat_row > * { flex: 0 1 12rem; }
+.stat_card { display: flex; align-items: center; gap: var(--space_16); color: inherit; text-decoration: none; }
+.stat_card_link:hover { border-color: var(--accent_ink); background: var(--surface_hover); }
+.stat_icon { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; aspect-ratio: 1 / 1; flex: none; border-radius: var(--radius_md); background: var(--accent_soft); color: var(--accent_ink); }
+.stat_text { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.stat_value { font-size: 1.5rem; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.stat_label { color: var(--muted); font-size: var(--text_caption); line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.team_card { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space_16); align-content: start; color: inherit; text-decoration: none; }
+.team_card:hover { border-color: var(--accent_ink); }
+.team_card_top { display: flex; align-items: center; justify-content: space-between; gap: var(--space_8); }
+.team_card_title { min-width: 0; font-size: var(--text_section); font-weight: 700; }
+.team_card_tags { gap: var(--space_8); }
+.team_card_meta { display: flex; justify-content: space-between; gap: var(--space_8); line-height: 1.6; color: var(--muted); font-size: var(--text_caption); white-space: nowrap; }
+.team_card_meta > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.team_card_desc { color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+.capacity_row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(6rem, 2fr) auto; align-items: center; gap: var(--space_16); min-height: 3.75rem; border-bottom: var(--border_width) solid var(--border); }
+.capacity_row:last-child { border-bottom: 0; }
+.capacity_name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.capacity_count { font-variant-numeric: tabular-nums; color: var(--muted); white-space: nowrap; }
+
+.list_row { display: flex; align-items: center; flex-wrap: nowrap; gap: var(--space_16); min-height: 3.75rem; padding: var(--space_12) 0; border-bottom: var(--border_width) solid var(--border); }
+.list_row:last-child { border-bottom: 0; }
+.list_row_main { flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+.list_row_title { font-weight: 600; min-width: 0; }
+.list_row_sub { color: var(--muted); font-size: var(--text_caption); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.list_row_side { display: flex; align-items: center; gap: var(--space_8); flex: none; }
+.list_box { padding-block: 0; gap: 0; }
+
+.event_row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: var(--space_16); padding: var(--space_16) 0; border-bottom: var(--border_width) solid var(--border); }
+.event_row:last-child { border-bottom: 0; }
+.event_date { display: grid; place-items: center; align-content: center; width: 3.5rem; height: 3.5rem; aspect-ratio: 1 / 1; border-radius: var(--radius_md); border: var(--border_width) solid var(--border_strong); background: var(--surface_2); line-height: 1.1; }
+.event_date_day { font-size: 1.25rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+.event_date_month { font-size: var(--text_caption); color: var(--muted); text-transform: none; }
+.event_main { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space_8); min-width: 0; }
+.event_title { display: flex; align-items: center; gap: var(--space_8); min-width: 0; font-weight: 600; }
+.event_meta { color: var(--muted); font-size: var(--text_caption); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.event_side { display: flex; align-items: center; gap: var(--space_8); flex-wrap: wrap; justify-content: flex-end; }
+.event_side > .segmented { width: auto; }
+@media (max-width: 56rem) { .event_row { grid-template-columns: auto minmax(0, 1fr); } .event_side { grid-column: 1 / -1; justify-content: flex-end; flex-wrap: wrap; } .event_side > .segmented { flex: 1 1 100%; } }
+.rsvp_row { width: 100%; }
+
+.profile_layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space_24); align-items: start; }
+@media (min-width: 56rem) { .profile_layout { grid-template-columns: 18rem minmax(0, 1fr); } }
+.profile_side { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space_24); }
+.profile_identity { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: var(--space_12); text-align: center; }
+.profile_identity h2 { max-width: 100%; }
+.detail_grid { gap: var(--space_24); }
+.detail_grid > * { flex: 1 1 22rem; max-width: 40rem; }
+
+.attendance_select { min-width: 9rem; }
+.attendance_select .field { padding-top: 0; }
+.attendance_select .field_error { display: none; }
+.attendance_select .field_input { height: 2.5rem; }
+.attendance_select .field_label { top: 1.25rem; }
+.attendance_select .field_box { --label_bg: var(--surface); }

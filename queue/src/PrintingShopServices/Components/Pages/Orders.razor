@@ -1,0 +1,52 @@
+@page "/orders"
+@attribute [Authorize]
+@inject OrderService OrderService
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<PageTitle>My Orders | Printing Shop Services</PageTitle>
+
+<div class="page">
+    <header class="page-head">
+        <div class="page-head__copy">
+            <h1>My Orders</h1>
+            <p>Review File Details, Printing Progress, Payment Status, And Collection Updates.</p>
+        </div>
+        <div class="action-group page-head__actions">
+            <a class="button button--primary" href="/orders/new">Create Order</a>
+        </div>
+    </header>
+
+    @if (OrderList.Count == 0)
+    {
+        <div class="surface">
+            <EmptyState Title="No Orders Yet" Message="Upload A Print-Ready File To Create Your First Order." Icon="0">
+                <Action>
+                    <a class="button button--primary" href="/orders/new">Create Order</a>
+                </Action>
+            </EmptyState>
+        </div>
+    }
+    else
+    {
+        <ul class="order-card-grid" aria-label="My Orders">
+            @foreach (var order in OrderList)
+            {
+                <OrderCard @key="order.Id" Order="order" />
+            }
+        </ul>
+    }
+</div>
+
+@code {
+    private IReadOnlyList<PrintOrder> OrderList { get; set; } = Array.Empty<PrintOrder>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authenticationState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        var userIdValue = authenticationState.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+        if (int.TryParse(userIdValue, out var userId))
+        {
+            OrderList = await OrderService.GetCustomerOrdersAsync(userId);
+        }
+    }
+}

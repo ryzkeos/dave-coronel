@@ -1,0 +1,235 @@
+@page "/orders/new"
+@attribute [Authorize]
+@inject OrderService Orders
+@inject CatalogService Catalog
+@inject AuthenticationStateProvider AuthenticationStateProvider
+@inject NavigationManager NavigationManager
+@using System.ComponentModel.DataAnnotations
+
+<PageTitle>Create Order | Printing Shop Services</PageTitle>
+
+<div class="page page--narrow">
+    <header class="page-head">
+        <div class="page-head__copy">
+            <h1>Create Order</h1>
+            <p>Upload A Print-Ready File, Confirm Its Details, And Add It To The Printer Queue.</p>
+        </div>
+    </header>
+
+    @if (!string.IsNullOrWhiteSpace(ErrorMessage))
+    {
+        <div class="notice notice--error" role="alert">
+            <p>@ErrorMessage</p>
+        </div>
+    }
+
+    @if (Services.Count == 0)
+    {
+        <div class="surface">
+            <EmptyState Title="No Services Available" Message="The Service Catalog Is Being Updated. Check Back Soon." Icon="0" />
+        </div>
+    }
+    else
+    {
+        <EditForm Model="Model" OnValidSubmit="SubmitAsync" FormName="create-order">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+
+            <div class="form">
+                <section class="surface" aria-labelledby="file-section-title">
+                    <div class="surface__head">
+                        <h2 id="file-section-title">Print File</h2>
+                        <span class="section-head__note">Maximum 25 MB</span>
+                    </div>
+                    <div class="surface__body stack">
+                        <div class="field">
+                            <UploadControl Id="artwork-file-input"
+                                           Label="Artwork"
+                                           Description="PDF Or Image"
+                                           FileSummary="@ArtworkUploadSummary"
+                                           ActionLabel="@ArtworkUploadActionLabel"
+                                           Accept=".pdf,.png,.jpg,.jpeg,.webp,.svg,.tif,.tiff,.eps,.ai,.psd,.zip"
+                                           OnChange="OnFileSelected" />
+                        </div>
+
+                        <div class="field">
+                            <label for="file-details">File Details</label>
+                            <InputTextArea id="file-details" class="textarea" @bind-Value="Model.FileDetails" placeholder="Add Size, Color, Finish, Or Other Instructions." />
+                            <p class="field__hint">These Details Help The Printer Team Prepare The Correct Finish.</p>
+                            <ValidationMessage For="@(() => Model.FileDetails)" />
+                        </div>
+                    </div>
+                </section>
+
+                <section class="surface" aria-labelledby="order-details-section-title">
+                    <div class="surface__head">
+                        <h2 id="order-details-section-title">Order Details</h2>
+                    </div>
+                    <div class="surface__body stack">
+                        <div class="field">
+                            <label for="service">Print Service</label>
+                            <InputSelect id="service" class="select" @bind-Value="Model.ServiceId">
+                                <option value="0">Select A Service</option>
+                                @foreach (var service in Services)
+                                {
+                                    <option value="@service.Id">@service.Name · @service.UsageTypeName · @Formatting.Money(service.BasePriceCents)</option>
+                                }
+                            </InputSelect>
+                            <ValidationMessage For="@(() => Model.ServiceId)" />
+                        </div>
+
+                        <div class="form-grid">
+                            <div class="field">
+                                <label for="copies">Number Of Copies</label>
+                                <InputNumber id="copies" class="input" @bind-Value="Model.Copies" min="1" max="1000" />
+                                <ValidationMessage For="@(() => Model.Copies)" />
+                            </div>
+
+                            <div class="field">
+                                <span class="field-label">Price Per Copy</span>
+                                <div class="input" aria-readonly="true">@(SelectedService is null ? "—" : Formatting.Money(SelectedService.BasePriceCents))</div>
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <span class="field-label">Estimated Total</span>
+                            <strong>@(EstimatedTotal is null ? "—" : Formatting.Money(EstimatedTotal.Value))</strong>
+                        </div>
+
+                        <div class="field">
+                            <span class="field-label">Uploaded By</span>
+                            <div class="input" aria-readonly="true">@UploaderName</div>
+                            <p class="field__hint">The File Name, Size, Type, Uploader, And Price Are Saved With The Order.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="action-group form-actions">
+                    <a class="button" href="/orders">Cancel</a>
+                    <button class="button button--primary" type="submit" disabled="@Busy">
+                        @(Busy ? "Submitting Order..." : "Submit Order")
+                    </button>
+                </div>
+            </div>
+        </EditForm>
+    }
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    public int? ServiceId { get; set; }
+
+    private IReadOnlyList<ServiceCatalogItem> Services { get; set; } = Array.Empty<ServiceCatalogItem>();
+    private CreateOrderModel Model { get; set; } = new();
+    private IBrowserFile? SelectedBrowserFile { get; set; }
+    private string? ErrorMessage { get; set; }
+    private string UploaderName { get; set; } = "Current User";
+    private bool Busy { get; set; }
+
+    private string? ArtworkUploadSummary => SelectedBrowserFile is null
+        ? null
+        : SelectedBrowserFile.Name + " · " + Formatting.FileSize(SelectedBrowserFile.Size) + " · " + SelectedBrowserFile.ContentType;
+
+    private string ArtworkUploadActionLabel => SelectedBrowserFile is null ? "Choose File" : "Change File";
+
+    private ServiceCatalogItem? SelectedService => Services.FirstOrDefault(x => x.Id == Model.ServiceId);
+
+    private int? EstimatedTotal => SelectedService is null
+        ? null
+        : checked(SelectedService.BasePriceCents * Math.Max(1, Model.Copies));
+
+    protected override async Task OnInitializedAsync()
+    {
+        Services = await Catalog.GetServicesAsync();
+        var authenticationState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+        UploaderName = authenticationState.User.Identity?.Name ?? "Current User";
+
+        if (ServiceId is int serviceId && Services.Any(x => x.Id == serviceId))
+        {
+            Model.ServiceId = serviceId;
+        }
+    }
+
+    private void OnFileSelected(InputFileChangeEventArgs args)
+    {
+        SelectedBrowserFile = args.FileCount > 0 ? args.File : null;
+        ErrorMessage = null;
+    }
+
+    private async Task SubmitAsync()
+    {
+        if (Busy)
+        {
+            return;
+        }
+
+        if (SelectedBrowserFile is null)
+        {
+            ErrorMessage = "Select A Print File Before Submitting The Order.";
+            return;
+        }
+
+        if (Model.ServiceId <= 0)
+        {
+            ErrorMessage = "Select A Print Service Before Submitting The Order.";
+            return;
+        }
+
+        Busy = true;
+        ErrorMessage = null;
+        try
+        {
+            var authenticationState = await AuthenticationStateProvider.GetAuthenticationStateAsync();
+            var userIdValue = authenticationState.User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
+            if (!int.TryParse(userIdValue, out var userId))
+            {
+                ErrorMessage = "Your Account Session Has Expired. Sign In Again.";
+                return;
+            }
+
+            await using var stream = SelectedBrowserFile.OpenReadStream(26_214_400);
+            var result = await Orders.SubmitAsync(
+                userId,
+                Model.ServiceId,
+                Model.Copies,
+                new UploadedFile(
+                    SelectedBrowserFile.Name,
+                    SelectedBrowserFile.Size,
+                    SelectedBrowserFile.ContentType,
+                    stream),
+                Model.FileDetails);
+
+            if (!result.Succeeded || result.Value is null)
+            {
+                ErrorMessage = result.Error ?? "The Order Could Not Be Submitted.";
+                return;
+            }
+
+            NavigationManager.NavigateTo($"/orders/{result.Value.Id}?created=true");
+        }
+        catch (IOException)
+        {
+            ErrorMessage = "The File Could Not Be Read. Check The File And Try Again.";
+        }
+        catch (InvalidOperationException)
+        {
+            ErrorMessage = "The File Is Larger Than The 25 MB Limit.";
+        }
+        finally
+        {
+            Busy = false;
+        }
+    }
+
+    private sealed class CreateOrderModel
+    {
+        [Range(1, 1000, ErrorMessage = "Copies Must Be Between 1 And 1000.")]
+        public int Copies { get; set; } = 1;
+
+        [Range(1, int.MaxValue, ErrorMessage = "Select A Print Service.")]
+        public int ServiceId { get; set; }
+
+        [StringLength(2000, ErrorMessage = "File Details Must Be 2000 Characters Or Fewer.")]
+        public string? FileDetails { get; set; }
+    }
+}

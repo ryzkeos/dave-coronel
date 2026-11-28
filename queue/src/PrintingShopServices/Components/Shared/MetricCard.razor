@@ -1,0 +1,57 @@
+<div class="metric">
+    <span class="metric__label" @ref="LabelRef">
+        <span class="metric__label-inner" @ref="InnerRef">@Label</span>
+    </span>
+    <strong class="metric__value">@Value</strong>
+    @if (!string.IsNullOrWhiteSpace(Note))
+    {
+        <span class="metric__note">@Note</span>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Label { get; set; } = string.Empty;
+
+    [Parameter, EditorRequired]
+    public string Value { get; set; } = string.Empty;
+
+    [Parameter]
+    public string? Note { get; set; }
+
+    [Inject]
+    private IJSRuntime JS { get; set; } = default!;
+
+    private ElementReference LabelRef;
+    private ElementReference InnerRef;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await CheckOverflowAsync();
+        }
+    }
+
+    private async Task CheckOverflowAsync()
+    {
+        try
+        {
+            var labelRect = await JS.InvokeAsync<DOMRect>("getBoundingClientRect", LabelRef);
+            var innerRect = await JS.InvokeAsync<DOMRect>("getBoundingClientRect", InnerRef);
+
+            if (innerRect.Width > labelRect.Width + 1)
+            {
+                await JS.InvokeVoidAsync("addClass", InnerRef, "metric__label-inner--marquee");
+            }
+        }
+        catch (JSDisconnectedException)
+        {
+        }
+    }
+
+    private class DOMRect
+    {
+        public double Width { get; set; }
+    }
+}

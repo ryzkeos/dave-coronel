@@ -1,0 +1,92 @@
+@page "/admin/orders"
+@attribute [Authorize(Policy = "StaffOnly")]
+@inject OrderService OrderService
+
+<PageTitle>All Orders | Printing Shop Services</PageTitle>
+
+<div class="page page--wide">
+    <header class="page-head">
+        <div class="page-head__copy">
+            <h1>All Orders</h1>
+            <p>Review Customer Requests, Assigned Printers, Payment Status, And Work Progress.</p>
+        </div>
+        <div class="page-head__actions">
+            <select id="status-filter" class="select" value="@StatusFilter" @onchange="ChangeFilterAsync" aria-label="Filter Orders By Status">
+                <option value="">Filter</option>
+                @foreach (var status in Enum.GetValues<OrderStatus>())
+                {
+                    <option value="@status">@status</option>
+                }
+            </select>
+        </div>
+    </header>
+
+    @if (OrderList.Count == 0)
+    {
+        <div class="surface">
+            <EmptyState Title="No Matching Orders" Message="No Orders Match The Selected Status." Icon="0" />
+        </div>
+    }
+    else
+    {
+        <div class="table-wrap" role="region" aria-label="All Orders" tabindex="0">
+            <table>
+                <caption class="sr-only">All Orders</caption>
+                <thead>
+                    <tr>
+                        <th scope="col">Order</th>
+                        <th scope="col">Customer</th>
+                        <th scope="col">Service</th>
+                        <th scope="col" class="cell-center">Printer</th>
+                        <th scope="col" class="cell-number">Copies</th>
+                        <th scope="col" class="cell-center">Status</th>
+                        <th scope="col" class="cell-center">Payment</th>
+                        <th scope="col" class="cell-number">Total</th>
+                        <th scope="col" class="cell-actions">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in OrderList)
+                    {
+                        <tr @key="order.Id">
+                            <td>
+                                <a class="table-primary" href="@($"/orders/{order.Id}")">@order.OrderNumber</a>
+                                <span class="table-secondary">@order.CreatedAt.ToLocalTime().ToString("MMM d, yyyy")</span>
+                            </td>
+                            <td>@order.User.FullName</td>
+                            <td>
+                                <span class="table-primary">@order.ServiceNameSnapshot</span>
+                                <span class="table-secondary">@order.UsageTypeNameSnapshot</span>
+                            </td>
+                            <td class="cell-center">@order.Printer.Name</td>
+                            <td class="cell-number">@order.Copies</td>
+                            <td class="cell-center"><StatusBadge Value="@order.Status" /></td>
+                            <td class="cell-center"><StatusBadge Value="@order.PaymentStatus" /></td>
+                            <td class="cell-number">@Formatting.Money(order.TotalPriceCents)</td>
+                            <td class="cell-actions"><a href="@($"/orders/{order.Id}")">Manage</a></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    public string? StatusFilter { get; set; }
+
+    private IReadOnlyList<PrintOrder> OrderList { get; set; } = Array.Empty<PrintOrder>();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        OrderList = await OrderService.GetAllOrdersAsync(StatusFilter);
+    }
+
+    private async Task ChangeFilterAsync(ChangeEventArgs args)
+    {
+        var value = args.Value?.ToString();
+        StatusFilter = string.IsNullOrWhiteSpace(value) ? null : value;
+        OrderList = await OrderService.GetAllOrdersAsync(StatusFilter);
+    }
+}
