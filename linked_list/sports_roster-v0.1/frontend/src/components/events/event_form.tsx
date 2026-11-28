@@ -5,6 +5,7 @@ import { Button } from '@/components/common/button';
 import { FormGrid } from '@/components/common/form_layout';
 import { Modal } from '@/components/common/modal';
 import { SelectField } from '@/components/common/select_field';
+import { DateTimeField } from '@/components/common/date_time_field';
 import { TextArea, TextField } from '@/components/common/text_field';
 import { api } from '@/services/api';
 import { use_form } from '@/shared/hooks/use_form';
@@ -77,8 +78,8 @@ export function EventFormDialog({ open, event, teams, default_team_id, on_close,
         </FormGrid>
         <TextField label="Title" required value={values.title} on_change={(value) => set('title', value)} error={errors.title} maxLength={120} />
         <FormGrid>
-          <TextField label="Start" type="datetime-local" required value={values.start_at} on_change={(value) => set('start_at', value)} error={errors.start_at} />
-          <TextField label="End" type="datetime-local" required value={values.end_at} on_change={(value) => set('end_at', value)} error={errors.end_at} />
+          <DateTimeField label="Start" required value={values.start_at} on_change={(value) => set('start_at', value)} error={errors.start_at} />
+          <DateTimeField label="End" required value={values.end_at} on_change={(value) => set('end_at', value)} error={errors.end_at} />
         </FormGrid>
         <TextField label="Location" value={values.location} on_change={(value) => set('location', value)} error={errors.location} maxLength={160} />
         {is_game ? (

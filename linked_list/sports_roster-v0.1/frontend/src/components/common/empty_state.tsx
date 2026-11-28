@@ -1,3 +1,4 @@
+import { Row } from './row';
 import type { ReactNode } from 'react';
 import { format_text } from '@/shared/utils/format_text';
 import { Icon, type IconName } from './icon';
@@ -10,7 +11,7 @@ export function EmptyState({ icon = 'inbox', title, body, action, tone = 'defaul
       <span className="empty_state_badge"><Icon name={icon} /></span>
       <h2>{format_text(title)}</h2>
       {body ? <p>{format_text(body)}</p> : null}
-      {action ? <div className="empty_state_action">{action}</div> : null}
+      {action ? <Row justify="center" className="empty_state_action">{action}</Row> : null}
     </div>
   );
 }

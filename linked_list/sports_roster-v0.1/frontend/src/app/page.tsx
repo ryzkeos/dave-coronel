@@ -1,5 +1,6 @@
 'use client';
 
+import { Row } from '@/components/common/row';
 import { AsyncView } from '@/components/common/async_view';
 import { Banner } from '@/components/common/banner';
 import { Button } from '@/components/common/button';
@@ -38,11 +39,11 @@ function DashboardBody({ data }: { data: DashboardData }) {
     return (
       <>
         {none && !data.pending_applications ? <Banner tone="info" action={<Button variant="primary" href="/teams">Browse Teams</Button>}>You are not on a team yet. Apply to join one.</Banner> : null}
-        <div className="stat_row">
+        <Row justify="around" wrap className="stat_row">
           <StatCard icon="team" label="Active Teams" value={data.active_teams?.length ?? 0} href="/teams" />
           <StatCard icon="clipboard" label="Pending Applications" value={data.pending_applications} href="/applications" />
           <StatCard icon="calendar" label="Upcoming Events" value={data.upcoming_events} href="/events" />
-        </div>
+        </Row>
         <section className="card">
           <SectionHead title="My Teams" />
           {none ? (
@@ -65,24 +66,24 @@ function DashboardBody({ data }: { data: DashboardData }) {
 
   if (data.scope === 'viewer') {
     return (
-      <div className="stat_row">
+      <Row justify="around" wrap className="stat_row">
         <StatCard icon="team" label="Teams" value={data.teams} href="/teams" />
         <StatCard icon="users" label="Rostered Players" value={data.rostered_players} />
         <StatCard icon="calendar" label="Upcoming Events" value={data.upcoming_events} href="/events" />
-      </div>
+      </Row>
     );
   }
 
   return (
     <>
       {data.pending_applications ? <Banner tone="warning" action={<Button variant="primary" href="/applications">Review</Button>}>{`${format_number(data.pending_applications)} applications need review.`}</Banner> : null}
-      <div className="stat_row">
+      <Row justify="around" wrap className="stat_row">
         <StatCard icon="team" label="Teams" value={data.teams} href="/teams" />
         <StatCard icon="users" label="Rostered Players" value={data.rostered_players} />
         <StatCard icon="clipboard" label="Pending Applications" value={data.pending_applications} href="/applications" />
         <StatCard icon="calendar" label="Upcoming Events" value={data.upcoming_events} href="/events" />
         {data.total_players !== null && data.total_players !== undefined ? <StatCard icon="user" label="Registered Players" value={data.total_players} href="/players" /> : null}
-      </div>
+      </Row>
       <section className="card">
         <SectionHead title="Roster Capacity" />
         {data.open_slots?.length ? (

@@ -1,5 +1,6 @@
 'use client';
 
+import { FormActions } from '@/components/common/form_layout';
 import { useState } from 'react';
 import { RoleGate } from '@/components/auth/role_gate';
 import { AsyncView } from '@/components/common/async_view';
@@ -102,7 +103,7 @@ export default function SportsPage() {
                 ) : (
                   <EmptyState icon="list" title="No Positions" body="Add positions so players can be placed on the field." />
                 )}
-                <div className="form_actions"><Button icon="plus" short_label="Add" onClick={() => set_dialog({ kind: 'position', sport })}>Add Position</Button></div>
+                <FormActions><Button icon="plus" short_label="Add" onClick={() => set_dialog({ kind: 'position', sport })}>Add Position</Button></FormActions>
               </section>
             ))}
           </div>

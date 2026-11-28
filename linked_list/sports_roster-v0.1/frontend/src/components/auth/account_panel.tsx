@@ -1,5 +1,6 @@
 'use client';
 
+import { Row } from '@/components/common/row';
 import { Banner } from '@/components/common/banner';
 import { Button } from '@/components/common/button';
 import { DefinitionList } from '@/components/common/definition_list';
@@ -45,7 +46,7 @@ export function AccountPanel({ show_name_form }: { show_name_form: boolean }) {
   };
 
   return (
-    <div className="detail_grid">
+    <Row justify="center" wrap className="detail_grid">
       <section className="card">
         <SectionHead title="Account" />
         <DefinitionList items={[{ label: 'Name', value: user.display_name }, { label: 'Email', value: user.email }, { label: 'Role', value: ROLE_LABELS[user.role] }, { label: 'Last Sign In', value: format_date(user.last_login_at) }]} />
@@ -67,6 +68,6 @@ export function AccountPanel({ show_name_form }: { show_name_form: boolean }) {
           <FormActions><Button type="submit" variant="primary" loading={password_form.submitting}>Change Password</Button></FormActions>
         </form>
       </section>
-    </div>
+    </Row>
   );
 }

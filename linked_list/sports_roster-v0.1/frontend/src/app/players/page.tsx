@@ -74,8 +74,8 @@ export default function PlayersPage() {
         on_apply={() => { set_applied(draft); set_page(1); }}
         on_clear={() => { set_draft({ sport_id: '', state: '' }); set_applied({ sport_id: '', state: '' }); set_page(1); }}
       >
-        <SelectField label="Preferred Sport" value={draft.sport_id} on_change={(value) => set_draft({ ...draft, sport_id: value })} options={sport_options} empty_label="All Sports" grow />
-        <SelectField label="Roster State" value={draft.state} on_change={(value) => set_draft({ ...draft, state: value })} options={STATE_OPTIONS} empty_label="Any State" grow />
+        <SelectField label="Preferred Sport" value={draft.sport_id} on_change={(value) => set_draft({ ...draft, sport_id: value })} options={sport_options} empty_label="All Sports" plain />
+        <SelectField label="Roster State" value={draft.state} on_change={(value) => set_draft({ ...draft, state: value })} options={STATE_OPTIONS} empty_label="Any State" plain />
       </FilterPanel>
       <AsyncView
         state={state}

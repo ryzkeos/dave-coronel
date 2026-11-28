@@ -15,12 +15,13 @@ type Props = {
   required?: boolean;
   empty_label?: string;
   grow?: boolean;
+  plain?: boolean;
 } & Omit<SelectHTMLAttributes<HTMLSelectElement>, 'value' | 'onChange' | 'required'>;
 
-export function SelectField({ label, value, on_change, options, error, required, empty_label = '', grow, ...rest }: Props) {
+export function SelectField({ label, value, on_change, options, error, required, empty_label = '', grow, plain, ...rest }: Props) {
   const id = useId();
   return (
-    <FieldShell id={id} label={label} required={required} float={value !== '' || empty_label !== ''} error={error} adorn={<span className="field_icon"><Icon name="chevron_down" /></span>} adorn_count={1} grow={grow}>
+    <FieldShell id={id} label={label} required={required} plain={plain} float={value !== '' || empty_label !== ''} error={error} adorn={<span className="field_icon"><Icon name="chevron_down" /></span>} adorn_count={1} grow={grow}>
       <select {...rest} id={id} className="field_input field_select" value={value} onChange={(event) => on_change(event.target.value)} aria-invalid={Boolean(error) || undefined} aria-describedby={`${id}_error`} aria-required={required || undefined}>
         <option value="">{empty_label}</option>
         {options.map((option) => (

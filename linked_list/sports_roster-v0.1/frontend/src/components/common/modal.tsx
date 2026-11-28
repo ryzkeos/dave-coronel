@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { Row } from './row';
 import { createPortal } from 'react-dom';
 import { format_text } from '@/shared/utils/format_text';
 import { IconButton } from './icon_button';
@@ -43,6 +44,7 @@ export function Modal({ open, title, on_close, children, footer, size = 'md', di
 
   const on_key_down = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'Escape') {
+      if (event.defaultPrevented) return;
       event.stopPropagation();
       close_ref.current();
       return;
@@ -73,7 +75,7 @@ export function Modal({ open, title, on_close, children, footer, size = 'md', di
           <IconButton icon="x" label="Close" onClick={on_close} />
         </div>
         <div className="modal_body">{children}</div>
-        {footer ? <div className="modal_footer">{footer}</div> : null}
+        {footer ? <Row justify="between" className="modal_footer">{footer}</Row> : null}
       </div>
     </div>,
     document.body,

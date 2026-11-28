@@ -1,5 +1,6 @@
 'use client';
 
+import { Row } from '@/components/common/row';
 import Link from 'next/link';
 import { Avatar } from '@/components/common/avatar';
 import { DataTable, type Column } from '@/components/common/data_table';
@@ -55,7 +56,7 @@ export function PlayerView({ player, show_history = true }: { player: PlayerDeta
       </aside>
 
       <div className="stack">
-        <div className="detail_grid">
+        <Row justify="center" wrap className="detail_grid">
           <section className="card">
             <SectionHead title="Personal Details" />
             <DefinitionList
@@ -104,7 +105,7 @@ export function PlayerView({ player, show_history = true }: { player: PlayerDeta
               ]}
             />
           </section>
-        </div>
+        </Row>
 
         <section className="card">
           <SectionHead title="Experience And Achievements" />

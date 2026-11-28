@@ -44,7 +44,7 @@ export default function AuditPage() {
   return (
     <RoleGate roles={['admin']}>
       <PageHead title="Audit Log" subtitle="Who changed what, and when." />
-      <SelectField label="Record Type" value={entity} on_change={(value) => { set_entity(value); set_page(1); }} options={ENTITIES} empty_label="All Records" />
+      <SelectField label="Record Type" value={entity} on_change={(value) => { set_entity(value); set_page(1); }} options={ENTITIES} empty_label="All Records" plain />
       <AsyncView state={state} skeleton={<SkeletonRows rows={8} />} is_empty={(result: Paged<AuditRow>) => result.data.length === 0} empty={<EmptyState icon="list" title="No Activity Yet" body="Changes will be recorded here." />}>
         {(result) => (
           <>

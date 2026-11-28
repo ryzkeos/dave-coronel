@@ -27,6 +27,7 @@
   --z_header: 50;
   --z_menu: 60;
   --z_modal: 100;
+  --z_popover: 120;
   --z_toast: 200;
 
   --page_gutter: var(--space_16);
