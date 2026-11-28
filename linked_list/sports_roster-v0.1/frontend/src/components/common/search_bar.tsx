@@ -17,7 +17,7 @@ type Props = {
 export function SearchBar({ label, value, on_change, filters_open, on_toggle_filters, filter_panel_id }: Props) {
   return (
     <form className="search_bar" role="search" onSubmit={(event) => event.preventDefault()}>
-      <TextField label={label} value={value} on_change={on_change} type="search" grow name="search" adorn={<IconButton icon="search" label="Search" type="submit" />} />
+      <TextField label={label} value={value} on_change={on_change} type="search" grow plain name="search" adorn={<IconButton icon="search" label="Search" type="submit" />} />
       {on_toggle_filters ? (
         <div className="search_bar_filter">
           <IconButton icon="filter" label="Filters" onClick={on_toggle_filters} aria-expanded={Boolean(filters_open)} aria-controls={filter_panel_id} />

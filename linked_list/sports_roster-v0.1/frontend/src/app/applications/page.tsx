@@ -90,7 +90,7 @@ function ApplicationsContent() {
       <PageHead title={staff ? 'Applications' : 'My Applications'} subtitle={staff ? 'Approve or reject players and assign positions.' : 'Track the teams you applied to.'} actions={!staff ? <Button variant="primary" icon="plus" short_label="Apply" href="/teams">Find A Team</Button> : undefined} />
       <div className="toolbar">
         <Segmented label="Status" value={status} options={STATUS_OPTIONS} on_change={(value) => { set_status(value); set_page(1); }} />
-        {staff ? <SelectField label="Team" value={team_id} on_change={(value) => { set_team_id(value); set_page(1); }} options={(teams.data ?? []).map((team) => ({ value: String(team.id), label: `${team.name} (${team.season})` }))} empty_label="All Teams" grow /> : null}
+        {staff ? <SelectField label="Team" value={team_id} on_change={(value) => { set_team_id(value); set_page(1); }} options={(teams.data ?? []).map((team) => ({ value: String(team.id), label: `${team.name} (${team.season})` }))} empty_label="All Teams" grow plain /> : null}
       </div>
       <AsyncView
         state={state}

@@ -50,7 +50,7 @@ export function AttendancePanel({ event_id }: { event_id: number }) {
       header: 'Attendance',
       render: (row) => (
         <div className="attendance_select">
-          <SelectField label="Attendance" value={value_of(row)} on_change={(value) => set_edits((previous) => ({ ...previous, [row.player_id]: value }))} options={ATTENDANCE_OPTIONS} />
+          <SelectField label="Attendance" value={value_of(row)} on_change={(value) => set_edits((previous) => ({ ...previous, [row.player_id]: value }))} options={ATTENDANCE_OPTIONS} plain />
         </div>
       ),
     },

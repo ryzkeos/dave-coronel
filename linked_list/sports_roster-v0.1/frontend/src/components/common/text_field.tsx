@@ -15,14 +15,15 @@ type Props = {
   adorn?: ReactNode;
   adorn_count?: number;
   grow?: boolean;
+  plain?: boolean;
 } & Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 'required'>;
 
 const ALWAYS_FLOAT = new Set(['date', 'time', 'datetime-local']);
 
-export function TextField({ label, value, on_change, error, required, adorn, adorn_count, grow, type = 'text', ...rest }: Props) {
+export function TextField({ label, value, on_change, error, required, adorn, adorn_count, grow, plain, type = 'text', ...rest }: Props) {
   const id = useId();
   const picker = ALWAYS_FLOAT.has(type);
-  const icon = picker ? <span className="field_icon"><Icon name={type === 'time' ? 'clock' : 'calendar'} /></span> : null;
+  const icon = picker ? <span className="field_icon field_icon_cover"><Icon name={type === 'time' ? 'clock' : 'calendar'} /></span> : null;
   const open_picker = (input: HTMLInputElement) => {
     if (!picker) return;
     try {
@@ -30,7 +31,7 @@ export function TextField({ label, value, on_change, error, required, adorn, ado
     } catch {}
   };
   return (
-    <FieldShell id={id} label={label} required={required} float={picker || value !== ''} error={error} adorn={adorn ?? icon} adorn_count={adorn ? (adorn_count ?? 1) : picker ? 1 : 0} grow={grow}>
+    <FieldShell id={id} label={label} required={required} plain={plain} float={picker || value !== ''} error={error} adorn={adorn ?? icon} adorn_count={adorn ? (adorn_count ?? 1) : picker ? 1 : 0} grow={grow}>
       <input
         {...rest}
         id={id}

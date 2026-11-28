@@ -66,7 +66,7 @@ export default function UsersPage() {
       <PageHead title="Users" subtitle="Manage staff accounts and access." actions={<Button variant="primary" icon="plus" short_label="New" onClick={() => set_dialog({ kind: 'edit' })}>New User</Button>} />
       <SearchBar label="Search Users" value={search} on_change={(value) => { set_search(value); set_page(1); }} filters_open={filters_open} on_toggle_filters={() => set_filters_open((open) => !open)} filter_panel_id="user_filters" />
       <FilterPanel id="user_filters" open={filters_open} on_apply={() => { set_role(draft_role); set_page(1); }} on_clear={() => { set_draft_role(''); set_role(''); set_page(1); }}>
-        <SelectField label="Role" value={draft_role} on_change={set_draft_role} options={ROLE_FILTER_OPTIONS} empty_label="All Roles" grow />
+        <SelectField label="Role" value={draft_role} on_change={set_draft_role} options={ROLE_FILTER_OPTIONS} empty_label="All Roles" grow plain />
       </FilterPanel>
       <AsyncView state={state} skeleton={<SkeletonRows rows={6} />} is_empty={(result: Paged<ManagedUser>) => result.data.length === 0} empty={<EmptyState icon="users" title="No Users Found" body="Try a different search or clear the filters." />}>
         {(result) => (
