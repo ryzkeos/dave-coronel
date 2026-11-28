@@ -85,6 +85,13 @@ Use the disease picker in the top bar to switch between COVID-19, Influenza A an
 
 Note: the sample people, places and cases are made up. Place coordinates are approximate.
 
+## Shared Resources
+
+- `Row` and `ResponsiveLabel` (`components/ui/row.tsx`): every horizontal group uses `Row` with an explicit `justify`; labels switch between long and short text on small screens.
+- `Popover` (`components/ui/popover.tsx`): portal based panel, bottom sheet on small screens, Escape closes only the popover.
+- `DateField`, `TimeField`, `DateTimeField` (`components/ui/date_fields.tsx`): custom pickers, no native date or time inputs. Values are stored as `YYYY-MM-DD`, `HH:MM` and `YYYY-MM-DDTHH:mm`.
+- `Modal`, `Button`, `IconButton`, `Icon`, `TextField`, `SelectField`, pagination and empty states live in `components/ui`.
+
 ## Credits
 
 Author: ryzkeos
@@ -95,5 +102,6 @@ Built with React, TypeScript, Vite, Leaflet, Node, Express, SQLite and zod.
 
 ## Version History
 
+- v0.3: custom date, time and select controls, and one row layout component.
 - v0.2: map data import, road network and routes.
 - v0.1: first version with registry, case records, contact tracing, network analysis, source finder, simulation, follow up and admin tools.

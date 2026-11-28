@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Row, ResponsiveLabel } from '../components/ui/row';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api, error_message } from '../api/client';
 import type {
@@ -165,12 +166,12 @@ export function TracePage() {
         <ErrorState error={trace.error} on_retry={trace.reload} title="Could Not Trace This Case" />
       ) : trace.data ? (
         <>
-          <div className="stat_grid">
+          <Row justify="around" wrap className="stat_grid">
             <div className="stat stat_error"><span className="stat_value">{trace.data.counts.high}</span><span className="stat_label">High Risk</span></div>
             <div className="stat stat_warning"><span className="stat_value">{trace.data.counts.medium}</span><span className="stat_label">Medium Risk</span></div>
             <div className="stat stat_success"><span className="stat_value">{trace.data.counts.low}</span><span className="stat_label">Low Risk</span></div>
             <div className="stat"><span className="stat_value">{trace.data.households.length}</span><span className="stat_label">Households Reached</span></div>
-          </div>
+          </Row>
           <p className="muted">
             Infectious from {format_date(trace.data.window.from)} to {format_date(trace.data.window.to)} ({humanize(trace.data.window.basis)}).
           </p>
@@ -186,12 +187,14 @@ export function TracePage() {
               <label className="check_line">
                 <input type="checkbox" checked={isolate} onChange={(event) => set_isolate(event.target.checked)} /> Isolate the case too
               </label>
-              <div className="row row_end">
-                <Button onClick={() => set_chosen(new Set(contact_hits.filter((hit) => hit.band !== 'low').map((hit) => hit.person_id)))}>Select Medium and High</Button>
+              <Row justify="between">
+                <Button onClick={() => set_chosen(new Set(contact_hits.filter((hit) => hit.band !== 'low').map((hit) => hit.person_id)))}>
+                  <ResponsiveLabel long="Select Medium and High" short="Medium and High" />
+                </Button>
                 <Button variant="primary" icon="check" loading={applying} onClick={apply}>
                   Apply Trace
                 </Button>
-              </div>
+              </Row>
               {result_note ? <p className="state_inline" role="status">{result_note}</p> : null}
             </div>
           ) : null}
@@ -290,11 +293,15 @@ export function NetworkPage() {
                   </div>
                 ))}
               </dl>
-              <div className="row">
+              <Row justify="between">
                 <Link className="btn btn_small" to={`/registry/people/${picked.id}`}>Profile</Link>
-                <Button small onClick={() => set_from(String(picked.id))}>Path From Here</Button>
-                <Button small onClick={() => set_to(String(picked.id))}>Path To Here</Button>
-              </div>
+                <Button small onClick={() => set_from(String(picked.id))}>
+                  <ResponsiveLabel long="Path From Here" short="From Here" />
+                </Button>
+                <Button small onClick={() => set_to(String(picked.id))}>
+                  <ResponsiveLabel long="Path To Here" short="To Here" />
+                </Button>
+              </Row>
             </>
           ) : (
             <p className="muted">Click a shape to see its links and rank. Click empty space to clear.</p>
@@ -328,12 +335,12 @@ export function NetworkPage() {
 
       {analysis.data ? (
         <>
-          <div className="stat_grid">
+          <Row justify="around" wrap className="stat_grid">
             <div className="stat"><span className="stat_value">{analysis.data.stats.links}</span><span className="stat_label">Strong Links</span></div>
             <div className="stat"><span className="stat_value">{format_number(analysis.data.stats.average_degree, 1)}</span><span className="stat_label">Average Links Each</span></div>
             <div className="stat"><span className="stat_value">{format_percent(analysis.data.stats.density, 1)}</span><span className="stat_label">Network Density</span></div>
             <div className="stat"><span className="stat_value">{analysis.data.clusters.length}</span><span className="stat_label">Case Clusters</span></div>
-          </div>
+          </Row>
           <div className="grid_3">
             <RankTable title="Most Connected" rows={analysis.data.top_degree} metric={(row) => `${row.degree} links`} />
             <RankTable title="Strongest Exposure" rows={analysis.data.top_strength} metric={(row) => format_number(row.strength, 2)} />
@@ -609,12 +616,12 @@ export function SourcePage() {
           <SkeletonRows count={2} height="6rem" />
         ) : tree.data && tree_nodes.length > 0 ? (
           <>
-            <div className="stat_grid">
+            <Row justify="around" wrap className="stat_grid">
               <div className="stat"><span className="stat_value">{tree.data.roots.length}</span><span className="stat_label">Starting Cases</span></div>
               <div className="stat"><span className="stat_value">{format_number(tree.data.mean_secondary, 2)}</span><span className="stat_label">Average Secondary Cases</span></div>
               <div className="stat"><span className="stat_value">{tree.data.r_effective === null ? 'Not Set' : format_number(tree.data.r_effective, 2)}</span><span className="stat_label">Effective R</span></div>
               <div className="stat"><span className="stat_value">{tree.data.superspreaders.length}</span><span className="stat_label">Superspreaders</span></div>
-            </div>
+            </Row>
             <div className="card stack">
               <NetworkGraph label="Transmission tree" nodes={tree_nodes} edges={tree_edges} height="26rem" />
               <p className="muted">Each line goes from the person who infected to the person infected. A ring marks a superspreader.</p>
@@ -708,23 +715,23 @@ export function SimulationPage() {
         <TextField label="Places to Close" type="number" min={0} max={10} value={hotspots} onChange={(event) => set_hotspots(event.target.value)} />
         <TextField label="Runs (1 to 100)" type="number" min={1} max={100} value={runs} onChange={(event) => set_runs(event.target.value)} />
         <TextField label="Random Seed" type="number" value={seed} onChange={(event) => set_seed(event.target.value)} hint="Same seed gives the same result." />
-        <div className="form_full row row_end">
+        <Row justify="between" className="form_full">
           <Button variant="primary" icon="play" loading={running} onClick={run}>
             Run Simulation
           </Button>
-        </div>
+        </Row>
       </div>
 
       {failed && !result ? <ErrorState error={failed} on_retry={run} title="Simulation Failed" /> : null}
       {!result && !running && !failed ? <EmptyState icon="flask" title="No Run Yet" body="Choose an action and run the simulation to see the outcome." /> : null}
       {result ? (
         <>
-          <div className="stat_grid">
+          <Row justify="around" wrap className="stat_grid">
             <div className="stat stat_success"><span className="stat_value">{result.averted === null ? 'Not Set' : format_number(result.averted, 0)}</span><span className="stat_label">Infections Averted</span></div>
             <div className="stat"><span className="stat_value">{format_number(result.scenario.total_infected, 0)}</span><span className="stat_label">Total Infected</span></div>
             <div className="stat"><span className="stat_value">{format_percent(result.scenario.attack_rate)}</span><span className="stat_label">Attack Rate</span></div>
             <div className="stat"><span className="stat_value">Day {result.scenario.peak_day}</span><span className="stat_label">Peak ({format_number(result.scenario.peak_infectious, 0)} infectious)</span></div>
-          </div>
+          </Row>
           <div className="card stack">
             <h3>Infectious People Over Time</h3>
             <TimeChart labels={labels} lines={chart_lines} label_format={(label) => `Day ${label}`} y_label="People" />

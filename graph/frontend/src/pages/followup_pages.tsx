@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { Row } from '../components/ui/row';
 import { Link } from 'react-router-dom';
 import { api, error_message, field_errors } from '../api/client';
 import type { AlertItem, ListResponse } from '../api/types';
@@ -7,6 +8,7 @@ import { Tag } from '../components/data/badges';
 import { CrudPage, type FieldDef } from '../components/data/crud_page';
 import { DataTable, type Column } from '../components/data/data_table';
 import { Button, IconButton } from '../components/ui/button';
+import { DateTimeField } from '../components/ui/date_fields';
 import { SelectField, TextAreaField, TextField } from '../components/ui/fields';
 import { Modal } from '../components/ui/modal';
 import { PickButton } from '../components/ui/pick_button';
@@ -95,7 +97,7 @@ function CheckinDialog({ item, on_close, on_saved }: { item: Quarantine; on_clos
       <div className="stack">
         {can_write ? (
           <form className="form_grid" onSubmit={submit} noValidate>
-            <TextField label="Checked At" type="datetime-local" value={checked_at} error={errors.checked_at} onChange={(event) => set_checked_at(event.target.value)} />
+            <DateTimeField label="Checked" value={checked_at} error={errors.checked_at} on_change={set_checked_at} />
             <TextField label="Temperature (C)" type="number" step="0.1" inputMode="decimal" value={temperature} error={errors.temperature_c} onChange={(event) => set_temperature(event.target.value)} />
             <SelectField label="Status" value={status} onChange={(event) => set_status(event.target.value)}>
               {(meta?.checkin_statuses ?? ['ok']).map((option) => (
@@ -108,11 +110,11 @@ function CheckinDialog({ item, on_close, on_saved }: { item: Quarantine; on_clos
             <div className="form_full">
               <TextAreaField label="Notes" rows={2} value={notes} onChange={(event) => set_notes(event.target.value)} />
             </div>
-            <div className="form_full row row_end">
+            <Row justify="between" className="form_full">
               <Button variant="primary" type="submit" loading={busy}>
                 Save Check In
               </Button>
-            </div>
+            </Row>
           </form>
         ) : null}
         {list.loading && !list.data ? <SkeletonRows count={3} /> : list.error ? <ErrorState error={list.error} on_retry={list.reload} /> : <DataTable rows={list.data?.items ?? []} columns={columns} row_key={(row) => row.id} empty_title="No Check Ins Yet" empty_body="Daily check ins will show here." min_width="30rem" />}
@@ -249,13 +251,13 @@ export function AlertsPage() {
     <section className="stack">
       <div className="page_head">
         <h2>Alerts</h2>
-        <div className="page_actions">
+        <Row justify="between" className="page_actions">
           {can_write ? (
             <Button icon="check" onClick={ack_all}>
               Acknowledge All
             </Button>
           ) : null}
-        </div>
+        </Row>
       </div>
       <div className="toolbar">
         <PickButton label="Show" value={only_open} options={[{ value: 'true', label: 'Open Only' }, { value: 'false', label: 'All Alerts' }]} on_change={set_only_open} />
@@ -272,15 +274,15 @@ export function AlertsPage() {
           {list.data?.items.map((item) => (
             <li key={item.id} className={`alert_item${item.acknowledged_at ? ' alert_done' : ''}`}>
               <div className="alert_body">
-                <div className="row">
+                <Row justify="start" wrap>
                   <Tag value={item.type.includes('missed') || item.type.includes('hotspot') || item.type.includes('cluster') ? 'high' : item.type.includes('ending') ? 'ok' : 'medium'} label={humanize(item.type)} />
                   <span className="muted">{format_relative(item.created_at)}</span>
-                </div>
+                </Row>
                 <p>{item.body}</p>
-                <div className="row">
+                <Row justify="start" wrap>
                   {item.person_id ? <Link to={`/registry/people/${item.person_id}`}>{item.person_name ?? 'Person'}</Link> : null}
                   {item.place_id ? <Link to={`/registry/places/${item.place_id}`}>{item.place_name ?? 'Place'}</Link> : null}
-                </div>
+                </Row>
               </div>
               {can_write && !item.acknowledged_at ? (
                 <Button small icon="check" onClick={() => ack(item.id)}>

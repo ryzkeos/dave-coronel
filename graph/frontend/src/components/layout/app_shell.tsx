@@ -9,6 +9,7 @@ import { use_toast } from '../../state/toast';
 import { BrandMark } from '../ui/brand_mark';
 import { IconButton } from '../ui/button';
 import { Icon, type IconName } from '../ui/icon';
+import { Row } from '../ui/row';
 import { PickButton } from '../ui/pick_button';
 
 interface NavItem {
@@ -96,7 +97,7 @@ export function AppShell() {
           <BrandMark />
           <span>TraceNet</span>
         </NavLink>
-        <nav className="top_nav" aria-label="Main">
+        <Row as="nav" justify="around" className="top_nav" aria-label="Main">
           {items.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.end} className="top_link">
               <Icon name={item.icon} />
@@ -104,7 +105,7 @@ export function AppShell() {
               <Badge count={item.badge} />
             </NavLink>
           ))}
-        </nav>
+        </Row>
         <div className="top_actions">
           {areas.length > 0 && meta?.area ? (
             <span className="area_pick">
@@ -128,7 +129,7 @@ export function AppShell() {
       <main className="shell_main" id="main">
         <Outlet />
       </main>
-      <nav className="bottom_nav" aria-label="Main">
+      <Row as="nav" justify="around" className="bottom_nav" aria-label="Main">
         {items.map((item) => (
           <NavLink key={item.to} to={item.to} end={item.end} className="bottom_link">
             <span className="bottom_icon">
@@ -138,7 +139,7 @@ export function AppShell() {
             <span>{item.label}</span>
           </NavLink>
         ))}
-      </nav>
+      </Row>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { IconButton } from '../ui/button';
+import { Row } from '../ui/row';
 
 export interface GraphNode {
   id: number;
@@ -274,7 +275,7 @@ export function GraphLegend() {
     ['deceased', 'Deceased (Square)'],
   ];
   return (
-    <ul className="graph_legend" aria-label="Legend">
+    <Row as="ul" justify="center" wrap className="graph_legend" aria-label="Legend">
       {items.map(([status, text]) => (
         <li key={status}>
           <svg viewBox="-14 -14 28 28" width="18" height="18" aria-hidden="true" className={`g_status_${status}`}>
@@ -292,6 +293,6 @@ export function GraphLegend() {
       <li>
         <span className="g_edge_key g_edge_low" /> Low
       </li>
-    </ul>
+    </Row>
   );
 }

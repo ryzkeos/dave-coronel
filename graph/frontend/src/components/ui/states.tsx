@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Row } from './row';
 import { error_message } from '../../api/client';
 import { Button } from './button';
 import { Icon, type IconName } from './icon';
@@ -86,13 +87,13 @@ export function Pagination({ page, page_size, total, on_page }: { page: number; 
       <span>
         {from} to {to} of {total}
       </span>
-      <span className="row">
+      <Row justify="center" as="span">
         <Button small icon="chevron_left" disabled={page <= 1} onClick={() => on_page(page - 1)} aria-label="Previous Page" />
         <span>
           Page {page} of {pages}
         </span>
         <Button small icon="chevron_right" disabled={page >= pages} onClick={() => on_page(page + 1)} aria-label="Next Page" />
-      </span>
+      </Row>
     </nav>
   );
 }
