@@ -1,5 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
-import { createPortal } from "react-dom";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import {
   MONTH_NAMES,
   WEEKDAY_SHORT,
@@ -15,13 +14,14 @@ import {
 } from "../../shared/utils/date_utils";
 import { IconButton } from "./button";
 import { Icon } from "./icon";
+import { PickerTrigger } from "./picker_trigger";
+import { Popover } from "./popover";
+import { Row } from "./row";
 
 interface DateFieldProps {
   label: string;
-  /** "2099-03-01", or "" for no date */
   value: string;
   onChange: (value: string) => void;
-  /** earliest and latest date that can be picked, as "2099-03-01" */
   min?: string;
   max?: string;
   error?: string;
@@ -30,25 +30,14 @@ interface DateFieldProps {
   id?: string;
 }
 
-const POPOVER_WIDTH = 288;
-
-/**
- * a date field with our own calendar instead of the browser date picker. it keeps the floating
- * label of the other fields, and its value is the same "2099-03-01" text a date input gives.
- * the calendar opens in a layer over the page, so dialogs and tables never cut it off.
- */
 export function DateField({ label, value, onChange, min, max, error, hint, disabled, id }: DateFieldProps) {
   const generated_id = useId();
   const input_id = id ?? generated_id;
-  const error_id = `${input_id}_error`;
-  const hint_id = `${input_id}_hint`;
-  const described_by = [error ? error_id : "", hint ? hint_id : ""].filter(Boolean).join(" ") || undefined;
 
   const [open, set_open] = useState(false);
   const control = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
-  const popover = useRef<HTMLDivElement>(null);
-  const [place, set_place] = useState<{ top: number; left: number } | null>(null);
+  const panel = useRef<HTMLDivElement>(null);
 
   const selected = parse_iso_date(value);
   const min_date = parse_iso_date(min);
@@ -73,53 +62,24 @@ export function DateField({ label, value, onChange, min, max, error, hint, disab
     if (restore_focus) input.current?.focus();
   };
 
+  const toggle = () => (open ? close(false) : open_calendar());
+
   const pick = (date: CalendarDate) => {
     if (!allowed(date)) return;
     onChange(to_iso_date(date));
     close(true);
   };
 
-  // the layer sits under the field, or above it when there is no room below
-  useLayoutEffect(() => {
-    if (!open) return;
-    const place_it = () => {
-      const rect = control.current?.getBoundingClientRect();
-      if (!rect) return;
-      const height = popover.current?.offsetHeight ?? 340;
-      const below = window.innerHeight - rect.bottom;
-      const top = below >= height + 8 || rect.top < height + 8 ? rect.bottom + 4 : rect.top - height - 4;
-      const left = Math.max(8, Math.min(rect.left, window.innerWidth - Math.min(POPOVER_WIDTH, window.innerWidth - 16) - 8));
-      set_place({ top, left });
-    };
-    place_it();
-    window.addEventListener("resize", place_it);
-    window.addEventListener("scroll", place_it, true);
-    return () => {
-      window.removeEventListener("resize", place_it);
-      window.removeEventListener("scroll", place_it, true);
-    };
-  }, [open, focused.month, focused.year]);
-
-  // a click outside closes it, and the focused day gets the keyboard focus
   useEffect(() => {
     if (!open) return;
-    const away = (event: Event) => {
-      const target = event.target as Node;
-      if (!popover.current?.contains(target) && !control.current?.contains(target)) set_open(false);
-    };
-    document.addEventListener("pointerdown", away);
-    return () => document.removeEventListener("pointerdown", away);
-  }, [open]);
-
-  useEffect(() => {
-    if (open) popover.current?.querySelector<HTMLElement>('[data-focus="true"]')?.focus();
+    const active = document.activeElement;
+    if (active && panel.current?.contains(active) && !active.closest('[role="grid"]')) return;
+    panel.current?.querySelector<HTMLElement>('[data-focus="true"]')?.focus();
   }, [open, focused.day, focused.month, focused.year]);
 
-  const move = (date: CalendarDate) => set_focused(date);
-
-  const on_grid_key = (event: KeyboardEvent) => {
-    // keys stay inside the calendar, so a dialog around it does not close or move focus
+  const on_panel_key = (event: KeyboardEvent) => {
     event.stopPropagation();
+    if (!(event.target as HTMLElement).closest('[role="grid"]')) return;
     const keys: Record<string, () => CalendarDate> = {
       ArrowLeft: () => add_days(focused, -1),
       ArrowRight: () => add_days(focused, 1),
@@ -130,18 +90,20 @@ export function DateField({ label, value, onChange, min, max, error, hint, disab
       PageUp: () => add_months(focused, event.shiftKey ? -12 : -1),
       PageDown: () => add_months(focused, event.shiftKey ? 12 : 1),
     };
-    if (event.key === "Escape") {
-      event.preventDefault();
-      close(true);
-    } else if (event.key === "Tab") {
+    if (event.key === "Tab") {
       set_open(false);
     } else if (keys[event.key]) {
       event.preventDefault();
-      move(keys[event.key]!());
+      set_focused(keys[event.key]!());
     }
   };
 
   const on_input_key = (event: KeyboardEvent) => {
+    if (event.key === "Escape" && open) {
+      event.preventDefault();
+      close(true);
+      return;
+    }
     if (event.key === "Enter" || event.key === " " || event.key === "ArrowDown") {
       event.preventDefault();
       open_calendar();
@@ -149,128 +111,119 @@ export function DateField({ label, value, onChange, min, max, error, hint, disab
     if ((event.key === "Backspace" || event.key === "Delete") && value && !disabled) onChange("");
   };
 
-  // the days of the shown month, with blanks before the first so the weekdays line up
   const lead = weekday_of({ year: focused.year, month: focused.month, day: 1 });
   const cells: (number | null)[] = [...Array(lead).fill(null), ...Array.from({ length: days_in_month(focused.year, focused.month) }, (_, index) => index + 1)];
   while (cells.length % 7 !== 0) cells.push(null);
   const today = parse_iso_date(today_iso())!;
   const grid_title = `${MONTH_NAMES[focused.month - 1]} ${focused.year}`;
 
+  const first_year = Math.min(min_date?.year ?? focused.year - 50, focused.year);
+  const last_year = Math.max(max_date?.year ?? focused.year + 50, focused.year);
+  const years = Array.from({ length: last_year - first_year + 1 }, (_, index) => first_year + index);
+
+  const jump = (year: number, month: number) => set_focused({ year, month, day: Math.min(focused.day, days_in_month(year, month)) });
+
   return (
-    <div className="field">
-      <div className={`field_control${error ? " field_has_error" : ""}`} ref={control}>
-        <input
-          ref={input}
-          id={input_id}
-          type="text"
-          readOnly
-          disabled={disabled}
-          placeholder=" "
-          value={format_calendar_date(value)}
-          className="field_input field_input_has_icon field_date_input"
-          aria-haspopup="dialog"
-          aria-expanded={open}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={described_by}
-          onClick={() => (open ? close(false) : open_calendar())}
-          onKeyDown={on_input_key}
-        />
-        <label htmlFor={input_id} className="field_label">
-          {label}
-        </label>
-        <button type="button" className="field_icon_button" aria-label={`Open Calendar for ${label}`} tabIndex={-1} disabled={disabled} onClick={() => (open ? close(false) : (open_calendar(), input.current?.focus()))}>
-          <Icon name="calendar" />
-        </button>
-      </div>
-      {error ? (
-        <p id={error_id} className="field_message field_error">
-          <Icon name="alert" size={16} />
-          <span>{error}</span>
-        </p>
-      ) : null}
-      {hint ? (
-        <p id={hint_id} className="field_message field_hint">
-          {hint}
-        </p>
-      ) : null}
-      {open
-        ? createPortal(
-            <div
-              ref={popover}
-              className="calendar"
-              role="dialog"
-              aria-label={`Choose ${label}`}
-              style={{ top: place?.top ?? 0, left: place?.left ?? 0, visibility: place ? "visible" : "hidden" }}
-              onKeyDown={on_grid_key}
-            >
-              <div className="calendar_head">
-                <IconButton label="Previous Month" onClick={() => move(add_months(focused, -1))}>
-                  <Icon name="chevron_left" size={18} />
-                </IconButton>
-                <strong aria-live="polite">{grid_title}</strong>
-                <IconButton label="Next Month" onClick={() => move(add_months(focused, 1))}>
-                  <Icon name="chevron_right" size={18} />
-                </IconButton>
-              </div>
-              <div className="calendar_grid" role="grid" aria-label={grid_title}>
-                <div className="calendar_row" role="row">
-                  {WEEKDAY_SHORT.map((name) => (
-                    <span key={name} className="calendar_weekday" role="columnheader">
-                      {name}
-                    </span>
-                  ))}
-                </div>
-                {Array.from({ length: cells.length / 7 }, (_, week) => (
-                  <div key={week} className="calendar_row" role="row">
-                    {cells.slice(week * 7, week * 7 + 7).map((day, index) => {
-                      if (day === null) return <span key={index} className="calendar_blank" role="gridcell" />;
-                      const date = { year: focused.year, month: focused.month, day };
-                      const iso = to_iso_date(date);
-                      const is_selected = selected !== null && iso === to_iso_date(selected);
-                      const is_today = iso === to_iso_date(today);
-                      const can_pick = allowed(date);
-                      const is_focus = day === focused.day;
-                      return (
-                        <span key={index} role="gridcell" aria-selected={is_selected}>
-                          <button
-                            type="button"
-                            className={`calendar_day${is_selected ? " calendar_selected" : ""}${is_today ? " calendar_today" : ""}`}
-                            tabIndex={is_focus ? 0 : -1}
-                            data-focus={is_focus ? "true" : undefined}
-                            disabled={!can_pick}
-                            aria-label={`${day} ${MONTH_NAMES[date.month - 1]} ${date.year}`}
-                            aria-current={is_today ? "date" : undefined}
-                            onClick={() => pick(date)}
-                          >
-                            {day}
-                          </button>
-                        </span>
-                      );
-                    })}
-                  </div>
+    <PickerTrigger
+      id={input_id}
+      label={label}
+      text={format_calendar_date(value)}
+      icon="calendar"
+      open={open}
+      open_label={`Open Calendar for ${label}`}
+      control={control}
+      input={input}
+      on_toggle={toggle}
+      on_key_down={on_input_key}
+      disabled={disabled}
+      error={error}
+      hint={hint}
+    >
+      <Popover open={open} anchor={control} label={`Choose ${label}`} on_close={close} on_key_down={on_panel_key} panel_ref={panel} class_name="calendar">
+        <div className="calendar_head">
+          <IconButton label="Previous Month" onClick={() => set_focused(add_months(focused, -1))}>
+            <Icon name="chevron_left" size={18} />
+          </IconButton>
+          <Row justify="center" className="calendar_selects">
+            <span className="calendar_select_wrap">
+              <select className="calendar_select" aria-label="Month" value={focused.month} onChange={(event) => jump(focused.year, Number(event.target.value))}>
+                {MONTH_NAMES.map((name, index) => (
+                  <option key={name} value={index + 1}>
+                    {name}
+                  </option>
                 ))}
-              </div>
-              <div className="calendar_foot">
-                <button type="button" className="calendar_link" disabled={!allowed(today)} onClick={() => pick(today)}>
-                  Today
-                </button>
-                {value ? (
-                  <button
-                    type="button"
-                    className="calendar_link"
-                    onClick={() => {
-                      onChange("");
-                      close(true);
-                    }}
-                  >
-                    Clear
-                  </button>
-                ) : null}
-              </div>
-            </div>,
-            document.body,
-          )
-        : null}
-    </div>
+              </select>
+              <Icon name="chevron_down" size={14} />
+            </span>
+            <span className="calendar_select_wrap">
+              <select className="calendar_select" aria-label="Year" value={focused.year} onChange={(event) => jump(Number(event.target.value), focused.month)}>
+                {years.map((year) => (
+                  <option key={year} value={year}>
+                    {year}
+                  </option>
+                ))}
+              </select>
+              <Icon name="chevron_down" size={14} />
+            </span>
+          </Row>
+          <IconButton label="Next Month" onClick={() => set_focused(add_months(focused, 1))}>
+            <Icon name="chevron_right" size={18} />
+          </IconButton>
+        </div>
+        <div className="calendar_grid" role="grid" aria-label={grid_title}>
+          <div className="calendar_row" role="row">
+            {WEEKDAY_SHORT.map((name) => (
+              <span key={name} className="calendar_weekday" role="columnheader">
+                {name}
+              </span>
+            ))}
+          </div>
+          {Array.from({ length: cells.length / 7 }, (_, week) => (
+            <div key={week} className="calendar_row" role="row">
+              {cells.slice(week * 7, week * 7 + 7).map((day, index) => {
+                if (day === null) return <span key={index} className="calendar_blank" role="gridcell" />;
+                const date = { year: focused.year, month: focused.month, day };
+                const iso = to_iso_date(date);
+                const is_selected = selected !== null && iso === to_iso_date(selected);
+                const is_today = iso === to_iso_date(today);
+                const is_focus = day === focused.day;
+                return (
+                  <span key={index} role="gridcell" aria-selected={is_selected}>
+                    <button
+                      type="button"
+                      className={`calendar_day${is_selected ? " calendar_selected" : ""}${is_today ? " calendar_today" : ""}`}
+                      tabIndex={is_focus ? 0 : -1}
+                      data-focus={is_focus ? "true" : undefined}
+                      disabled={!allowed(date)}
+                      aria-label={`${day} ${MONTH_NAMES[date.month - 1]} ${date.year}`}
+                      aria-current={is_today ? "date" : undefined}
+                      onClick={() => pick(date)}
+                    >
+                      {day}
+                    </button>
+                  </span>
+                );
+              })}
+            </div>
+          ))}
+        </div>
+        <Row justify="between" className="calendar_foot">
+          <button type="button" className="calendar_link" disabled={!allowed(today)} onClick={() => pick(today)}>
+            Today
+          </button>
+          <button
+            type="button"
+            className="calendar_link"
+            disabled={!value}
+            onClick={() => {
+              onChange("");
+              close(true);
+            }}
+          >
+            Clear
+          </button>
+        </Row>
+      </Popover>
+    </PickerTrigger>
   );
 }

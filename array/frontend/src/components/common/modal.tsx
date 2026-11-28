@@ -1,3 +1,4 @@
+import { Row } from "./row";
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
@@ -60,6 +61,7 @@ export function Modal({ open, title, onClose, children, footer, wide = false, bl
 
   const on_key_down = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "Escape") {
+      if (event.defaultPrevented) return;
       event.stopPropagation();
       onClose();
       return;
@@ -92,7 +94,11 @@ export function Modal({ open, title, onClose, children, footer, wide = false, bl
       <div ref={dialog_ref} className={`modal_dialog${wide ? " modal_dialog_wide" : ""}${centered ? " modal_dialog_centered" : ""}`} role="dialog" aria-modal="true" aria-labelledby={title_id} tabIndex={-1}>
         <h2 id={title_id}>{title}</h2>
         {children}
-        {footer ? <div className="modal_footer">{footer}</div> : null}
+        {footer ? (
+          <Row justify="between" className="modal_footer">
+            {footer}
+          </Row>
+        ) : null}
       </div>
     </div>,
     document.body,

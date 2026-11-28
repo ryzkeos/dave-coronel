@@ -29,7 +29,8 @@ describe("DateField", () => {
     render(<Harness start="2099-03-10" />);
     await userEvent.click(screen.getByLabelText("Departure Date"));
     await userEvent.click(screen.getByRole("button", { name: "Next Month" }));
-    expect(screen.getByText("April 2099")).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Month" })).toHaveValue("4");
+    expect(screen.getByRole("combobox", { name: "Year" })).toHaveValue("2099");
   });
 
   it("disables days before min", async () => {
@@ -49,6 +50,14 @@ describe("DateField", () => {
     await userEvent.keyboard("{Enter}");
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("jumps to a month and year with the selects", async () => {
+    render(<Harness start="2099-03-10" />);
+    await userEvent.click(screen.getByLabelText("Departure Date"));
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: "Month" }), "7");
+    await userEvent.selectOptions(screen.getByRole("combobox", { name: "Year" }), "2100");
+    expect(screen.getByRole("grid", { name: "July 2100" })).toBeInTheDocument();
   });
 
   it("clears the value", async () => {
