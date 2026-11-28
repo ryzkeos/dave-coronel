@@ -16,7 +16,8 @@ import { use_busy } from '../hooks/use_busy';
 import { use_delete } from '../hooks/use_delete';
 import { use_document_title } from '../hooks/use_document_title';
 import { api, error_message } from '../lib/api';
-import { format_date, plural, show } from '../lib/format';
+import { format_date_display as format_date } from '../lib/date_utils';
+import { plural, show } from '../lib/format';
 import type { FieldDef } from '../lib/forms';
 import type { AppUser } from '../lib/types';
 
