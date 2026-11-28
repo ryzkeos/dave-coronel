@@ -169,11 +169,6 @@
 }
 
 .page_actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--space-2);
   margin-left: auto;
 }
 
@@ -211,13 +206,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-}
-
-.row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  flex-wrap: wrap;
 }
 
 @media (min-width: 52rem) {
@@ -586,13 +574,10 @@
 }
 
 .stat_grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
+  min-width: 0;
 }
 
 .stat {
-  flex: 1 1 9.5rem;
   display: flex;
   flex-direction: column;
   padding: var(--space-3) var(--space-4);
@@ -668,19 +653,10 @@
     }
 }
 
-.row_end {
-  justify-content: flex-end;
-}
-
 .stack_lg {
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
-}
-
-.row_center {
-  justify-content: center;
-  flex-wrap: nowrap;
 }
 
 .center_text {
@@ -750,10 +726,6 @@
   margin-bottom: var(--space-4);
 }
 
-.hub_tabs a {
-  flex: 1 0 auto;
-  justify-content: center;
-}
 
 .hub_body {
   min-width: 0;
@@ -1275,7 +1247,7 @@
   overflow-wrap: anywhere;
 }
 
-.file_pick .row {
+.file_pick .row_end {
   flex-wrap: nowrap;
   flex: none;
 }
@@ -1291,4 +1263,45 @@
     flex-direction: column;
     align-items: stretch;
   }
+}
+
+.top_nav.row {
+  display: none;
+}
+
+.bottom_nav.row {
+  display: flex;
+  gap: 0;
+}
+
+.bottom_nav.row > * {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+@media (min-width: 52rem) {
+  .top_nav.row {
+    display: flex;
+    flex: 1 1 auto;
+    max-width: 42rem;
+    margin-inline: auto;
+  }
+
+  .bottom_nav.row {
+    display: none;
+  }
+}
+
+.tabs.row > * {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.stat_grid > .stat {
+  flex: 0 1 12rem;
+  max-width: 18rem;
+}
+
+.graph_legend.row {
+  gap: var(--space-2) var(--space-4);
 }

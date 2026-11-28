@@ -133,3 +133,7 @@
   --shadow-sm: 0 1px 2px rgb(17 17 19 / 0.1);
   --shadow-md: 0 10px 30px rgb(17 17 19 / 0.16);
 }
+
+:root {
+  --z-popover: 90;
+}

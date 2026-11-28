@@ -1,4 +1,5 @@
 import { Link, useParams } from 'react-router-dom';
+import { Row } from '../components/ui/row';
 import { api } from '../api/client';
 import type { Place } from '../api/types';
 import { use_async } from '../api/use_async';
@@ -40,9 +41,9 @@ export function PlacePage() {
           <h1>{place.name}</h1>
           {place.is_closed ? <Tag value="high" label="Closed" /> : null}
         </div>
-        <div className="page_actions">
+        <Row justify="between" className="page_actions">
           <Link className="btn" to="/registry/places">Back to Places</Link>
-        </div>
+        </Row>
       </div>
       <div className="grid_2">
         <section className="card stack">

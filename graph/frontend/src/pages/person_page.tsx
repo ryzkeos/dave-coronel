@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Row } from '../components/ui/row';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api/client';
 import type { Person, PersonCard, TimelineEntry } from '../api/types';
@@ -59,14 +60,14 @@ export function PersonPage() {
           <h1>{person.full_name}</h1>
           <Tag value={person.status} />
         </div>
-        <div className="page_actions">
+        <Row justify="between" className="page_actions">
           <Link className="btn" to="/registry/people">Back to People</Link>
           {has_case ? (
             <Link className="btn btn_primary" to={`/tracing/trace?person=${person.id}`}>
               Trace Contacts
             </Link>
           ) : null}
-        </div>
+        </Row>
       </div>
 
       <div className="segmented segmented_full tab_pick" role="tablist" aria-label="Profile Sections">
@@ -128,11 +129,11 @@ export function PersonPage() {
           <section className="card stack">
             <h2>Network Position</h2>
             {data.centrality ? (
-              <div className="stat_grid">
+              <Row justify="around" wrap className="stat_grid">
                 <div className="stat"><span className="stat_value">{data.centrality.degree}</span><span className="stat_label">Direct Links</span></div>
                 <div className="stat"><span className="stat_value">{format_number(data.centrality.betweenness, 1)}</span><span className="stat_label">Bridge Score</span></div>
                 <div className="stat"><span className="stat_value">{data.centrality.is_articulation ? 'Yes' : 'No'}</span><span className="stat_label">Key Connector</span></div>
-              </div>
+              </Row>
             ) : (
               <p className="muted">No strong links yet.</p>
             )}
@@ -281,10 +282,10 @@ export function PersonPage() {
             <ErrorState error={exposure.error} on_retry={exposure.reload} />
           ) : exposure.data ? (
             <>
-              <div className="stat_grid">
+              <Row justify="around" wrap className="stat_grid">
                 <div className="stat"><span className="stat_value">{format_percent(exposure.data.combined)}</span><span className="stat_label">Combined Chance of Exposure</span></div>
                 <div className="stat"><span className="stat_value">{exposure.data.sources.length}</span><span className="stat_label">Cases Met While Infectious</span></div>
-              </div>
+              </Row>
               <DataTable
                 rows={exposure.data.sources}
                 row_key={(row) => row.source_id}

@@ -31,8 +31,7 @@ export function TextField({ label, error, hint, field_class, type = 'text', id: 
   const id = given_id ?? auto_id;
   const [shown, set_shown] = useState(false);
   const is_password = type === 'password';
-  const always_float = type === 'datetime-local' || type === 'date' || type === 'time';
-  const classes = ['field', error ? 'field_invalid' : '', always_float ? 'field_float' : '', is_password || always_float ? 'field_icon_end' : '', field_class ?? '']
+  const classes = ['field', error ? 'field_invalid' : '', is_password ? 'field_icon_end' : '', field_class ?? '']
     .filter(Boolean)
     .join(' ');
 
@@ -45,22 +44,11 @@ export function TextField({ label, error, hint, field_class, type = 'text', id: 
         aria-invalid={error ? true : undefined}
         aria-describedby={error || hint ? `${id}_msg` : undefined}
         {...rest}
-        onClick={(event) => {
-          rest.onClick?.(event);
-          if (always_float) {
-            try {
-              event.currentTarget.showPicker?.();
-            } catch {
-              return;
-            }
-          }
-        }}
       />
       <label htmlFor={id}>{label}</label>
       {is_password ? (
         <IconButton className="field_icon_btn" icon={shown ? 'eye_off' : 'eye'} label={shown ? 'Hide Password' : 'Show Password'} onClick={() => set_shown((value) => !value)} />
       ) : null}
-      {always_float ? <span className="field_icon_mask" aria-hidden="true"><Icon name={type === 'time' ? 'clock' : 'calendar'} className="field_icon" /></span> : null}
       <Messages id={id} error={error} hint={hint} />
     </div>
   );

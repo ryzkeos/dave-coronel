@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { Row } from '../components/ui/row';
 import { api } from '../api/client';
 import type { Dashboard } from '../api/types';
 import { use_async } from '../api/use_async';
@@ -39,14 +40,14 @@ export function DashboardPage() {
         <h1>{data.data.disease.name} Overview</h1>
       </div>
 
-      <div className="stat_grid">
+      <Row justify="around" wrap className="stat_grid">
         <Stat value={epi.total_cases} label="Total Cases" />
         <Stat value={epi.active_cases} label="Active Cases" tone={epi.active_cases > 0 ? 'warning' : 'success'} />
         <Stat value={`${epi.new_last_7d}`} label={`New This Week (${trend >= 0 ? '+' : ''}${trend})`} tone={trend > 0 ? 'error' : 'success'} />
         <Stat value={epi.r_estimate === null ? 'Not Set' : format_number(epi.r_estimate, 2)} label="Reproduction Number" tone={r_tone} />
         <Stat value={totals.active_quarantine ?? 0} label="In Quarantine" />
         <Stat value={format_percent(totals.positivity as number | null)} label="Test Positivity (7 Days)" />
-      </div>
+      </Row>
 
       <div className="grid_2">
         <section className="card stack">
@@ -59,11 +60,11 @@ export function DashboardPage() {
 
         <section className="card stack">
           <h2>Contact Network</h2>
-          <div className="stat_grid">
+          <Row justify="around" wrap className="stat_grid">
             <Stat value={network.clusters} label="Clusters" />
             <Stat value={network.superspreaders} label="Superspreaders" tone={network.superspreaders > 0 ? 'error' : undefined} />
             <Stat value={network.key_connectors} label="Key Connectors" />
-          </div>
+          </Row>
           <p className="muted">Key connectors link groups of people. Isolating them early cuts the most paths.</p>
           <Link to="/tracing/network">Open Network Explorer</Link>
         </section>

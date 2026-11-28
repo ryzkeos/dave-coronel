@@ -7,6 +7,8 @@ import { add_days_input, from_local_input, humanize, now_local_input, to_local_i
 import { use_auth } from '../../state/auth';
 import { use_toast } from '../../state/toast';
 import { Button, IconButton } from '../ui/button';
+import { Row } from '../ui/row';
+import { DateField, DateTimeField } from '../ui/date_fields';
 import { CheckBox, SelectField, TextAreaField, TextField } from '../ui/fields';
 import { Modal, use_confirm } from '../ui/modal';
 import { PickButton } from '../ui/pick_button';
@@ -192,11 +194,11 @@ export function CrudPage<T extends { id: number }>({
       header: 'Actions',
       align: 'actions',
       render: (row) => (
-        <span className="row row_center">
+        <Row justify="center" as="span">
           {row_actions?.(row)}
           {can_write ? <IconButton icon="edit" label={`Edit ${noun}`} onClick={() => set_editing({ row })} /> : null}
           {can_delete ? <IconButton icon="trash" label={`Delete ${noun}`} onClick={() => remove(row)} /> : null}
-        </span>
+        </Row>
       ),
     });
   }
@@ -205,14 +207,14 @@ export function CrudPage<T extends { id: number }>({
     <section className="stack">
       <div className="page_head">
         <h2>{title}</h2>
-        <div className="page_actions">
+        <Row justify="between" className="page_actions">
           {toolbar_extra}
           {can_write ? (
             <Button variant="primary" icon="plus" onClick={() => set_editing({ row: null })}>
               Add {noun}
             </Button>
           ) : null}
-        </div>
+        </Row>
       </div>
       <div className="toolbar">
         <TextField label={search_label} value={query} onChange={(event) => set_query(event.target.value)} field_class="toolbar_search" />
@@ -312,7 +314,7 @@ export function RecordForm<T extends { id: number }>({ noun, path, fields, row, 
         {fields.map((field) => {
           const value = values[field.name];
           const error = errors[field.name];
-          const wrap = field.full || field.kind === 'textarea' ? 'form_full' : '';
+          const wrap = field.full || field.kind === 'textarea' || field.kind === 'datetime' ? 'form_full' : '';
           return (
             <div key={field.name} className={wrap}>
               {field.kind === 'bool' ? (
@@ -329,10 +331,14 @@ export function RecordForm<T extends { id: number }>({ noun, path, fields, row, 
                 </SelectField>
               ) : field.kind === 'ref' ? (
                 <RefField field={field} value={String(value)} error={error} on_change={(next) => set(field.name, next)} />
+              ) : field.kind === 'date' ? (
+                <DateField label={field.label} value={String(value)} error={error} hint={field.hint} clearable={field.nullable} on_change={(next) => set(field.name, next)} />
+              ) : field.kind === 'datetime' ? (
+                <DateTimeField label={field.label} value={String(value)} error={error} hint={field.hint} on_change={(next) => set(field.name, next)} />
               ) : (
                 <TextField
                   label={field.label}
-                  type={field.kind === 'datetime' ? 'datetime-local' : field.kind === 'date' ? 'date' : field.kind === 'number' ? 'number' : 'text'}
+                  type={field.kind === 'number' ? 'number' : 'text'}
                   inputMode={field.kind === 'number' ? 'decimal' : undefined}
                   step={field.step}
                   min={field.min}

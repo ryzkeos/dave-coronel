@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom';
+import { Row } from '../ui/row';
 
 export function HubLayout({ title, tabs }: { title: string; tabs: { to: string; label: string }[] }) {
   return (
@@ -6,13 +7,13 @@ export function HubLayout({ title, tabs }: { title: string; tabs: { to: string; 
       <div className="page_head">
         <h1>{title}</h1>
       </div>
-      <nav className="tabs hub_tabs" aria-label={`${title} Sections`}>
+      <Row as="nav" justify="around" className="tabs hub_tabs" aria-label={`${title} Sections`}>
         {tabs.map((tab) => (
           <NavLink key={tab.to} to={tab.to}>
             {tab.label}
           </NavLink>
         ))}
-      </nav>
+      </Row>
       <div className="hub_body">
         <Outlet />
       </div>

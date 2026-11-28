@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { Row } from './row';
 import { createPortal } from 'react-dom';
 import { Button, IconButton } from './button';
 
@@ -35,6 +36,7 @@ export function Modal({ open, title, on_close, children, footer, wide, sheet }: 
 
     const on_key = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
+        if (event.defaultPrevented) return;
         event.stopPropagation();
         close_ref.current();
         return;
@@ -82,7 +84,7 @@ export function Modal({ open, title, on_close, children, footer, wide, sheet }: 
           <IconButton icon="close" label="Close" data-close="" onClick={on_close} />
         </div>
         <div className="modal_body">{children}</div>
-        {footer ? <div className="modal_foot">{footer}</div> : null}
+        {footer ? <Row justify="between" className="modal_foot">{footer}</Row> : null}
       </div>
     </div>,
     document.body,

@@ -18,6 +18,7 @@ What it does:
 - Daily check ins for people in quarantine, tasks, and alerts for new cases, missed check ins, hotspots and clusters.
 - CSV reports, user roles and an audit log.
 - Map data import, a road layer from OpenStreetMap, an area picker and a route tool.
+- Custom date, time and select pickers instead of the browser ones, and one shared row layout so button groups and cards line up on every screen size.
 
 How risk is scored: base transmissibility of the disease, times distance, shared minutes, masks, ventilation and setting, and the vaccine status of the exposed person. A person's infectious window comes from the symptom onset, or the test date when there is no onset.
 
@@ -40,3 +41,8 @@ The backend runs on port 4014 and the frontend on 6014. The frontend proxies the
 - Added the OpenStreetMap import, the road network and the route api.
 - Added the map data page, the area picker, the road layer and the route tool.
 - Added the map data folder with the export steps.
+
+### v0.3 (2026-11-28)
+
+- Replaced the browser date, time and select controls with custom pickers.
+- Added the shared row layout for button groups, tabs, stat cards and tags.

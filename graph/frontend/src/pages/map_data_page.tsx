@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { Row } from '../components/ui/row';
 import { api, error_message, field_errors } from '../api/client';
 import type { MapArea } from '../api/types';
 import { use_async } from '../api/use_async';
@@ -45,12 +46,12 @@ function FilePick({ label, hint, file, on_file }: { label: string; hint: string;
           event.target.value = '';
         }}
       />
-      <div className="row row_end">
+      <Row justify="between">
         {file ? <IconButton icon="close" label={`Remove ${label}`} onClick={() => on_file(null)} /> : null}
         <Button icon="upload" onClick={() => input.current?.click()}>
           {file ? 'Change File' : 'Choose File'}
         </Button>
-      </div>
+      </Row>
     </div>
   );
 }
@@ -149,14 +150,14 @@ export function MapDataPage() {
       align: 'actions',
       plain: true,
       render: (row) => (
-        <span className="row row_center">
+        <Row justify="center" as="span">
           {row.is_active ? null : (
             <Button small onClick={() => activate(row)}>
               Use This Area
             </Button>
           )}
           <IconButton icon="trash" label={`Delete ${row.name}`} onClick={() => remove(row)} />
-        </span>
+        </Row>
       ),
     },
   ];
@@ -193,11 +194,11 @@ export function MapDataPage() {
             Added {result.added} places{result.skipped ? `, skipped ${result.skipped} already imported` : ''}, {result.barangays} barangays, {format_number(result.roads.km, 1)} km of roads in {result.roads.segments} segments.
           </p>
         ) : null}
-        <div className="row row_end">
+        <Row justify="between">
           <Button variant="primary" icon="upload" loading={busy} onClick={submit}>
             {stage === 'reading' ? 'Reading Files' : stage === 'uploading' ? 'Importing' : 'Import'}
           </Button>
-        </div>
+        </Row>
       </div>
     </section>
   );
