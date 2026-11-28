@@ -76,6 +76,18 @@ All routes need a login except health, signup and login. Responses are `{ data }
 
 A task has `task_date` ("2099-03-10", a plain calendar date), `title`, `notes`, `start_time` ("09:30" or null for all day), `priority` (low, medium, high) and `done`.
 
+## Shared Resources
+
+Reusable pieces in `frontend/src/components/common`:
+
+- `Row`: lays out children of one kind (buttons, nav items, stat cards) with `justify` (start, center, end, between, around, evenly) and `wrap`. Children keep their natural size.
+- `Popover`: a layer in a portal that opens below its field or flips above, becomes a bottom sheet on small screens, and closes on outside click or Escape without closing a dialog under it.
+- `DateField`: custom calendar with month and year selects, Today and Clear. Value is `YYYY-MM-DD`.
+- `TimeField`: custom hour, minute (5 minute steps) and AM or PM picker. Value is `HH:MM`.
+- `DateTimeField`: a `DateField` and a `TimeField` in a `Row`. Value is `YYYY-MM-DDTHH:mm`.
+- `SelectField`, `TextField`, `TextAreaField`, `Modal`, `Icon`, `ResponsiveLabel`, `TableWrapper`
+- Native date, time, spinner, clear and file controls are hidden globally in `styles/components.css`.
+
 ## Folders
 
 ```
@@ -88,8 +100,9 @@ array/
 
 ## Credits
 
-Built with Claude Code for Dave Coronel.
+Built for Dave Coronel.
 
 ## Version History
 
 - v0.1: calendar, tasks, auth, settings, themes
+- v0.2: profile page, Dayline Tracker name, shared Popover, Row, custom time picker and DateTimeField

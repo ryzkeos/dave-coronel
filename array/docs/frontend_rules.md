@@ -228,3 +228,11 @@ These came from a review of a calendar app. Apply them to every app screen.
 - Calendar day cells center the date number. Small counts sit in the top right corner.
 - Rows that mix large and small text use `align-items: center`, so both sit on the same middle line.
 - The header profile block uses one click actions (profile link and a Log Out icon button), not a dropdown menu.
+
+## 25. Custom Controls and Rows
+
+- Do not use native date, time or datetime inputs. Use `DateField`, `TimeField` and `DateTimeField`. Stored values stay simple: `YYYY-MM-DD`, `HH:MM`, `YYYY-MM-DDTHH:mm`.
+- Layers over the page (calendar, time picker) use `Popover`. It flips above when there is no room below, becomes a bottom sheet under 40rem, and returns focus to the field. Escape calls `preventDefault`, and `Modal` ignores Escape when it is already handled.
+- A parent that holds one kind of component (buttons, nav items, stat cards) is a `Row` with an explicit `justify`. Children keep their natural size. Do not stretch them with flex grow or fixed widths.
+- Button groups, modal footers and form actions use `between`, so a lone button is centered. Nav items and stat cards use `around`. Chips and tags use `center`.
+- Keep non button children (such as a hidden file input) outside the Row, so `:only-child` still works.
