@@ -16,6 +16,7 @@ What it does:
 - Hotspot map of places with infectious visitors.
 - Outbreak simulation. Random spread runs on the real network, then compares actions such as quarantining traced contacts, closing hotspots or vaccinating key people.
 - Daily check ins for people in quarantine, tasks, and alerts for new cases, missed check ins, hotspots and clusters.
+- Map data import for any area. An admin uploads OpenStreetMap exports (places, roads, optional barangay boundaries). The site builds a road network from them and can show roads and walking or driving routes between places on the hotspot map.
 - CSV reports, user roles and an audit log.
 
 How risk is scored: base transmissibility of the disease, times distance, shared minutes, masks, ventilation and setting, and the vaccine status of the exposed person. A person's infectious window comes from the symptom onset, or the test date when there is no onset.
@@ -78,6 +79,8 @@ Pages:
 - Follow Up: quarantine with check ins, tasks, alerts.
 - Admin: users, diseases, audit log.
 
+Map data: sign in as admin, open Admin, Map Data, and upload the OSM exports. The Overpass queries are in `backend/osm_data/README.md`. You can import several areas and switch the active one from the top bar. The active area sets the map center, the barangay list and the roads used for routes. Without an import, the sample Valenzuela view is used.
+
 Use the disease picker in the top bar to switch between COVID-19, Influenza A and Measles. Each has its own incubation, infectious days and transmissibility.
 
 Note: the sample people, places and cases are made up. Place coordinates are approximate.
@@ -92,4 +95,5 @@ Built with React, TypeScript, Vite, Leaflet, Node, Express, SQLite and zod.
 
 ## Version History
 
+- v0.2: map data import, road network and routes.
 - v0.1: first version with registry, case records, contact tracing, network analysis, source finder, simulation, follow up and admin tools.
