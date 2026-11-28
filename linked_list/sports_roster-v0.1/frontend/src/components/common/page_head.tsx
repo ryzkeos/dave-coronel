@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Button } from './button';
+import { Row } from './row';
 import { Marquee } from './marquee';
 import { format_text } from '@/shared/utils/format_text';
 
@@ -13,10 +14,10 @@ export function PageHead({ title, subtitle, actions, back_href, raw_title = fals
         {subtitle ? <div className="page_head_sub">{subtitle}</div> : null}
       </div>
       {actions || back_href ? (
-        <div className="page_head_actions">
+        <Row justify="between" className="page_head_actions">
           {actions}
           {back_href ? <Button variant="text" href={back_href}>Back</Button> : null}
-        </div>
+        </Row>
       ) : null}
     </header>
   );

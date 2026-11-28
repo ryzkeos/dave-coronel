@@ -1,7 +1,6 @@
 'use client';
 
 import { useId, useState, type InputHTMLAttributes, type ReactNode } from 'react';
-import { Icon } from './icon';
 import { IconButton } from './icon_button';
 import { FieldShell } from './field_shell';
 import { PasswordHelpDialog } from './password_help';
@@ -18,20 +17,10 @@ type Props = {
   plain?: boolean;
 } & Omit<InputHTMLAttributes<HTMLInputElement>, 'value' | 'onChange' | 'required'>;
 
-const ALWAYS_FLOAT = new Set(['date', 'time', 'datetime-local']);
-
 export function TextField({ label, value, on_change, error, required, adorn, adorn_count, grow, plain, type = 'text', ...rest }: Props) {
   const id = useId();
-  const picker = ALWAYS_FLOAT.has(type);
-  const icon = picker ? <span className="field_icon field_icon_cover"><Icon name={type === 'time' ? 'clock' : 'calendar'} /></span> : null;
-  const open_picker = (input: HTMLInputElement) => {
-    if (!picker) return;
-    try {
-      input.showPicker?.();
-    } catch {}
-  };
   return (
-    <FieldShell id={id} label={label} required={required} plain={plain} float={picker || value !== ''} error={error} adorn={adorn ?? icon} adorn_count={adorn ? (adorn_count ?? 1) : picker ? 1 : 0} grow={grow}>
+    <FieldShell id={id} label={label} required={required} plain={plain} float={value !== ''} error={error} adorn={adorn} adorn_count={adorn ? (adorn_count ?? 1) : 0} grow={grow}>
       <input
         {...rest}
         id={id}
@@ -39,7 +28,6 @@ export function TextField({ label, value, on_change, error, required, adorn, ado
         className="field_input"
         value={value}
         onChange={(event) => on_change(event.target.value)}
-        onClick={(event) => open_picker(event.currentTarget)}
         aria-invalid={Boolean(error) || undefined}
         aria-describedby={`${id}_error`}
         aria-required={required || undefined}

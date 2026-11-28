@@ -1,5 +1,6 @@
 'use client';
 
+import { FormActions } from '@/components/common/form_layout';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { AuthCard } from '@/components/auth/auth_card';
@@ -29,7 +30,7 @@ export default function LoginPage() {
         {form_error ? <Banner tone="error">{form_error}</Banner> : null}
         <TextField label="Email" name="email" type="email" autoComplete="email" required value={values.email} on_change={(value) => set('email', value)} error={errors.email} />
         <PasswordField label="Password" name="password" autoComplete="current-password" required value={values.password} on_change={(value) => set('password', value)} error={errors.password} />
-        <Button type="submit" variant="primary" full loading={submitting}>Sign In</Button>
+        <FormActions><Button type="submit" variant="primary" loading={submitting}>Sign In</Button></FormActions>
       </form>
     </AuthCard>
   );

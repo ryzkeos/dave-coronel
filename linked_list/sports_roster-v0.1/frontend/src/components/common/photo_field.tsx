@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import { Avatar } from './avatar';
 import { Button } from './button';
+import { Row } from './row';
 import { format_text } from '@/shared/utils/format_text';
 
 type Props = { name: string; photo_url: string | null; on_upload: (file: File) => Promise<void>; on_remove: () => Promise<void> };
@@ -56,12 +57,12 @@ export function PhotoField({ name, photo_url, on_upload, on_remove }: Props) {
         </dl>
       </div>
       <input ref={input} type="file" accept={TYPES.join(',')} onChange={(event) => choose(event.target.files?.[0])} />
-      <div className="photo_field_actions">
-        <Button variant="primary" icon="camera" grow loading={busy === 'upload'} disabled={busy !== null} onClick={() => input.current?.click()}>
+      <Row justify="between" className="photo_field_actions">
+        <Button variant="primary" icon="camera" loading={busy === 'upload'} disabled={busy !== null} onClick={() => input.current?.click()}>
           {photo_url ? 'Replace' : 'Choose Photo'}
         </Button>
-        {photo_url ? <Button variant="danger" icon="trash" grow loading={busy === 'remove'} disabled={busy !== null} onClick={remove}>Remove</Button> : null}
-      </div>
+        {photo_url ? <Button variant="danger" icon="trash" loading={busy === 'remove'} disabled={busy !== null} onClick={remove}>Remove</Button> : null}
+      </Row>
       <p className="field_error">{error ? format_text(error) : null}</p>
     </div>
   );

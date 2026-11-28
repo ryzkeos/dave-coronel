@@ -61,6 +61,16 @@ Roles:
 
 Scripts: `npm run typecheck` in both folders, `npm run build` to build.
 
+## Shared Resources
+
+Reusable frontend pieces live in `frontend/src/components/common` and `frontend/src/shared`.
+
+- `Row`: one wrapper for same-type children (buttons, tags, stat cards, nav items, cards) with `justify` and `wrap`. Children keep their size and the wrapper distributes them.
+- `Popover`: portal popup placed from the trigger, flips above when needed, bottom sheet under 40rem, closes on outside click or Escape.
+- `DateField`, `TimeField`, `DateTimeField`: custom pickers that replace native date and time inputs. Stored values are `YYYY-MM-DD`, `HH:MM` and `YYYY-MM-DDTHH:mm`.
+- `shared/utils/date_parts.ts`: date and time parsing and display helpers.
+- Native browser icons (date, select, number, search, password reveal) are hidden globally in `styles/base.css` and replaced by the `Icon` component.
+
 ## Credits
 
 Author: ryzkeos
@@ -69,3 +79,4 @@ Published: 2026-11-27
 ## Version History
 
 - v0.1: first release with roles, player profiles, applications, rosters, events, sports setup and audit log.
+- v0.2: custom date and time pickers, `Row` layout component, "(Optional)" labels, hidden native browser icons and larger spacing.

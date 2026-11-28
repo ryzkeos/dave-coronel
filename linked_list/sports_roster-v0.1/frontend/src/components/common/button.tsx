@@ -12,16 +12,14 @@ type Props = {
   variant?: Variant;
   icon?: IconName;
   loading?: boolean;
-  full?: boolean;
-  grow?: boolean;
   short_label?: string;
   href?: string;
   children: string;
   disabled_reason?: string;
 } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'>;
 
-export function Button({ variant = 'secondary', icon, loading = false, full = false, grow = false, short_label, href, children, disabled, disabled_reason, className = '', type = 'button', ...rest }: Props) {
-  const classes = `btn btn_${variant}${full ? ' btn_full' : ''}${grow ? ' btn_grow' : ''} ${className}`.trim();
+export function Button({ variant = 'secondary', icon, loading = false, short_label, href, children, disabled, disabled_reason, className = '', type = 'button', ...rest }: Props) {
+  const classes = `btn btn_${variant} ${className}`.trim();
   const content: ReactNode = (
     <>
       {loading ? <span className="spinner" aria-hidden="true" /> : icon ? <Icon name={icon} /> : null}

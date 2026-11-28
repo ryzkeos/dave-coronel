@@ -1,5 +1,6 @@
 'use client';
 
+import { Row } from '@/components/common/row';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AsyncView } from '@/components/common/async_view';
@@ -30,10 +31,10 @@ export default function TeamsPage() {
   return (
     <>
       <PageHead title="Teams" subtitle="Browse official team rosters." actions={admin ? <Button variant="primary" icon="plus" short_label="New" onClick={() => set_creating(true)}>New Team</Button> : undefined} />
-      <div className="toolbar">
-        <SelectField label="Sport" value={sport_id} on_change={set_sport_id} options={sport_options} empty_label="All Sports" grow plain />
-        {admin ? <CheckField label="Show Disabled Teams" checked={show_all} on_change={set_show_all} boxed grow /> : null}
-      </div>
+      <Row justify="between" wrap className="toolbar">
+        <SelectField label="Sport" value={sport_id} on_change={set_sport_id} options={sport_options} empty_label="All Sports" plain />
+        {admin ? <CheckField label="Show Disabled Teams" checked={show_all} on_change={set_show_all} boxed /> : null}
+      </Row>
       <AsyncView
         state={state}
         skeleton={<SkeletonCards />}
@@ -41,9 +42,9 @@ export default function TeamsPage() {
         empty={<EmptyState icon="team" title="No Teams Found" body={admin ? 'Create the first team to start a roster.' : 'No teams match this filter yet.'} action={admin ? <Button variant="primary" icon="plus" onClick={() => set_creating(true)}>New Team</Button> : undefined} />}
       >
         {(teams) => (
-          <div className="card_grid">
+          <Row justify="center" wrap className="card_grid">
             {teams.map((team) => <TeamCard key={team.id} team={team} />)}
-          </div>
+          </Row>
         )}
       </AsyncView>
       {creating ? <TeamFormDialog open on_close={() => set_creating(false)} on_saved={(team) => router.push(`/teams/${team.id}`)} /> : null}

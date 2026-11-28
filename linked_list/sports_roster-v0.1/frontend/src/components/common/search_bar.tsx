@@ -2,6 +2,8 @@
 
 import { useId, type ReactNode } from 'react';
 import { Button } from './button';
+import { Row } from './row';
+import { FormActions } from './form_layout';
 import { IconButton } from './icon_button';
 import { TextField } from './text_field';
 
@@ -32,11 +34,11 @@ export function FilterPanel({ id, open, children, on_apply, on_clear }: { id: st
   if (!open) return null;
   return (
     <div className="filter_panel" id={id || fallback_id}>
-      <div className="filter_fields">{children}</div>
-      <div className="form_actions">
+      <Row justify="between" wrap className="filter_fields">{children}</Row>
+      <FormActions>
         <Button onClick={on_clear}>Clear</Button>
         <Button variant="primary" onClick={on_apply}>Apply</Button>
-      </div>
+      </FormActions>
     </div>
   );
 }

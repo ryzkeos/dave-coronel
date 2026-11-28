@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { Row } from '@/components/common/row';
 import { use_auth } from '@/state/auth_context';
 import { NAV_ITEMS } from '@/shared/utils/role';
 import { format_text } from '@/shared/utils/format_text';
@@ -15,7 +16,7 @@ export function MainNav() {
   );
   return (
     <nav className="main_nav" aria-label="Main">
-      <ul className="main_nav_list plain_list">
+      <Row as="ul" justify="around" className="main_nav_list plain_list">
         {items.map((item) => {
           const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
           return (
@@ -26,7 +27,7 @@ export function MainNav() {
             </li>
           );
         })}
-      </ul>
+      </Row>
     </nav>
   );
 }

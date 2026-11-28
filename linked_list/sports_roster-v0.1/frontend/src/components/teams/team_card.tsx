@@ -1,3 +1,4 @@
+import { Row } from '@/components/common/row';
 import Link from 'next/link';
 import { Marquee } from '@/components/common/marquee';
 import { Meter } from '@/components/common/meter';
@@ -20,12 +21,12 @@ export function TeamCard({ team }: { team: Team }) {
         <span className="team_card_title"><Marquee>{team.name}</Marquee></span>
         {!team.is_active ? <Tag tone="neutral" icon="ban">Disabled</Tag> : null}
       </div>
-      <div className="team_card_tags">
+      <Row justify="center" wrap className="team_card_tags">
         <Tag tone="accent" icon="ball">{team.sport_name}</Tag>
         <Tag tone="neutral">{team.season}</Tag>
         <Tag tone="neutral" icon="users">{label_of(team.division)}</Tag>
         {team.pending_applications ? <Tag tone="warning" icon="clock">{`${team.pending_applications} pending`}</Tag> : null}
-      </div>
+      </Row>
       <Meter value={team.roster_count} max={team.roster_limit_effective} label="Roster capacity" />
       <div className="team_card_meta">
         <span>{format_number(team.roster_count)} Of {format_number(team.roster_limit_effective)} Players</span>

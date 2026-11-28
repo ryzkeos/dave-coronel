@@ -1,3 +1,4 @@
+import { Row } from './row';
 import type { CSSProperties } from 'react';
 
 export function Skeleton({ width = '100%', height = '1rem', radius, className = '' }: { width?: string; height?: string; radius?: string; className?: string }) {
@@ -17,7 +18,7 @@ export function SkeletonRows({ rows = 5, className = '' }: { rows?: number; clas
 
 export function SkeletonCards({ count = 6 }: { count?: number }) {
   return (
-    <div className="card_grid" role="status" aria-label="Loading">
+    <Row justify="center" wrap className="card_grid" role="status" aria-label="Loading">
       {Array.from({ length: count }, (_, index) => (
         <div key={index} className="card card_skeleton">
           <Skeleton width="60%" height="1.25rem" />
@@ -25,6 +26,6 @@ export function SkeletonCards({ count = 6 }: { count?: number }) {
           <Skeleton height="0.5rem" radius="var(--radius_pill)" />
         </div>
       ))}
-    </div>
+    </Row>
   );
 }

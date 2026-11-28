@@ -9,6 +9,8 @@ import { FormActions, FormGrid, FormSection } from '@/components/common/form_lay
 import { Modal } from '@/components/common/modal';
 import { PasswordField, TextArea, TextField } from '@/components/common/text_field';
 import { SelectField } from '@/components/common/select_field';
+import { DateField } from '@/components/common/date_field';
+import { today_string } from '@/shared/utils/date_parts';
 import { use_form, type FormValues } from '@/shared/hooks/use_form';
 import { use_sports } from '@/shared/hooks/use_sports';
 import { age_from_date } from '@/shared/utils/format';
@@ -101,7 +103,7 @@ export function PlayerForm({ mode, player, submit_label, on_submit, on_cancel }:
           {text('first_name', 'First Name', { required: true, autoComplete: 'given-name', maxLength: 60 })}
           {text('middle_name', 'Middle Name', { maxLength: 60 })}
           {text('last_name', 'Last Name', { required: true, autoComplete: 'family-name', maxLength: 60 })}
-          <TextField label="Birth Date" name="birth_date" type="date" required value={values.birth_date} on_change={(value) => set('birth_date', value)} error={errors.birth_date} max={new Date().toISOString().slice(0, 10)} />
+          <DateField label="Birth Date" name="birth_date" required value={values.birth_date} on_change={(value) => set('birth_date', value)} error={errors.birth_date} max={today_string()} />
           <SelectField label="Sex" name="sex" required value={values.sex} on_change={(value) => set('sex', value)} options={SEX_OPTIONS} error={errors.sex} />
           {text('nationality', 'Nationality', { maxLength: 60 })}
         </FormGrid>

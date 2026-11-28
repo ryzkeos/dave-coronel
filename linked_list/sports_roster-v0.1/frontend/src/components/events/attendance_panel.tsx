@@ -1,5 +1,6 @@
 'use client';
 
+import { FormActions } from '@/components/common/form_layout';
 import { useState } from 'react';
 import { AsyncView } from '@/components/common/async_view';
 import { Button } from '@/components/common/button';
@@ -63,10 +64,10 @@ export function AttendancePanel({ event_id }: { event_id: number }) {
         {(rows) => (
           <>
             <DataTable columns={columns} rows={rows} row_key={(row) => row.player_id} label="Attendance" min_width="40rem" />
-            <div className="form_actions">
+            <FormActions>
               <Button onClick={() => set_edits(Object.fromEntries(rows.map((row) => [row.player_id, 'present'])))}>Mark All Present</Button>
               <Button variant="primary" loading={saving} onClick={() => save(rows)}>Save Attendance</Button>
-            </div>
+            </FormActions>
           </>
         )}
       </AsyncView>
