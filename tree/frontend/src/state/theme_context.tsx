@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 
 type Theme = "dark" | "light";
-const STORAGE_KEY = "dc_theme";
+const STORAGE_KEY = "et_theme";
 
 interface ThemeValue {
   theme: Theme;

@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { width: "device-width", initialScale: 1 };
 
 const THEME_SCRIPT =
-  'try{var t=localStorage.getItem("dc_theme");document.documentElement.dataset.theme=t==="light"||t==="dark"?t:"dark"}catch(e){document.documentElement.dataset.theme="dark"}';
+  'try{var t=localStorage.getItem("et_theme");document.documentElement.dataset.theme=t==="light"||t==="dark"?t:"dark"}catch(e){document.documentElement.dataset.theme="dark"}';
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

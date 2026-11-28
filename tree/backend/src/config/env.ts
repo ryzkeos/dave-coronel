@@ -17,8 +17,8 @@ function read_int(name: string, fallback: number): number {
 export const env = {
   port: read_int("PORT", 4000),
   host: process.env.HOST ?? "0.0.0.0",
-  db_path: path.resolve(backend_root, process.env.DB_PATH ?? "data/dave_coronel.sqlite"),
-  cookie_name: process.env.COOKIE_NAME ?? "dc_session",
+  db_path: path.resolve(backend_root, process.env.DB_PATH ?? "data/exam_tree.sqlite"),
+  cookie_name: process.env.COOKIE_NAME ?? "et_session",
   session_days: read_int("SESSION_DAYS", 7),
   cookie_secure: process.env.COOKIE_SECURE === "true",
   seed_password: process.env.SEED_PASSWORD ?? "Password123",

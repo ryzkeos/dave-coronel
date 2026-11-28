@@ -1,10 +1,10 @@
-# Dave Coronel
+# Exam Tree
 
-Quiz and examination tree system.
+Quizzes and examinations, organized by subject.
 
 ## About
 
-Dave Coronel helps teachers and admins create, organize, and manage quizzes and examination questions in one tree. Students browse the same tree, open a quiz file, and answer it.
+Exam Tree helps teachers and admins create, organize, and manage quizzes and examination questions in one tree. Students browse the same tree, open a quiz file, and answer it.
 
 The tree always runs 7 levels deep, from the top to a quiz file:
 
