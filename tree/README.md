@@ -28,74 +28,19 @@ Main features:
 - Admin user management and an activity log.
 - Light and dark themes, fully responsive from phones to desktops.
 
-## Usage
+The backend runs on port 4000 and the frontend on 3000. The frontend calls `/api` and Next proxies it to the backend, so session cookies stay same-origin and HttpOnly. Both servers listen on all interfaces and CORS allows every origin, so another device on the same network opens the app at the host address.
 
-Requirements: Node.js 22 or newer.
-
-```bash
-cd tree
-npm run install_all
-cp backend/.env.example backend/.env
-cp frontend/.env.example frontend/.env.local
-npm run seed
-npm run dev
-```
-
-- Frontend: http://localhost:3000
-- Backend API: http://localhost:4000/api
-- Other devices on the same network: open http://YOUR_LAN_IP:3000. Both servers listen on all interfaces and CORS allows every origin.
-
-`npm run seed` wipes the database and loads mock data: 9 users, 4 subjects, 16 quiz files, 64 questions, and sample attempts.
-
-Seeded accounts (password for all: `Password123`):
-
-| Role | Email |
-| --- | --- |
-| Admin | alexis.rivera@school.test |
-| Teacher | maria.santos@school.test |
-| Teacher | daniel.reyes@school.test |
-| Student | ana.cruz@school.test (and 5 more students) |
-
-Roles:
-
-| Role | Can do |
-| --- | --- |
-| Admin | Everything, including users and the activity log |
-| Teacher | Add tree items anywhere, edit and delete their own, manage their own quizzes and questions, see their students' results |
-| Student | Browse published quizzes, answer them, review their own results |
-
-Other scripts: `npm run build`, `npm run typecheck`. For production run `npm run build`, then `npm start --prefix backend` and `npm start --prefix frontend`. `BACKEND_URL` is read at build time. Set `COOKIE_SECURE=true` behind HTTPS.
-
-Notes:
-
-- Student accounts can sign up on their own. Teacher and admin accounts are created by an admin.
-- The frontend calls `/api` and Next proxies it to the backend, so session cookies stay same-origin and HttpOnly.
-- Route files live in `frontend/src/app` because Next uses the App Router.
-
-Structure:
-
-```text
-tree/
-  backend/    express, typescript, better-sqlite3 (src/routes, services, db, middleware)
-  frontend/   next, react, typescript (src/app, components, services, state, shared)
-  README.md
-```
-
-Shared resources (reuse before building new ones):
-
-- Components: `frontend/src/components/common` (button, icon_button, icon, text_field, select_field, toggle_field, search_field, tabs, modal, confirm_dialog, toast, banner, badge, card, stat_card, link_row, table_wrapper, pagination, skeleton, empty_state, error_state, page_head, section_head, marquee, responsive_label)
-- Design tokens: `frontend/src/styles/tokens.css`, base rules: `frontend/src/styles/base.css`
-- Text casing: `frontend/src/shared/utils/format_text.ts`, formatters: `formatters.ts`
-- Hooks: `frontend/src/shared/hooks` (use_async_data, use_debounced_value, use_page_title)
-- API client and services: `frontend/src/services`
-- Backend helpers: `backend/src/utils` (validate, errors, helpers, activity), grading: `backend/src/services/quiz_service.ts`
+Students can sign up on their own. Teacher and admin accounts are created by an admin.
 
 ## Credits
 
 - Author: ryzkeos
 - Published: November 28, 2026
-- Stack: Next, React, TypeScript, Express, SQLite
+- Built with: Next.js, React, TypeScript, Node.js, Express, SQLite
 
-## Version History
+## Version history
 
-- v0.1: first release with the 7 level quiz tree, roles, quiz taking and grading, dashboards, admin tools, and seed data.
+### v0.1 (2026-11-28)
+
+- Added the 7 level quiz tree, the roles, the quiz taking and the grading.
+- Added the dashboards, the admin tools and the seed data.

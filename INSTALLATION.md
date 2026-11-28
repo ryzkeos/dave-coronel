@@ -1,0 +1,191 @@
+# Installation
+
+How to set up and run each system in this repository.
+
+## Prerequisites
+
+- Node.js 22.13 or newer and npm for Dayline Tracker, Team Roster, TraceNet, Course Atlas and Exam Tree.
+- .NET 8 SDK for Printing Shop Services.
+- No database server is needed. Every system uses a local SQLite file that is created on the first start.
+
+Each system is independent. Run only the one you need.
+
+## Dayline Tracker (array)
+
+```bash
+cd array/backend
+npm install
+cp .env.example .env
+npm run seed
+npm run dev
+```
+
+In a second terminal:
+
+```bash
+cd array/frontend
+npm install
+npm run dev
+```
+
+- Backend: http://localhost:4013
+- Frontend: http://localhost:6013
+- Demo account: `demo@example.com` / `demo_pass_1`
+- `npm run seed` creates the demo account with sample tasks.
+- To use it from another device on the network, open `http://<computer-ip>:6013`. The frontend proxies `/api` to the backend.
+
+## Team Roster (linked_list/sports_roster-v0.1)
+
+```bash
+cd linked_list/sports_roster-v0.1/backend
+npm install
+cp .env.example .env
+npm run dev
+```
+
+In a second terminal:
+
+```bash
+cd linked_list/sports_roster-v0.1/frontend
+npm install
+cp .env.example .env
+npm run dev
+```
+
+- Backend: http://localhost:4011
+- Frontend: http://localhost:6011
+- Set `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `ADMIN_NAME` in `backend/.env` before the first start. The admin account and four starter sports are created once.
+- Open the frontend, sign in as the admin, create the coaches and the teams, then players can apply.
+
+## TraceNet (graph)
+
+```bash
+cd graph/backend
+npm install
+cp .env.example .env
+```
+
+Set `SEED_ADMIN_PASSWORD`, `SEED_TRACER_PASSWORD` and `SEED_VIEWER_PASSWORD` in `graph/backend/.env`, then:
+
+```bash
+npm run seed
+npm run dev
+```
+
+In a second terminal:
+
+```bash
+cd graph/frontend
+npm install
+npm run dev
+```
+
+- Backend: http://localhost:4014
+- Frontend: http://localhost:6014
+- Seeded accounts: `admin@contact-tracing.local`, `tracer@contact-tracing.local` and `viewer@contact-tracing.local`, with the passwords you set in `.env`.
+- `npm run seed:reset` wipes and rebuilds the database.
+- The map data page reads the OpenStreetMap extract in `backend/osm_data`.
+
+## Printing Shop Services (queue)
+
+Requires the .NET 8 SDK.
+
+```bash
+cd queue
+dotnet build PrintingShopServices.sln
+dotnet run --project src/PrintingShopServices
+```
+
+Or, with the npm helper scripts:
+
+```bash
+cd queue
+npm install
+npm run dev
+```
+
+- Server: http://localhost:5119
+- Seed: `npm run seed` or `npm run seed:reset` (the reset deletes the local database and the uploaded files).
+- Seeded accounts:
+  - Admin: `admin@printshop.local` / `Admin123!`
+  - Staff: `staff@printshop.local` / `Staff123!`
+  - Customer: `customer@printshop.local` / `Customer123!`
+- The database and the uploads live under `queue/src/PrintingShopServices/App_Data`.
+- Tests: `npm run test` and `npm run test:ui`.
+
+## Course Atlas (stack)
+
+```bash
+cd stack/backend
+npm install
+cp .env.example .env
+npm run dev
+```
+
+Set `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `SESSION_SECRET` in `stack/backend/.env` before the first start. Then, in a second terminal:
+
+```bash
+cd stack/frontend
+npm install
+npm run dev
+```
+
+- Backend: http://localhost:4007
+- Frontend: http://localhost:6007
+- The first admin is created from the values in `.env`.
+- The database is `backend/data/course_atlas.sqlite` and the uploads are `backend/data/uploads`.
+- Set `SEED_SAMPLE_DATA=false` to start empty.
+
+## Exam Tree (tree)
+
+```bash
+cd tree
+npm run install_all
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env.local
+npm run seed
+npm run dev
+```
+
+- Frontend: http://localhost:3000
+- Backend: http://localhost:4000
+- `npm run seed` wipes the database and loads 9 users, 4 subjects, 16 quiz files, 64 questions and sample attempts.
+- Seeded accounts, password `Password123` for all:
+  - Admin: `alexis.rivera@school.test`
+  - Teacher: `maria.santos@school.test`
+  - Teacher: `daniel.reyes@school.test`
+  - Student: `ana.cruz@school.test` and five more students
+- Students can sign up on their own. Teacher and admin accounts are created by an admin.
+- Production: `npm run build`, then `npm start --prefix backend` and `npm start --prefix frontend`.
+
+## Checks
+
+```bash
+# Dayline Tracker
+cd array/backend && npm test && npm run typecheck
+cd array/frontend && npm test && npm run build
+
+# Team Roster
+cd linked_list/sports_roster-v0.1/backend && npm run typecheck
+cd linked_list/sports_roster-v0.1/frontend && npm run typecheck && npm run build
+
+# TraceNet
+cd graph/backend && npm run typecheck
+cd graph/frontend && npm run build
+
+# Printing Shop Services
+cd queue && npm run test
+
+# Course Atlas
+cd stack/backend && npm run typecheck
+cd stack/frontend && npm run build
+
+# Exam Tree
+cd tree && npm run typecheck && npm run build
+```
+
+## Notes
+
+- Every backend listens on all interfaces, so another device on the same network can reach it through the frontend address.
+- The frontends proxy `/api` to their backend, so the session cookie stays on one origin.
+- The SQLite files and the uploads are local and are not committed. Delete a database file to recreate it on the next start.

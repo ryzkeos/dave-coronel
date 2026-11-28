@@ -18,91 +18,35 @@ Dayline Tracker shows a month calendar in the center of the page. Choose a date 
 - Tasks are a table with aligned Time, Priority and Actions columns
 - Phones: the side navigation becomes a bar at the bottom, priority becomes a colored dot, and every layout was checked at 390px
 
-## Stack
-
-- Frontend: React 19, TypeScript, Vite, react-router-dom (port 6003)
-- Backend: Node, Express 5, TypeScript, zod, SQLite with better-sqlite3 (port 4003)
-- Auth: HttpOnly cookie sessions, bcrypt password hashes. Every task query is scoped to the logged in user.
-- Tests: vitest, supertest, testing-library
-
-## Installation
-
-```
-cd backend
-npm install
-cp .env.example .env
-npm run seed
-cd ../frontend
-npm install
-```
-
-`npm run seed` creates a demo account with sample tasks (`demo@example.com` / `demo_pass_1`).
-
-## Usage
-
-Run both servers in two terminals.
-
-```
-cd backend && npm run dev
-cd frontend && npm run dev
-```
-
-Open http://localhost:6003. The frontend proxies `/api` to the backend, so the cookie stays on one origin.
-
-To use it from another device on the same network, open `http://<your computer ip>:6003`. The backend accepts private network origins outside production. In production set `FRONTEND_ORIGIN` to the real address.
-
-Checks:
-
-```
-cd backend && npm test && npm run typecheck
-cd frontend && npm test && npm run build
-```
-
-## API
-
-All routes need a login except health, signup and login. Responses are `{ data }`, `{ data, meta }` or `{ error: { code, message, details? } }`.
-
-| Method | Path | What it does |
-| --- | --- | --- |
-| GET | /api/health | Server status |
-| POST | /api/auth/signup, /api/auth/login, /api/auth/logout | Account session |
-| GET | /api/auth/me | The logged in user |
-| PATCH | /api/auth/profile | Name and week start |
-| POST | /api/auth/change_password | Change password |
-| PUT, GET, DELETE | /api/auth/avatar | Profile photo (png, jpeg, webp, up to 2 MB) |
-| GET | /api/tasks | List tasks. Optional filters: `from`, `to`, `done`, `q`, `limit` |
-| POST | /api/tasks | Add a task |
-| GET, PATCH, DELETE | /api/tasks/:id | Read, change or delete a task |
-
-A task has `task_date` ("2099-03-10", a plain calendar date), `title`, `notes`, `start_time` ("09:30" or null for all day), `priority` (low, medium, high) and `done`.
-
-## Shared Resources
-
-Reusable pieces in `frontend/src/components/common`:
-
-- `Row`: lays out children of one kind (buttons, nav items, stat cards) with `justify` (start, center, end, between, around, evenly) and `wrap`. Children keep their natural size.
-- `Popover`: a layer in a portal that opens below its field or flips above, becomes a bottom sheet on small screens, and closes on outside click or Escape without closing a dialog under it.
-- `DateField`: custom calendar with month and year selects, Today and Clear. Value is `YYYY-MM-DD`.
-- `TimeField`: custom hour, minute (5 minute steps) and AM or PM picker. Value is `HH:MM`.
-- `DateTimeField`: a `DateField` and a `TimeField` in a `Row`. Value is `YYYY-MM-DDTHH:mm`.
-- `SelectField`, `TextField`, `TextAreaField`, `Modal`, `Icon`, `ResponsiveLabel`, `TableWrapper`
-- Native date, time, spinner, clear and file controls are hidden globally in `styles/components.css`.
-
-## Folders
-
-```
-array/
-  backend/   src (config, core, infrastructure, modules/auth, modules/tasks), tests, scripts
-  frontend/  src (components, pages, layouts, services, state, shared, styles), tests
-  docs/      frontend_rules.md
-  README.md
-```
+The backend runs on port 4013 and the frontend on 6013. Sessions are HttpOnly cookies with bcrypt password hashes, and every task query is scoped to the logged in user. The frontend proxies the api to the backend, so the cookie stays on one origin and other devices on the same network can open the app at the computer address.
 
 ## Credits
 
-Built for Dave Coronel.
+- Author: ryzkeos
+- Published: November 28, 2026
+- Built with: React 19, TypeScript, Vite, Node.js, Express 5, SQLite, Zod
+- Tests with: Vitest, Supertest, Testing Library
 
-## Version History
+## Version history
 
-- v0.1: calendar, tasks, auth, settings, themes
-- v0.2: profile page, Dayline Tracker name, shared Popover, Row, custom time picker and DateTimeField
+### v0.1 (2026-11-27)
+
+- Added the backend with the accounts, the sessions and the tasks api.
+- Added the frontend with the month calendar, the task panels and the settings.
+- Added the readme and the frontend rules.
+
+### v0.2.0 (2026-11-27)
+
+- Renamed the app to Dayline and dropped the brand emphasis on the landing page.
+- Fit the app to the screen height, with the header and the side navigation always in view.
+- Turned the task list into a table with aligned Time, Priority and Actions columns.
+- Justified the buttons and added the screen fit, table and button rules to the frontend docs.
+
+### v0.3.0 (2026-11-28)
+
+- Renamed the app to Dayline Tracker in the backend and the frontend config.
+- Added the profile page, the header profile block and the log out icon button.
+- Centered the calendar dates with the task count, stopped the Add Task panel from clipping, and kept the labels on one line.
+- Added the shared popover, row, custom time picker and date time field.
+- Replaced the native date, time and select controls with the shared fields.
+- Added the shared resources and frontend rules to the docs.
