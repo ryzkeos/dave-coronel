@@ -6,17 +6,17 @@ export default defineConfig({
   plugins: [react()],
   server: {
     host: "0.0.0.0",
-    port: 6003,
+    port: 6013,
     strictPort: true,
     allowedHosts: true,
-    proxy: { "/api": "http://localhost:4003" },
+    proxy: { "/api": "http://localhost:4013" },
   },
   preview: {
     host: "0.0.0.0",
-    port: 6003,
+    port: 6013,
     strictPort: true,
     allowedHosts: true,
-    proxy: { "/api": "http://localhost:4003" },
+    proxy: { "/api": "http://localhost:4013" },
   },
   test: {
     environment: "jsdom",
