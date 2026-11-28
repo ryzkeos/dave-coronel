@@ -1,3 +1,4 @@
+import { Row } from "../components/common/row";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { LoginDialog } from "../components/auth/login_dialog";
@@ -31,7 +32,7 @@ export function LandingPage() {
       <div className="landing_content">
         <h1 id="landing_title">Plan Every Day, One Date at a Time</h1>
         <p>Pick a date, add your tasks, and see your whole month at a glance.</p>
-        <div className="landing_actions">
+        <Row justify="center" className="landing_actions">
           <button type="button" className="btn btn_primary btn_hero" onClick={() => set_dialog("login")}>
             <span>Log In</span>
             <Icon name="arrow_right" />
@@ -39,7 +40,7 @@ export function LandingPage() {
           <Link to="/signup" className="btn btn_hero btn_hero_ghost">
             Create an Account
           </Link>
-        </div>
+        </Row>
         <div className="landing_preview" aria-hidden="true">
           {PREVIEW_DAYS.map((day) => (
             <span key={day} className={`landing_day${day < 1 || day > 30 ? " landing_day_off" : ""}${day === 15 ? " landing_day_on" : ""}`}>
