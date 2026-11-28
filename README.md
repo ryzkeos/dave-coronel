@@ -48,3 +48,9 @@ The Array, Linked List, Graph, Stack and Tree projects share the same shape: Nod
 - Added the OpenStreetMap import, the road layer, the area picker and the route tool to TraceNet.
 - Added Course Atlas, the stack project, with the five information levels, the search, the accounts and the admin tools.
 - Added Exam Tree, the tree project, with the 7 level quiz tree, the roles, the quiz taking, the grading and the dashboards.
+
+### v0.4.0 (2026-11-28)
+
+- Replaced the native date, time and select controls with custom pickers and added the shared Row layout to TraceNet.
+- Added the custom date, time and select controls and the shared Row layout to Course Atlas.
+- Replaced the native date and time inputs with custom pickers and added the shared Row layout to Exam Tree.
