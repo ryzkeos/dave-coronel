@@ -1,0 +1,19 @@
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space_4);
+  align-items: start;
+}
+
+.detail_wrap {
+  display: grid;
+  gap: var(--space_3);
+  min-width: 0;
+  scroll-margin-top: 8rem;
+}
+
+@media (min-width: 64rem) {
+  .layout {
+    grid-template-columns: minmax(18rem, 24rem) minmax(0, 1fr);
+  }
+}
