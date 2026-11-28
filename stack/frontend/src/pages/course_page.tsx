@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { ResponsiveLabel } from '../components/responsive_label';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { AsyncView } from '../components/async_view';
 import { CourseRow } from '../components/course_row';
@@ -47,7 +48,7 @@ export function CoursePage() {
           <>
             <button type="button" className="button" onClick={() => set_is_editing(true)} disabled={is_busy}>
               <EditIcon />
-              Edit Info
+              <ResponsiveLabel long="Edit Info" short="Edit" />
             </button>
             <button
               type="button"

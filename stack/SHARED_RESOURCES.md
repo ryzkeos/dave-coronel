@@ -30,5 +30,10 @@ Things other agents should reuse instead of recreating.
 - `context/stack_context.tsx`, `components/stack_trail.tsx`, `components/browse_layout.tsx`: stack navigation (depth: programs 1, program 2, year level 3, semester 4, course 5)
 - `components/form_modal.tsx`, `image_field.tsx`, `modal.tsx`: dialogs and forms
 - `components/entity_card.tsx`, `course_row.tsx`: list items
+- `components/row.tsx`: Row with `justify` (start, center, end, between, around, evenly) and `wrap`. Use it for every row of same kind children
+- `components/popover.tsx`: portal popover, bottom sheet under 40rem, Escape closes only the popover
+- `components/date_field.tsx`, `time_field.tsx`, `date_time_field.tsx`, `select_field.tsx`: custom pickers, use these instead of native inputs
+- `components/responsive_label.tsx`: long text on desktop, short text on mobile
+- `lib/date_utils.ts`: parse and format dates and times
 - `components/marquee.tsx`, `avatar.tsx`, `skeleton.tsx`, `empty_state.tsx`, `async_view.tsx`
 - `hooks/use_async.ts`, `use_delete.ts`, `use_document_title.ts`

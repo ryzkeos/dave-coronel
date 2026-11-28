@@ -2,7 +2,7 @@ import { parse_whole_number, term_label, year_label } from './format';
 import type { Payload } from './api';
 import type { Course, Program, Semester, YearLevel } from './types';
 
-export type FieldType = 'text' | 'textarea' | 'url' | 'number' | 'select' | 'image';
+export type FieldType = 'text' | 'textarea' | 'url' | 'number' | 'select' | 'image' | 'date' | 'time' | 'datetime';
 
 export interface SelectOption {
   value: string;

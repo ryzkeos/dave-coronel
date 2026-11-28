@@ -36,6 +36,7 @@ Set `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `SESSION_SECRET` in `backe
 - Admin: use the Add, Edit and Delete buttons on each page.
 - Search: use the search box in the header. Filter by programs or courses.
 - Sample data: on the first start the database is filled with BSIT, BSCE and BSEE, with year levels, semesters and courses. The program list follows the PLV article on Wikipedia. Course codes, titles, units and prerequisites are sample data and not the official curriculum. Replace them with the official PLV curriculum in the admin screens. Set `SEED_SAMPLE_DATA=false` to start empty. Delete the sqlite file to reseed.
+- Controls: no native date, time or select pickers are used. The shared `DateField`, `TimeField` and `DateTimeField` open a popover (a bottom sheet under 40rem). Stored values are `YYYY-MM-DD`, `HH:MM` and `YYYY-MM-DDTHH:mm`. Rows of buttons, chips and nav items use the shared `Row` component with an explicit `justify`.
 - Data is stored in `backend/data/course_atlas.sqlite`. Uploads go to `backend/data/uploads/`.
 
 ## Credits
@@ -44,4 +45,5 @@ Author: ryzkeos. Published: 2026-11-28.
 
 ## Version history
 
+- v0.2: custom date, time and select controls, shared Row layout, global native control reset.
 - v0.1: first release with five information levels, sample curriculum, search, accounts, profile photos and admin tools.

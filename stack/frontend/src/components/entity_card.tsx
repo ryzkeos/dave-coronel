@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Row } from './row';
 import { Link } from 'react-router-dom';
 import { EditIcon, TrashIcon } from './icons';
 import { format_text } from '../lib/text_case';
@@ -57,7 +58,7 @@ export function EntityCard({
         {meta && <p className="card_meta">{meta}</p>}
       </div>
       {(on_edit || on_delete) && (
-        <div className="card_actions">
+        <Row justify="evenly" className="card_actions">
           {on_edit && (
             <button type="button" className="icon_button" onClick={on_edit} disabled={is_busy} aria-label={`Edit ${title}`}>
               <EditIcon />
@@ -68,7 +69,7 @@ export function EntityCard({
               <TrashIcon />
             </button>
           )}
-        </div>
+        </Row>
       )}
     </article>
   );

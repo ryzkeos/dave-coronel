@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { Row } from './row';
 import { use_auth } from '../context/auth_context';
 import { use_ui } from '../context/ui_context';
 import { use_busy } from '../hooks/use_busy';
@@ -28,7 +29,7 @@ export function AppHeader() {
           Course Atlas
         </Link>
         <SearchBox />
-        <div className="header_actions">
+        <Row justify="end" className="header_actions">
           {user && <AccountMenu user={user} is_admin={is_admin} is_busy={is_busy} on_logout={handle_logout} />}
           {!user && is_ready && (
             <>
@@ -40,7 +41,7 @@ export function AppHeader() {
               </Link>
             </>
           )}
-        </div>
+        </Row>
       </div>
     </header>
   );

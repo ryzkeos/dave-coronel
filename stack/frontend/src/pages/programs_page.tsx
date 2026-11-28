@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ResponsiveLabel } from '../components/responsive_label';
 import { AsyncView } from '../components/async_view';
 import { EmptyState } from '../components/empty_state';
 import { EntityCard } from '../components/entity_card';
@@ -28,7 +29,7 @@ export function ProgramsPage() {
   const add_button = is_admin ? (
     <button type="button" className="button button_primary" onClick={() => set_dialog({ program: null })}>
       <PlusIcon />
-      Add Program
+      <ResponsiveLabel long="Add Program" short="Add" />
     </button>
   ) : undefined;
 

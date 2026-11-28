@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Row } from '../components/row';
 import { Link } from 'react-router-dom';
 import { AsyncView } from '../components/async_view';
 import { Avatar } from '../components/avatar';
@@ -107,7 +108,7 @@ export function UsersPage() {
                         </td>
                         <td className="cell_center">{format_date(row.created_at)}</td>
                         <td className="cell_center">
-                          <div className="table_actions table_actions_center">
+                          <Row justify="center" className="table_actions table_actions_center">
                             <button type="button" className="button" disabled={is_busy} onClick={() => change_role(row)}>
                               {row.role === 'admin' ? 'Make User' : 'Make Admin'}
                             </button>
@@ -139,7 +140,7 @@ export function UsersPage() {
                             >
                               <TrashIcon />
                             </button>
-                          </div>
+                          </Row>
                         </td>
                       </tr>
                     );

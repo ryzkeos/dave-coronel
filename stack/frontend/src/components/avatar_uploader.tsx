@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState, type DragEvent } from 'react';
+import { Row } from './row';
 import { use_auth } from '../context/auth_context';
 import { use_ui } from '../context/ui_context';
 import { error_message } from '../lib/api';
@@ -125,7 +126,7 @@ export function AvatarUploader({ name, url }: AvatarUploaderProps) {
           onChange={(event) => void handle_file(event.target.files?.[0])}
         />
       </div>
-      <div className="avatar_actions">
+      <Row justify="between" className="avatar_actions">
         <button type="button" className="button button_primary" disabled={is_busy} onClick={() => input_ref.current?.click()}>
           {url ? 'Change Photo' : 'Upload Photo'}
         </button>
@@ -135,7 +136,7 @@ export function AvatarUploader({ name, url }: AvatarUploaderProps) {
             Remove
           </button>
         )}
-      </div>
+      </Row>
       <p className="field_hint">Drop an image here or use the camera. PNG, JPG or WebP, up to 2 MB.</p>
       {error && (
         <p role="alert" className="field_error">

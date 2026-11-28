@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { Row } from './row';
 import { format_text } from '../lib/text_case';
 import { api, error_message } from '../lib/api';
 
@@ -135,7 +136,7 @@ export function ImageField({ label, value, on_change, on_busy_change }: ImageFie
             </div>
           )}
         </div>
-        <div className="image_field_actions">
+        <Row justify="between" className="image_field_actions">
           <input
             ref={input_ref}
             id={id}
@@ -162,7 +163,7 @@ export function ImageField({ label, value, on_change, on_busy_change }: ImageFie
               Remove
             </button>
           )}
-        </div>
+        </Row>
       </div>
       {error && (
         <p id={`${id}-error`} className="field_error" role="alert">

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ResponsiveLabel } from '../components/responsive_label';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AsyncView } from '../components/async_view';
 import { EmptyState } from '../components/empty_state';
@@ -68,7 +69,7 @@ export function ProgramPage() {
             </button>
             <button type="button" className="button button_primary" disabled={year_levels.length >= 6} onClick={() => set_dialog({ kind: 'year', item: null })}>
               <PlusIcon />
-              Add Year Level
+              <ResponsiveLabel long="Add Year Level" short="Add" />
             </button>
           </>
         ) : undefined;

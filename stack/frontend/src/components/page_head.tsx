@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { Row } from './row';
 import { format_text } from '../lib/text_case';
 
 interface PageHeadProps {
@@ -35,7 +36,11 @@ export function PageHead({ title, subtitle, image_url, actions }: PageHeadProps)
           )}
         </div>
       </div>
-      {actions && <div className="page_actions">{actions}</div>}
+      {actions && (
+        <Row justify="between" className="page_actions">
+          {actions}
+        </Row>
+      )}
     </div>
   );
 }

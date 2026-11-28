@@ -1,9 +1,13 @@
 import { Fragment, useId, useState, type FormEvent } from 'react';
 import { error_message } from '../lib/api';
 import type { FieldDef, FormValues } from '../lib/forms';
-import { ChevronDownIcon } from './icons';
+import { DateField } from './date_field';
+import { DateTimeField } from './date_time_field';
 import { ImageField } from './image_field';
 import { Modal } from './modal';
+import { Row } from './row';
+import { SelectField } from './select_field';
+import { TimeField } from './time_field';
 import { format_text } from '../lib/text_case';
 
 interface FormModalProps {
@@ -32,6 +36,25 @@ function Field({ field, value, error, form_id, is_first, on_change, on_busy_chan
   }
   const id = `${form_id}-${field.name}`;
   const error_id = `${id}-error`;
+  if (field.type === 'date') return <DateField id={id} label={field.label} value={value} error={error} required={field.required} on_change={on_change} />;
+  if (field.type === 'time') return <TimeField id={id} label={field.label} value={value} error={error} required={field.required} on_change={on_change} />;
+  if (field.type === 'datetime') return <DateTimeField label={field.label} value={value} error={error} required={field.required} on_change={on_change} />;
+  if (field.type === 'select') {
+    return (
+      <SelectField
+        id={id}
+        name={field.name}
+        label={field.label}
+        value={value}
+        options={field.options ?? []}
+        on_change={on_change}
+        error={error}
+        required={field.required}
+        error_id={error_id}
+        autofocus={is_first}
+      />
+    );
+  }
   const shared = {
     id,
     name: field.name,
@@ -48,16 +71,6 @@ function Field({ field, value, error, form_id, is_first, on_change, on_busy_chan
     control = (
       <textarea {...shared} rows={field.rows ?? 4} placeholder=" " onChange={(event) => on_change(event.target.value)} />
     );
-  } else if (field.type === 'select') {
-    control = (
-      <select {...shared} onChange={(event) => on_change(event.target.value)}>
-        {(field.options ?? []).map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    );
   } else {
     control = (
       <input
@@ -72,7 +85,6 @@ function Field({ field, value, error, form_id, is_first, on_change, on_busy_chan
   }
 
   const class_names = ['field'];
-  if (field.type === 'select') class_names.push('field_select');
   if (error) class_names.push('field_has_error');
 
   return (
@@ -82,7 +94,6 @@ function Field({ field, value, error, form_id, is_first, on_change, on_busy_chan
         {field.label}
         {field.required ? ' *' : ''}
       </label>
-      {field.type === 'select' && <ChevronDownIcon className="field_chevron" />}
       {error && (
         <p id={error_id} className="field_error">
           {error}
@@ -172,7 +183,7 @@ export function FormModal({ title, fields, initial, submit_label, on_submit, on_
             <strong>Could not save.</strong> {form_error}
           </p>
         )}
-        <div className="modal_footer">
+        <Row justify="between" className="modal_footer">
           <button type="button" className="button" onClick={on_close}>
             Cancel
           </button>
@@ -180,7 +191,7 @@ export function FormModal({ title, fields, initial, submit_label, on_submit, on_
             {is_submitting && <span className="spinner" aria-hidden="true" />}
             {is_submitting ? 'Saving…' : submit_label}
           </button>
-        </div>
+        </Row>
       </form>
     </Modal>
   );

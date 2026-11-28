@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { Row } from '../components/row';
 import { Link, useSearchParams } from 'react-router-dom';
 import { AsyncView } from '../components/async_view';
 import { EmptyState } from '../components/empty_state';
@@ -83,7 +84,7 @@ export function SearchPage() {
   return (
     <>
       <PageHead title="Search" subtitle={is_valid ? `Results for "${query}"` : 'Type at least 2 characters in the search box.'} />
-      <div className="filter_row" role="group" aria-label="Filter by type">
+      <Row justify="center" wrap className="filter_row" role="group" aria-label="Filter by type">
         {TYPE_OPTIONS.map((option) => (
           <button
             key={option.value || 'all'}
@@ -95,7 +96,7 @@ export function SearchPage() {
             {option.label}
           </button>
         ))}
-      </div>
+      </Row>
       {is_valid && (
         <AsyncView state={state} skeleton={<CardGridSkeleton count={3} />}>
           {(results) => (results ? <Results results={results} /> : null)}

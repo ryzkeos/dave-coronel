@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { Row } from '../components/row';
 import { Link, useNavigate } from 'react-router-dom';
 import { AuthField } from '../components/auth_field';
 import { Modal } from '../components/modal';
@@ -158,11 +159,11 @@ export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
               <li key={rule}>{format_text(rule)}</li>
             ))}
           </ul>
-          <div className="modal_footer">
+          <Row justify="between" className="modal_footer">
             <button type="button" className="button button_primary" onClick={() => set_is_help_open(false)} data-autofocus>
               Got It
             </button>
-          </div>
+          </Row>
         </Modal>
       )}
     </form>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ResponsiveLabel } from '../components/responsive_label';
 import { useNavigate, useParams } from 'react-router-dom';
 import { AsyncView } from '../components/async_view';
 import { CourseRow } from '../components/course_row';
@@ -70,7 +71,7 @@ export function SemesterPage() {
             </button>
             <button type="button" className="button button_primary" onClick={() => set_dialog({ kind: 'course', item: null })}>
               <PlusIcon />
-              Add Course
+              <ResponsiveLabel long="Add Course" short="Add" />
             </button>
           </>
         ) : undefined;
