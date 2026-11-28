@@ -34,3 +34,8 @@ The program list follows the PLV article on Wikipedia. Course codes, titles, uni
 
 - Added the custom date, time and select controls and the shared Row layout.
 - Added the global native control reset.
+
+### v0.3 (2026-11-29)
+
+- Page titles and subtitles now slide when they are wider than the screen instead of wrapping.
+- Redesigned the homepage with a search bar, the five level path and live totals.
