@@ -1,6 +1,6 @@
 # OSM Data
 
-Paste the OpenStreetMap export files for your area in this folder.
+Keep your OpenStreetMap export files for your area in this folder, then upload them in the site: Admin, Map Data, Import an Area. The site reads the files from your browser, so the folder is only a place to keep them. The `.json` files here are not committed to git.
 
 ## Files
 

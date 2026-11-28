@@ -9,6 +9,7 @@ import { AuthPage } from './pages/auth_page';
 import { CasesPage, ReportsPage, TestsPage } from './pages/case_pages';
 import { DashboardPage } from './pages/dashboard_page';
 import { AlertsPage, QuarantinePage, TasksPage } from './pages/followup_pages';
+import { MapDataPage } from './pages/map_data_page';
 import { PersonPage } from './pages/person_page';
 import { PlacePage } from './pages/place_page';
 import { ContactsPage, HouseholdsPage, PeoplePage, PlacesPage, VisitsPage } from './pages/registry_pages';
@@ -62,6 +63,7 @@ const FOLLOWUP = [
 const ADMIN = [
   { to: '/admin/users', label: 'Users' },
   { to: '/admin/diseases', label: 'Diseases' },
+  { to: '/admin/map', label: 'Map Data' },
   { to: '/admin/audit', label: 'Audit Log' },
 ];
 
@@ -126,6 +128,7 @@ export function App() {
                         <Route index element={<Navigate to="users" replace />} />
                         <Route path="users" element={<UsersPage />} />
                         <Route path="diseases" element={<DiseasesPage />} />
+                        <Route path="map" element={<MapDataPage />} />
                         <Route path="audit" element={<AuditPage />} />
                       </Route>
                     </Route>

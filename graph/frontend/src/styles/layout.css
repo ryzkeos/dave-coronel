@@ -1245,3 +1245,50 @@
   width: min(36%, 13rem);
   opacity: 0.22;
 }
+
+.visually_hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.file_pick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+
+.file_pick_text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.file_pick .row {
+  flex-wrap: nowrap;
+  flex: none;
+}
+
+@media (max-width: 52rem) {
+  .area_pick {
+    display: none;
+  }
+}
+
+@media (max-width: 40rem) {
+  .file_pick {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

@@ -26,7 +26,37 @@ export interface Disease {
   case_count?: number;
 }
 
+export interface MapArea {
+  id: number;
+  name: string;
+  center: [number, number];
+  bounds: number[];
+  barangays: string[];
+  place_count: number;
+  road_km: number;
+  road_segments: number;
+  is_active: boolean;
+  has_roads: boolean;
+  created_at: string;
+}
+
+export interface RoadSegment {
+  c: number;
+  p: [number, number][];
+}
+
+export interface RouteResponse {
+  mode: 'walk' | 'drive';
+  found: boolean;
+  distance_m: number;
+  minutes: number;
+  path: [number, number][];
+  snapped_from_m: number;
+  snapped_to_m: number;
+}
+
 export interface Meta {
+  area: MapArea | null;
   barangays: string[];
   person_statuses: string[];
   sexes: string[];

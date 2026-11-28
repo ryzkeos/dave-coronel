@@ -8,6 +8,8 @@ import type {
   PathResponse,
   PersonCard,
   RankedPerson,
+  RoadSegment,
+  RouteResponse,
   SimulationResponse,
   SourceResponse,
   TraceHit,
@@ -378,9 +380,69 @@ export function NetworkPage() {
   );
 }
 
+function RouteTool({ on_route }: { on_route: (path: [number, number][]) => void }) {
+  const places = use_ref_options('places');
+  const [from, set_from] = useState('');
+  const [to, set_to] = useState('');
+  const [mode, set_mode] = useState('walk');
+  const [busy, set_busy] = useState(false);
+  const [info, set_info] = useState('');
+  const toast = use_toast();
+  const go = async () => {
+    set_busy(true);
+    set_info('');
+    try {
+      const result = await api.get<RouteResponse>('/map/route', { from_place: from, to_place: to, mode });
+      if (!result.found) {
+        on_route([]);
+        set_info('No road route was found between these places.');
+      } else {
+        on_route(result.path);
+        set_info(`${format_number(result.distance_m / 1000, 2)} km, about ${format_minutes(result.minutes)} by ${mode === 'walk' ? 'walking' : 'driving'}.`);
+      }
+    } catch (error) {
+      toast.error(error_message(error));
+    } finally {
+      set_busy(false);
+    }
+  };
+  return (
+    <div className="card stack">
+      <h3>Road Route</h3>
+      <div className="toolbar">
+        <SelectField label="From" value={from} field_class="toolbar_search" onChange={(event) => set_from(event.target.value)}>
+          <option value="">Choose a Place</option>
+          {places.map((place) => (
+            <option key={place.value} value={place.value}>
+              {place.label}
+            </option>
+          ))}
+        </SelectField>
+        <SelectField label="To" value={to} field_class="toolbar_search" onChange={(event) => set_to(event.target.value)}>
+          <option value="">Choose a Place</option>
+          {places.map((place) => (
+            <option key={place.value} value={place.value}>
+              {place.label}
+            </option>
+          ))}
+        </SelectField>
+        <PickButton label="Travel By" icon="route" value={mode} options={[{ value: 'walk', label: 'Walking' }, { value: 'drive', label: 'Driving' }]} on_change={set_mode} />
+        <Button variant="primary" loading={busy} disabled={!from || !to || from === to} onClick={go}>
+          Show Route
+        </Button>
+      </div>
+      {info ? <p role="status">{info}</p> : null}
+    </div>
+  );
+}
+
 export function HotspotsPage() {
-  const { disease_id } = use_meta();
+  const { disease_id, meta } = use_meta();
   const [selected, set_selected] = useState<number | null>(null);
+  const [road_level, set_road_level] = useState('off');
+  const [route, set_route] = useState<[number, number][]>([]);
+  const has_roads = Boolean(meta?.area?.has_roads);
+  const roads = use_async((signal) => api.get<{ segments: RoadSegment[] }>('/map/roads', { level: road_level }, signal), [road_level, meta?.area?.id], has_roads && road_level !== 'off');
   const data = use_async((signal) => api.get<{ items: Hotspot[] }>('/graph/hotspots', { disease_id: disease_id ?? '' }, signal), [disease_id], disease_id !== null);
   const items = data.data?.items ?? [];
   const markers: MapMarker[] = items
@@ -407,8 +469,17 @@ export function HotspotsPage() {
         <EmptyState icon="pin" title="No Hotspots" body="Places show here once infectious people have visited them." />
       ) : (
         <>
-          <LeafletMap label="Hotspot map" markers={markers} selected={selected} on_select={set_selected} height="24rem" />
+          {has_roads ? (
+            <div className="toolbar">
+              <PickButton label="Roads" icon="map" value={road_level} options={[{ value: 'off', label: 'Roads Hidden' }, { value: 'major', label: 'Main Roads' }, { value: 'all', label: 'All Roads' }]} on_change={set_road_level} />
+              {roads.loading ? <span className="muted">Loading roads...</span> : null}
+            </div>
+          ) : (
+            <p className="muted">No road data yet. An admin can import it from Admin, Map Data.</p>
+          )}
+          <LeafletMap label="Hotspot map" markers={markers} selected={selected} on_select={set_selected} height="26rem" roads={road_level === 'off' ? [] : (roads.data?.segments ?? [])} route={route} fit={route.length === 0} />
           <p className="muted">Marker size grows with infectious visitors. Red means three or more. Gray dashed means closed.</p>
+          {has_roads ? <RouteTool on_route={set_route} /> : null}
           <DataTable
             rows={items}
             row_key={(row) => row.place_id}

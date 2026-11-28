@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { api } from '../../api/client';
+import { api, error_message } from '../../api/client';
+import type { MapArea } from '../../api/types';
 import { use_auth } from '../../state/auth';
 import { use_meta } from '../../state/meta';
 import { use_theme } from '../../state/theme';
@@ -30,7 +31,8 @@ function Badge({ count }: { count?: number }) {
 export function AppShell() {
   const { user, logout } = use_auth();
   const { theme, toggle } = use_theme();
-  const { meta, disease_id, set_disease_id } = use_meta();
+  const { meta, disease_id, set_disease_id, reload } = use_meta();
+  const [areas, set_areas] = useState<MapArea[]>([]);
   const toast = use_toast();
   const navigate = useNavigate();
   const [open_alerts, set_open_alerts] = useState(0);
@@ -51,6 +53,23 @@ export function AppShell() {
       window.removeEventListener('alerts_changed', load);
     };
   }, []);
+
+  useEffect(() => {
+    if (user?.role !== 'admin') return;
+    api
+      .get<{ items: MapArea[] }>('/map/areas')
+      .then((response) => set_areas(response.items))
+      .catch(() => undefined);
+  }, [user, meta?.area?.id]);
+
+  const change_area = async (value: string) => {
+    try {
+      await api.patch(`/admin/map/areas/${value}/activate`, {});
+      reload();
+    } catch (error) {
+      toast.error(error_message(error));
+    }
+  };
 
   const items: NavItem[] = [
     { to: '/', label: 'Dashboard', icon: 'dashboard', end: true },
@@ -87,6 +106,11 @@ export function AppShell() {
           ))}
         </nav>
         <div className="top_actions">
+          {areas.length > 0 && meta?.area ? (
+            <span className="area_pick">
+              <PickButton label="Map Area" icon="map" value={String(meta.area.id)} options={areas.map((item) => ({ value: String(item.id), label: item.name }))} on_change={change_area} />
+            </span>
+          ) : null}
           {meta && meta.diseases.length > 0 && disease_id ? (
             <PickButton label="Disease" icon="pulse" value={String(disease_id)} options={meta.diseases.map((item) => ({ value: String(item.id), label: item.name }))} on_change={(value) => set_disease_id(Number(value))} />
           ) : null}
