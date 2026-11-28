@@ -1,0 +1,53 @@
+.panel {
+  display: grid;
+  gap: var(--space_4);
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--space_3);
+}
+
+.titles {
+  display: grid;
+  flex: 1 1 14rem;
+  gap: var(--space_1);
+  min-width: 0;
+}
+
+.kind {
+  display: flex;
+  align-items: center;
+  gap: var(--space_2);
+  color: var(--accent);
+  font-size: var(--text_caption);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.name {
+  font-size: var(--text_title);
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space_1);
+  margin-left: auto;
+}
+
+@media (max-width: 40rem) {
+  .actions {
+    flex: 1 1 100%;
+    margin-left: 0;
+  }
+
+  .actions > button:first-child {
+    flex: 1 1 auto;
+  }
+}
