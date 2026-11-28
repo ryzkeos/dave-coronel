@@ -22,7 +22,7 @@ The program list follows the PLV article on Wikipedia. Course codes, titles, uni
 
 - Author: ryzkeos
 - Published: November 28, 2026
-- Built with: React, TypeScript, Vite, Node.js, Express, SQLite, Zod
+- Built with: React, TypeScript, Vite, Node.js, SQLite
 
 ## Version history
 
