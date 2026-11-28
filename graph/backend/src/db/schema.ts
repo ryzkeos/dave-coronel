@@ -221,6 +221,26 @@ CREATE TABLE IF NOT EXISTS audit_log (
   created_at TEXT NOT NULL DEFAULT ${NOW_UTC}
 );
 CREATE INDEX IF NOT EXISTS idx_audit_log_created ON audit_log(created_at);
+
+CREATE TABLE IF NOT EXISTS map_area (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  center_lat REAL NOT NULL,
+  center_lng REAL NOT NULL,
+  bounds TEXT NOT NULL DEFAULT '[]',
+  barangays TEXT NOT NULL DEFAULT '[]',
+  boundary_shapes TEXT NOT NULL DEFAULT '[]',
+  place_count INTEGER NOT NULL DEFAULT 0,
+  road_km REAL NOT NULL DEFAULT 0,
+  road_segments INTEGER NOT NULL DEFAULT 0,
+  is_active INTEGER NOT NULL DEFAULT 0 CHECK (is_active IN (0, 1)),
+  created_at TEXT NOT NULL DEFAULT ${NOW_UTC}
+);
+
+CREATE TABLE IF NOT EXISTS map_graph (
+  area_id INTEGER PRIMARY KEY REFERENCES map_area(id) ON DELETE CASCADE,
+  data BLOB NOT NULL
+);
 `;
 
 export function apply_schema(database: Db): void {

@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import { clean_string, clean_text } from '../utils/schemas.js';
 import {
-  BARANGAYS,
   CASE_STATUSES,
   CHECKIN_STATUSES,
   DETECTIONS,
@@ -45,7 +44,7 @@ export const person_schema = z.object({
   contact_number: optional_line(30),
   email: optional_line(120),
   address: optional_line(160),
-  barangay: z.enum(BARANGAYS),
+  barangay: clean_string(1, 80),
   lat,
   lng,
   household_id: nullable_id,
@@ -61,7 +60,7 @@ export const person_schema = z.object({
 export const household_schema = z.object({
   name: clean_string(1, 80),
   address: optional_line(160),
-  barangay: z.enum(BARANGAYS),
+  barangay: clean_string(1, 80),
   lat,
   lng,
 });
@@ -70,7 +69,7 @@ export const place_schema = z.object({
   name: clean_string(1, 100),
   type: z.enum(PLACE_TYPES),
   address: optional_line(160),
-  barangay: z.enum(BARANGAYS),
+  barangay: clean_string(1, 80),
   lat: z.number().min(-90).max(90),
   lng: z.number().min(-180).max(180),
   capacity: z.number().int().positive().nullable(),

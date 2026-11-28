@@ -1,4 +1,5 @@
 import { Router, type RequestHandler } from 'express';
+import { active_area, area_summaries } from './map_routes.js';
 import { db } from '../db/connection.js';
 import { require_staff } from '../auth/middleware.js';
 import {
@@ -37,9 +38,25 @@ export const insight_router = Router();
 
 const count = (sql: string, ...params: unknown[]) => (db.prepare(sql).get(...(params as never[])) as { count: number }).count;
 
+function active_area_summary() {
+  const area = active_area();
+  return area ? area_summaries().find((item) => item.id === area.id) ?? null : null;
+}
+
+function meta_barangays(): string[] {
+  const area = active_area_summary();
+  const used = [
+    ...(db.prepare('SELECT DISTINCT barangay FROM place').all() as { barangay: string }[]),
+    ...(db.prepare('SELECT DISTINCT barangay FROM person').all() as { barangay: string }[]),
+  ].map((row) => row.barangay);
+  const base = area && area.barangays.length > 0 ? area.barangays : BARANGAYS;
+  return [...new Set([...base, ...used])].sort((a, b) => a.localeCompare(b));
+}
+
 insight_router.get('/meta', ((_req, res) => {
   res.json({
-    barangays: BARANGAYS,
+    barangays: meta_barangays(),
+    area: active_area_summary(),
     person_statuses: PERSON_STATUSES,
     sexes: SEXES,
     place_types: PLACE_TYPES,

@@ -20,6 +20,7 @@ import {
   test_router,
   visit_router,
 } from './routes/entities.js';
+import { map_admin_router, map_router } from './routes/map_routes.js';
 import { graph_router } from './routes/graph_routes.js';
 import { alert_router, insight_router } from './routes/insight_routes.js';
 import { error_handler, not_found_handler } from './utils/error_handler.js';
@@ -30,6 +31,7 @@ export function create_app() {
   app.disable('x-powered-by');
   app.use(helmet());
   app.use(cors({ origin: (origin, done) => done(null, is_allowed_origin(origin)), credentials: true }));
+  app.use('/api/admin/map/import', cookie_parser(), origin_guard, load_session, require_admin, express.json({ limit: '150mb' }));
   app.use(express.json({ limit: '100kb' }));
   app.use(cookie_parser());
   app.use(origin_guard);
@@ -45,6 +47,8 @@ export function create_app() {
   api.use(require_auth);
   api.use('/admin/users', require_admin, user_admin_router);
   api.use('/admin/audit_log', require_admin, audit_router);
+  api.use('/admin/map', map_admin_router);
+  api.use('/map', map_router);
   api.use('/reports', report_router);
   api.use('/graph', graph_router);
   api.use('/alerts', alert_router);
