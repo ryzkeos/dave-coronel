@@ -34,7 +34,7 @@ export function FilterPanel({ id, open, children, on_apply, on_clear }: { id: st
   if (!open) return null;
   return (
     <div className="filter_panel" id={id || fallback_id}>
-      <Row justify="between" wrap className="filter_fields">{children}</Row>
+      <Row justify="evenly" wrap className="filter_fields">{children}</Row>
       <FormActions>
         <Button onClick={on_clear}>Clear</Button>
         <Button variant="primary" onClick={on_apply}>Apply</Button>

@@ -39,7 +39,7 @@ function DashboardBody({ data }: { data: DashboardData }) {
     return (
       <>
         {none && !data.pending_applications ? <Banner tone="info" action={<Button variant="primary" href="/teams">Browse Teams</Button>}>You are not on a team yet. Apply to join one.</Banner> : null}
-        <Row justify="around" wrap className="stat_row">
+        <Row justify="evenly" wrap className="stat_row">
           <StatCard icon="team" label="Active Teams" value={data.active_teams?.length ?? 0} href="/teams" />
           <StatCard icon="clipboard" label="Pending Applications" value={data.pending_applications} href="/applications" />
           <StatCard icon="calendar" label="Upcoming Events" value={data.upcoming_events} href="/events" />
@@ -66,7 +66,7 @@ function DashboardBody({ data }: { data: DashboardData }) {
 
   if (data.scope === 'viewer') {
     return (
-      <Row justify="around" wrap className="stat_row">
+      <Row justify="evenly" wrap className="stat_row">
         <StatCard icon="team" label="Teams" value={data.teams} href="/teams" />
         <StatCard icon="users" label="Rostered Players" value={data.rostered_players} />
         <StatCard icon="calendar" label="Upcoming Events" value={data.upcoming_events} href="/events" />
@@ -77,7 +77,7 @@ function DashboardBody({ data }: { data: DashboardData }) {
   return (
     <>
       {data.pending_applications ? <Banner tone="warning" action={<Button variant="primary" href="/applications">Review</Button>}>{`${format_number(data.pending_applications)} applications need review.`}</Banner> : null}
-      <Row justify="around" wrap className="stat_row">
+      <Row justify="evenly" wrap className="stat_row">
         <StatCard icon="team" label="Teams" value={data.teams} href="/teams" />
         <StatCard icon="users" label="Rostered Players" value={data.rostered_players} />
         <StatCard icon="clipboard" label="Pending Applications" value={data.pending_applications} href="/applications" />

@@ -72,7 +72,7 @@ export function TimeField({ label, value, on_change, error, invalid, required, p
               ))}
             </div>
           </div>
-          <Row justify="between" className="calendar_foot">
+          <Row justify="evenly" className="calendar_foot">
             <Button variant="text" disabled={value === ''} onClick={() => { on_change(''); close(); }}>Clear</Button>
             <Button variant="primary" onClick={close}>Done</Button>
           </Row>

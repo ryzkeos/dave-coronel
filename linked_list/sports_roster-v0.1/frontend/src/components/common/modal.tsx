@@ -75,7 +75,7 @@ export function Modal({ open, title, on_close, children, footer, size = 'md', di
           <IconButton icon="x" label="Close" onClick={on_close} />
         </div>
         <div className="modal_body">{children}</div>
-        {footer ? <Row justify="between" className="modal_footer">{footer}</Row> : null}
+        {footer ? <Row justify="evenly" className="modal_footer">{footer}</Row> : null}
       </div>
     </div>,
     document.body,

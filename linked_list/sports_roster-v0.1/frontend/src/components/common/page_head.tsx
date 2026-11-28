@@ -14,7 +14,7 @@ export function PageHead({ title, subtitle, actions, back_href, raw_title = fals
         {subtitle ? <div className="page_head_sub">{subtitle}</div> : null}
       </div>
       {actions || back_href ? (
-        <Row justify="between" className="page_head_actions">
+        <Row justify="evenly" className="page_head_actions">
           {actions}
           {back_href ? <Button variant="text" href={back_href}>Back</Button> : null}
         </Row>
