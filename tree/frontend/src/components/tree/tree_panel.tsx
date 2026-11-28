@@ -5,6 +5,7 @@ import { Badge } from "@/components/common/badge";
 import { Button } from "@/components/common/button";
 import { Icon, type IconName } from "@/components/common/icon";
 import { Marquee } from "@/components/common/marquee";
+import { Row } from "@/components/common/row";
 import { SearchField } from "@/components/common/search_field";
 import { SectionHead } from "@/components/common/section_head";
 import { Card } from "@/components/common/card";
@@ -132,10 +133,10 @@ export function TreePanel({ index, selected_id, on_select, show_drafts }: TreePa
       <div className={styles.panel}>
         <SectionHead title="Subject Tree" note={`${index.by_id.size} Items`} />
         <SearchField label="Search Tree" value={query} on_change={set_query} />
-        <div className={styles.tools}>
+        <Row justify="between">
           <Button icon="expand_all" onClick={expand_all}>Expand All</Button>
           <Button icon="collapse_all" onClick={collapse_all}>Collapse All</Button>
-        </div>
+        </Row>
         <div className={styles.scroll}>
           {index.root ? (
             matches && matches.size <= 1 ? (

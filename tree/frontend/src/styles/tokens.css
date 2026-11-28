@@ -97,3 +97,19 @@
 
   color-scheme: light;
 }
+
+:root {
+  --popover_width: 21rem;
+  --popover_gap: var(--space_2);
+  --picker_date_width: 11rem;
+  --picker_time_width: 9rem;
+  --z_popover: 45;
+}
+
+:root {
+  --stat_card_width: 11rem;
+}
+
+:root {
+  --picker_year_width: 6.5rem;
+}

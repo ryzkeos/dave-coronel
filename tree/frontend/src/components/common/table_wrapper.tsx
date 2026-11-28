@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { cx } from "@/shared/utils/cx";
 import { format_text } from "@/shared/utils/format_text";
+import { Row } from "./row";
 import styles from "./table_wrapper.module.css";
 
 export function TableWrapper({ label, children }: { label: string; children: ReactNode }) {
@@ -40,5 +41,5 @@ export function Td({ align = "left", truncate = false, title, children }: TdProp
 }
 
 export function RowActions({ children }: { children: ReactNode }) {
-  return <span className={styles.actions}>{children}</span>;
+  return <Row justify="between">{children}</Row>;
 }

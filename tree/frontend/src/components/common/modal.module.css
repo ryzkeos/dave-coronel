@@ -51,10 +51,6 @@
 }
 
 .footer {
-  display: flex;
-  justify-content: flex-end;
-  flex-wrap: wrap;
-  gap: var(--space_2);
   padding: var(--space_4) var(--space_6);
   border-top: var(--border_width) solid var(--border);
 }
@@ -100,9 +96,5 @@
 
   .footer {
     padding: var(--space_3) var(--space_4);
-  }
-
-  .footer > * {
-    flex: 1 1 0;
   }
 }

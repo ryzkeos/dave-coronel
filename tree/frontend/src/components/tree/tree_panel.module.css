@@ -5,15 +5,6 @@
   --label_bg: var(--surface_solid);
 }
 
-.tools {
-  display: flex;
-  gap: var(--space_2);
-}
-
-.tools > * {
-  flex: 1 1 0;
-}
-
 .scroll {
   max-height: 32rem;
   overflow: auto;

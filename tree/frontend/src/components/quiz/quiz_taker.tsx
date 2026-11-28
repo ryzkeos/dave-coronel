@@ -8,6 +8,7 @@ import { Card } from "@/components/common/card";
 import { ConfirmDialog } from "@/components/common/confirm_dialog";
 import { ErrorState } from "@/components/common/error_state";
 import { Icon } from "@/components/common/icon";
+import { Row } from "@/components/common/row";
 import { SkeletonList } from "@/components/common/skeleton";
 import { TextField } from "@/components/common/text_field";
 import { use_toast } from "@/components/common/toast";
@@ -151,7 +152,7 @@ export function QuizTaker({ quiz_id }: { quiz_id: number }) {
               <span>{`${answered_count} of ${total} Answered`}</span>
               <span>{save_state === "saving" ? "Saving..." : save_state === "saved" ? "Progress Saved" : save_state === "failed" ? "Not Saved. Check Connection." : ""}</span>
             </div>
-            <div className={styles.nav}>
+            <Row wrap justify="center">
               {session.questions.map((question, index) => (
                 <button
                   key={question.id}
@@ -163,7 +164,7 @@ export function QuizTaker({ quiz_id }: { quiz_id: number }) {
                   {index + 1}
                 </button>
               ))}
-            </div>
+            </Row>
           </div>
         </Card>
       </div>
@@ -199,14 +200,14 @@ export function QuizTaker({ quiz_id }: { quiz_id: number }) {
         );
       })}
 
-      <div className={styles.footer}>
+      <Row justify="between">
         <Button onClick={() => router.push(`/tree?node=${quiz_id}`)} disabled={submitting}>
           Save And Exit
         </Button>
         <Button variant="primary" icon="check" loading={submitting} onClick={() => set_confirm_open(true)}>
           Submit Quiz
         </Button>
-      </div>
+      </Row>
 
       <ConfirmDialog
         open={confirm_open}

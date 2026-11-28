@@ -60,10 +60,3 @@
 .truncate {
   max-width: 18rem;
 }
-
-.actions {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space_1);
-}

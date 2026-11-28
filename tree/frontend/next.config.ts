@@ -8,6 +8,7 @@ const extra_origins = (process.env.ALLOWED_DEV_ORIGINS ?? "")
 
 const config: NextConfig = {
   poweredByHeader: false,
+  turbopack: { root: process.cwd() },
   allowedDevOrigins: ["192.168.*.*", "10.*.*.*", "172.*.*.*", "*.local", "*.lan", ...extra_origins],
   async rewrites() {
     return [{ source: "/api/:path*", destination: `${backend_url}/api/:path*` }];

@@ -5,6 +5,7 @@ import { Banner } from "@/components/common/banner";
 import { Button } from "@/components/common/button";
 import { IconButton } from "@/components/common/icon_button";
 import { Modal } from "@/components/common/modal";
+import { Row } from "@/components/common/row";
 import { SelectField } from "@/components/common/select_field";
 import { TextField } from "@/components/common/text_field";
 import { MAX_ACCEPTED_ANSWERS, MAX_CHOICES, QUESTION_TYPE_LABEL } from "@/config/constants";
@@ -175,25 +176,25 @@ export function QuestionFormModal({ open, quiz_id, question, on_close, on_saved 
               </div>
             ))}
             <div className={styles.group_error}>{choice_error ? format_text(choice_error) : null}</div>
-            <div>
+            <Row justify="between">
               <Button icon="plus" disabled={choices.length >= MAX_CHOICES} title={choices.length >= MAX_CHOICES ? "You can add up to 6 choices" : undefined} onClick={() => set_choices((current) => [...current, { label: "", is_correct: false }])}>
                 Add Choice
               </Button>
-            </div>
+            </Row>
           </div>
         ) : null}
 
         {type === "true_false" ? (
           <div className={styles.group}>
             <span className={styles.group_title}>{format_text("Correct Answer")}</span>
-            <div className={styles.tf}>
+            <Row justify="around">
               {[true, false].map((value) => (
                 <label key={String(value)} className={styles.tf_option}>
                   <input type="radio" name="tf_answer" checked={tf_answer === value} onChange={() => set_tf_answer(value)} />
                   {value ? "True" : "False"}
                 </label>
               ))}
-            </div>
+            </Row>
             <div className={styles.group_error}>{errors.tf_answer ? format_text(errors.tf_answer) : null}</div>
           </div>
         ) : null}
@@ -214,11 +215,11 @@ export function QuestionFormModal({ open, quiz_id, question, on_close, on_saved 
               </div>
             ))}
             <div className={styles.group_error}>{errors.accepted_answers ? format_text(errors.accepted_answers) : null}</div>
-            <div>
+            <Row justify="between">
               <Button icon="plus" disabled={accepted.length >= MAX_ACCEPTED_ANSWERS} title={accepted.length >= MAX_ACCEPTED_ANSWERS ? "You can add up to 5 answers" : undefined} onClick={() => set_accepted((current) => [...current, ""])}>
                 Add Answer
               </Button>
-            </div>
+            </Row>
           </div>
         ) : null}
 

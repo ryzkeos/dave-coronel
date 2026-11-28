@@ -5,6 +5,7 @@ import { Button } from "@/components/common/button";
 import { EmptyState } from "@/components/common/empty_state";
 import { Icon } from "@/components/common/icon";
 import { IconButton } from "@/components/common/icon_button";
+import { Row } from "@/components/common/row";
 import { SectionHead } from "@/components/common/section_head";
 import { StatCard } from "@/components/common/stat_card";
 import { CHILD_KIND, NODE_KIND_LABEL } from "@/config/constants";
@@ -42,6 +43,7 @@ export function NodeDetail({ node, index, can_add, can_modify, show_drafts, on_s
           {node.description ? <p className={styles.description}>{node.description}</p> : null}
         </div>
         <div className={styles.actions}>
+          <Row justify="between">
           {can_add && child_kind ? (
             <Button variant="primary" icon="plus" onClick={on_add}>
               {`Add ${child_label}`}
@@ -49,14 +51,15 @@ export function NodeDetail({ node, index, can_add, can_modify, show_drafts, on_s
           ) : null}
           {editable ? <IconButton outlined icon="edit" label={`Edit ${NODE_KIND_LABEL[node.kind]}`} onClick={on_edit} /> : null}
           {editable ? <IconButton outlined tone="danger" icon="trash" label={`Delete ${NODE_KIND_LABEL[node.kind]}`} onClick={on_delete} /> : null}
+          </Row>
         </div>
       </div>
 
-      <div className={styles.stats}>
+      <Row wrap justify="around">
         <StatCard icon="folder" label="Direct Items" value={format_number(children.length)} />
         <StatCard icon="file" label="Quiz Files Inside" value={format_number(stats.quiz_files)} />
         <StatCard icon="help" label="Questions Inside" value={format_number(stats.questions)} />
-      </div>
+      </Row>
 
       <SectionHead title={child_kind ? `${child_label} Items` : "Contents"} note={`${children.length} Total`} />
       {children.length === 0 ? (

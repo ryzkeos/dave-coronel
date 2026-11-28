@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon, type IconName } from "@/components/common/icon";
+import { Row } from "@/components/common/row";
 import { cx } from "@/shared/utils/cx";
 import { format_text } from "@/shared/utils/format_text";
 import styles from "./section_nav.module.css";
@@ -16,16 +17,18 @@ const ITEMS: { href: string; label: string; icon: IconName }[] = [
 export function SectionNav() {
   const pathname = usePathname();
   return (
-    <nav className={styles.nav} aria-label="Main">
-      {ITEMS.map((item) => {
-        const current = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
-        return (
-          <Link key={item.href} href={item.href} className={cx(styles.link, current && styles.current)} aria-current={current ? "page" : undefined}>
-            <Icon name={item.icon} size={18} />
-            {format_text(item.label)}
-          </Link>
-        );
-      })}
+    <nav aria-label="Main">
+      <Row justify="around">
+        {ITEMS.map((item) => {
+          const current = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
+          return (
+            <Link key={item.href} href={item.href} className={cx(styles.link, current && styles.current)} aria-current={current ? "page" : undefined}>
+              <Icon name={item.icon} size={18} />
+              <span className={styles.text}>{format_text(item.label)}</span>
+            </Link>
+          );
+        })}
+      </Row>
     </nav>
   );
 }

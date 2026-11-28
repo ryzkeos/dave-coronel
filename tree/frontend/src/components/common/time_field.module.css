@@ -1,0 +1,37 @@
+.root {
+  min-width: 0;
+  width: var(--picker_time_width);
+}
+
+.column {
+  display: grid;
+  align-content: start;
+  gap: var(--space_1);
+  max-height: 14rem;
+  overflow-y: auto;
+  padding-right: var(--space_1);
+}
+
+.option {
+  min-height: var(--touch_target);
+  padding: 0 var(--space_3);
+  border: var(--border_width) solid transparent;
+  border-radius: var(--radius_md);
+  background: transparent;
+  font-variant-numeric: tabular-nums;
+}
+
+.option:hover {
+  background: var(--surface_hover);
+}
+
+.chosen,
+.chosen:hover {
+  background: var(--accent);
+  color: var(--accent_text);
+  font-weight: 700;
+}
+
+.footer {
+  margin-top: var(--space_3);
+}

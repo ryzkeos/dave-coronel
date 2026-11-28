@@ -1,17 +1,14 @@
 .tabs {
-  display: flex;
-  gap: var(--space_1);
   padding: var(--space_1);
-  overflow-x: auto;
   border: var(--border_width) solid var(--border);
   border-radius: var(--radius_md);
   background: var(--surface);
 }
 
 .tab {
-  flex: 1 1 0;
-  min-width: max-content;
   height: 2.5rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
   padding: 0 var(--space_4);
   border: 0;
   border-radius: var(--radius_sm);
@@ -34,4 +31,11 @@
 .selected:hover {
   background: var(--accent);
   color: var(--accent_text);
+}
+
+@media (max-width: 40rem) {
+  .tab {
+    padding: 0 var(--space_2);
+    font-size: var(--text_caption);
+  }
 }

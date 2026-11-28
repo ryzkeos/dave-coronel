@@ -76,3 +76,9 @@
   font-size: var(--text_caption);
   line-height: 1.25;
 }
+
+.compact .control {
+  min-height: 2.5rem;
+  padding-left: var(--space_3);
+  font-weight: 600;
+}

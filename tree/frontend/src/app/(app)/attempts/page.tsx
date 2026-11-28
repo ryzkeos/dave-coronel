@@ -35,8 +35,8 @@ export default function AttemptsPage() {
         <Tabs
           label="Attempt Views"
           items={[
-            { id: "manage", label: "Student Results" },
-            { id: "mine", label: "My Attempts" },
+            { id: "manage", label: "Student Results", short: "Results" },
+            { id: "mine", label: "My Attempts", short: "Mine" },
           ]}
           value={scope}
           on_change={(id) => {

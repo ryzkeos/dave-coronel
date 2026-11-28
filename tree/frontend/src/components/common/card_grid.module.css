@@ -1,0 +1,9 @@
+.grid {
+  width: 100%;
+}
+
+.grid > .item {
+  flex: 1 1 22rem;
+  max-width: 38rem;
+  align-self: flex-start;
+}

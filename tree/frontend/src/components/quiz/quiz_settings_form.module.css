@@ -13,24 +13,3 @@
   flex: 1 1 12rem;
   min-width: 0;
 }
-
-.toggles {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space_3);
-  margin-bottom: var(--space_3);
-}
-
-.toggles > * {
-  flex: 1 1 14rem;
-}
-
-.actions {
-  display: flex;
-}
-
-@media (max-width: 40rem) {
-  .actions > button {
-    flex: 1 1 100%;
-  }
-}
