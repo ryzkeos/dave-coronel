@@ -1,0 +1,44 @@
+.row {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space_3);
+  min-width: 0;
+}
+
+.row > * {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.row_wrap {
+  flex-wrap: wrap;
+}
+
+.row_start {
+  justify-content: flex-start;
+}
+
+.row_center {
+  justify-content: center;
+}
+
+.row_end {
+  justify-content: flex-end;
+}
+
+.row_between {
+  justify-content: space-between;
+}
+
+.row_around {
+  justify-content: space-around;
+}
+
+.row_evenly {
+  justify-content: space-evenly;
+}
+
+.row_between > :only-child {
+  margin-inline: auto;
+}

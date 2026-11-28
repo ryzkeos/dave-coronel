@@ -3,6 +3,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Banner } from "@/components/common/banner";
 import { Button } from "@/components/common/button";
+import { DateTimeField } from "@/components/common/date_time_field";
+import { Row } from "@/components/common/row";
 import { SectionHead } from "@/components/common/section_head";
 import { TextField } from "@/components/common/text_field";
 import { ToggleField } from "@/components/common/toggle_field";
@@ -84,18 +86,18 @@ export function QuizSettingsForm({ quiz, on_saved }: { quiz: Quiz; on_saved: () 
         <TextField label="Attempts Allowed (0 For Unlimited)" type="number" inputMode="numeric" min={0} max={20} value={attempts} onChange={(event) => set_attempts(event.target.value)} error={errors.max_attempts} />
       </div>
       <div className={styles.row}>
-        <TextField label="Opens At (Optional)" type="datetime-local" value={open_at} onChange={(event) => set_open_at(event.target.value)} error={errors.open_at} />
-        <TextField label="Closes At (Optional)" type="datetime-local" value={close_at} onChange={(event) => set_close_at(event.target.value)} error={errors.close_at} />
+        <DateTimeField label="Opens" value={open_at} on_change={set_open_at} error={errors.open_at} />
+        <DateTimeField label="Closes" value={close_at} on_change={set_close_at} error={errors.close_at} />
       </div>
-      <div className={styles.toggles}>
+      <Row wrap justify="center">
         <ToggleField label="Shuffle Questions" checked={shuffle} onChange={(event) => set_shuffle(event.target.checked)} />
         <ToggleField label="Show Answers After Submit" checked={show_answers} onChange={(event) => set_show_answers(event.target.checked)} />
-      </div>
-      <div className={styles.actions}>
+      </Row>
+      <Row justify="between">
         <Button type="submit" variant="primary" loading={loading}>
           Save Settings
         </Button>
-      </div>
+      </Row>
     </form>
   );
 }

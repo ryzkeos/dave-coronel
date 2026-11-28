@@ -3,17 +3,11 @@
   gap: var(--space_4);
 }
 
-.facts {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
-  gap: var(--space_3);
-  margin: 0;
-}
-
 .fact {
   display: grid;
+  margin: 0;
   gap: var(--space_1);
-  min-width: 0;
+  min-width: var(--stat_card_width);
   padding: var(--space_3);
   border: var(--border_width) solid var(--border);
   border-radius: var(--radius_md);

@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { Banner } from "@/components/common/banner";
 import { Button } from "@/components/common/button";
+import { Row } from "@/components/common/row";
 import { SectionHead } from "@/components/common/section_head";
 import { format_text } from "@/shared/utils/format_text";
 import { format_date_time, format_duration, format_number, format_percent } from "@/shared/utils/formatters";
@@ -30,14 +31,14 @@ export function QuizOverview({ detail, is_staff }: { detail: QuizDetail; is_staf
     <div className={styles.overview}>
       {quiz.description ? <p style={{ color: "var(--text_muted)" }}>{quiz.description}</p> : null}
       {is_staff && quiz.status === "draft" ? <Banner tone="warning">This quiz is a draft. Students cannot see it until you publish it.</Banner> : null}
-      <dl className={styles.facts}>
+      <Row wrap justify="center">
         {facts.map(([label, value]) => (
-          <div key={label} className={styles.fact}>
+          <dl key={label} className={styles.fact}>
             <dt>{format_text(label)}</dt>
             <dd>{value}</dd>
-          </div>
+          </dl>
         ))}
-      </dl>
+      </Row>
       {quiz.instructions ? (
         <div className={styles.instructions}>
           <SectionHead title="Instructions" />

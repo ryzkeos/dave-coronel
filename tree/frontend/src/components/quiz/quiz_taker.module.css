@@ -61,12 +61,6 @@
   font-size: var(--text_caption);
 }
 
-.nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space_1);
-}
-
 .chip {
   display: grid;
   place-items: center;
@@ -145,21 +139,8 @@
   background: var(--accent_soft);
 }
 
-.footer {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--space_3);
-}
-
 .save_note {
   align-self: center;
   color: var(--text_muted);
   font-size: var(--text_caption);
-}
-
-@media (max-width: 40rem) {
-  .footer > button {
-    flex: 1 1 100%;
-  }
 }

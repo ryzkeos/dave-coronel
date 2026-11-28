@@ -3,11 +3,13 @@
 import { useRef, type KeyboardEvent } from "react";
 import { cx } from "@/shared/utils/cx";
 import { format_text } from "@/shared/utils/format_text";
+import { ResponsiveLabel } from "./responsive_label";
+import { Row } from "./row";
 import styles from "./tabs.module.css";
 
 interface TabsProps {
   label: string;
-  items: { id: string; label: string }[];
+  items: { id: string; label: string; short?: string }[];
   value: string;
   on_change: (id: string) => void;
 }
@@ -29,7 +31,8 @@ export function Tabs({ label, items, value, on_change }: TabsProps) {
   }
 
   return (
-    <div className={styles.tabs} role="tablist" aria-label={format_text(label)}>
+    <div className={styles.tabs}>
+      <Row justify="around" role="tablist" aria-label={format_text(label)}>
       {items.map((item, index) => (
         <button
           key={item.id}
@@ -46,9 +49,10 @@ export function Tabs({ label, items, value, on_change }: TabsProps) {
           onClick={() => on_change(item.id)}
           onKeyDown={(event) => on_key(event, index)}
         >
-          {format_text(item.label)}
+          {item.short ? <ResponsiveLabel long={item.label} short={item.short} /> : format_text(item.label)}
         </button>
       ))}
+      </Row>
     </div>
   );
 }

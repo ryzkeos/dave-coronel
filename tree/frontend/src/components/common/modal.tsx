@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { cx } from "@/shared/utils/cx";
 import { format_text } from "@/shared/utils/format_text";
 import { IconButton } from "./icon_button";
+import { Row } from "./row";
 import styles from "./modal.module.css";
 
 let open_count = 0;
@@ -47,7 +48,7 @@ export function Modal({ open, title, on_close, children, footer, size = "medium"
     (first ?? panel.current?.querySelector<HTMLElement>(FOCUSABLE) ?? panel.current)?.focus();
 
     function on_key(event: KeyboardEvent) {
-      if (event.key === "Escape" && !busy_ref.current) {
+      if (event.key === "Escape" && !busy_ref.current && !event.defaultPrevented) {
         event.stopPropagation();
         close_ref.current();
         return;
@@ -94,7 +95,11 @@ export function Modal({ open, title, on_close, children, footer, size = "medium"
           <IconButton icon="close" label="Close" onClick={on_close} disabled={busy} />
         </div>
         <div className={styles.body}>{children}</div>
-        {footer ? <div className={styles.footer}>{footer}</div> : null}
+        {footer ? (
+          <div className={styles.footer}>
+            <Row justify="between">{footer}</Row>
+          </div>
+        ) : null}
       </div>
     </div>,
     document.body,

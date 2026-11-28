@@ -26,11 +26,12 @@ Main features:
 - Auto-saved progress, auto-submit when time runs out, and server-side grading.
 - Dashboards per role, attempt history, student results per quiz.
 - Admin user management and an activity log.
+- Custom date and time pickers that look and work the same in every browser, with no native pickers.
 - Light and dark themes, fully responsive from phones to desktops.
 
 The backend runs on port 4000 and the frontend on 3000. The frontend calls `/api` and Next proxies it to the backend, so session cookies stay same-origin and HttpOnly. Both servers listen on all interfaces and CORS allows every origin, so another device on the same network opens the app at the host address.
 
-Students can sign up on their own. Teacher and admin accounts are created by an admin.
+Students can sign up on their own. Teacher and admin accounts are created by an admin. The seed script loads the sample users, subjects, quiz files, questions and attempts. The shared parts live in `frontend/src` and are reused by every page: the common components, the Row that spaces same-type rows with an explicit justify, the popover, the date field, the time field, the date and time field and the picker trigger, the date helpers, the design tokens, the text helpers, the hooks, the api client and the backend helpers.
 
 ## Credits
 
@@ -44,3 +45,8 @@ Students can sign up on their own. Teacher and admin accounts are created by an 
 
 - Added the 7 level quiz tree, the roles, the quiz taking and the grading.
 - Added the dashboards, the admin tools and the seed data.
+
+### v0.2 (2026-11-28)
+
+- Replaced the native date, time and date-time inputs with custom pickers and added one global block that hides the native browser controls.
+- Added the shared Row layout and moved the button groups, the navigation, the tabs, the stat cards, the chips and the card grids to it.

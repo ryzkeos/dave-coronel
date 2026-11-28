@@ -5,7 +5,7 @@
   gap: var(--space_2);
   height: var(--control_height);
   min-height: var(--control_height);
-  min-width: var(--touch_target);
+  max-width: 100%;
   padding: 0 var(--space_4);
   border: var(--border_width) solid transparent;
   border-radius: var(--radius_md);
@@ -54,8 +54,11 @@
   background: var(--surface_hover);
 }
 
-.full {
-  width: 100%;
+.label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .spinner {

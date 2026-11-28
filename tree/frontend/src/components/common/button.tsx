@@ -8,21 +8,20 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: "primary" | "secondary" | "danger" | "text";
   loading?: boolean;
   icon?: IconName;
-  full?: boolean;
   children?: ReactNode;
 }
 
-export function Button({ variant = "secondary", loading = false, icon, full = false, children, className, disabled, type = "button", ...rest }: ButtonProps) {
+export function Button({ variant = "secondary", loading = false, icon, children, className, disabled, type = "button", ...rest }: ButtonProps) {
   return (
     <button
       type={type}
-      className={cx(styles.button, styles[variant], full && styles.full, className)}
+      className={cx(styles.button, styles[variant], className)}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       {...rest}
     >
       {loading ? <span className={styles.spinner} aria-hidden="true" /> : icon ? <Icon name={icon} size={18} /> : null}
-      {typeof children === "string" ? format_text(children) : children}
+      {typeof children === "string" ? <span className={styles.label}>{format_text(children)}</span> : children}
     </button>
   );
 }

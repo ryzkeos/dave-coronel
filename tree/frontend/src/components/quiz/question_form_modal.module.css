@@ -62,15 +62,6 @@
   font-size: var(--text_caption);
 }
 
-.tf {
-  display: flex;
-  gap: var(--space_2);
-}
-
-.tf > * {
-  flex: 1 1 0;
-}
-
 .tf_option {
   display: flex;
   align-items: center;

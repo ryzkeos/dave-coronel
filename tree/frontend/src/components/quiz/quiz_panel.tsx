@@ -5,6 +5,7 @@ import { Badge } from "@/components/common/badge";
 import { Button } from "@/components/common/button";
 import { ErrorState } from "@/components/common/error_state";
 import { IconButton } from "@/components/common/icon_button";
+import { Row } from "@/components/common/row";
 import { SkeletonList } from "@/components/common/skeleton";
 import { Tabs } from "@/components/common/tabs";
 import { use_toast } from "@/components/common/toast";
@@ -59,11 +60,11 @@ export function QuizPanel({ node, on_changed, on_edit, on_delete }: QuizPanelPro
     }
   }
 
-  const tabs = [{ id: "overview", label: "Overview" }];
+  const tabs = [{ id: "overview", label: "Overview", short: "Info" }];
   if (is_staff) {
-    tabs.push({ id: "questions", label: "Questions" });
-    if (detail.can_manage) tabs.push({ id: "settings", label: "Settings" });
-    tabs.push({ id: "results", label: "Results" });
+    tabs.push({ id: "questions", label: "Questions", short: "Qs" });
+    if (detail.can_manage) tabs.push({ id: "settings", label: "Settings", short: "Setup" });
+    tabs.push({ id: "results", label: "Results", short: "Scores" });
   }
 
   return (
@@ -78,11 +79,13 @@ export function QuizPanel({ node, on_changed, on_edit, on_delete }: QuizPanelPro
         </div>
         {detail.can_manage ? (
           <div className={styles.actions}>
+            <Row justify="between">
             <Button variant={detail.quiz.status === "published" ? "secondary" : "primary"} icon={detail.quiz.status === "published" ? "lock" : "check"} loading={publishing} onClick={toggle_status}>
               {detail.quiz.status === "published" ? "Unpublish" : "Publish"}
             </Button>
             <IconButton outlined icon="edit" label="Rename Quiz File" onClick={on_edit} />
             <IconButton outlined tone="danger" icon="trash" label="Delete Quiz File" onClick={on_delete} />
+            </Row>
           </div>
         ) : null}
       </div>

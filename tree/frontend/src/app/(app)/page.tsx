@@ -4,11 +4,13 @@ import { useRouter } from "next/navigation";
 import { Badge } from "@/components/common/badge";
 import { Button } from "@/components/common/button";
 import { Card } from "@/components/common/card";
+import cards from "@/components/common/card_grid.module.css";
 import layout from "@/components/common/dashboard_layout.module.css";
 import { EmptyState } from "@/components/common/empty_state";
 import { ErrorState } from "@/components/common/error_state";
 import { LinkRow } from "@/components/common/link_row";
 import { PageHead } from "@/components/common/page_head";
+import { Row } from "@/components/common/row";
 import { SectionHead } from "@/components/common/section_head";
 import { SkeletonList } from "@/components/common/skeleton";
 import { StatCard } from "@/components/common/stat_card";
@@ -59,14 +61,14 @@ export default function DashboardPage() {
     return (
       <>
         <PageHead title={title} subtitle={subtitle} actions={open_tree} />
-        <div className={layout.stats}>
+        <Row wrap justify="around">
           <StatCard icon="file" label="Available Quizzes" value={format_number(student.stats.available_quizzes)} />
           <StatCard icon="list" label="Attempts Taken" value={format_number(student.stats.attempts_taken)} />
           <StatCard icon="book" label="Average Score" value={format_percent(student.stats.average_percent)} />
           <StatCard icon="check" label="Quizzes Passed" value={format_number(student.stats.passed)} />
-        </div>
-        <div className={layout.columns}>
-          <Card>
+        </Row>
+        <Row wrap justify="center" className={cards.grid}>
+          <Card className={cards.item}>
             <div className={layout.column}>
               <SectionHead title="Continue Where You Left Off" note={`${student.in_progress.length} Open`} />
               {student.in_progress.length === 0 ? (
@@ -80,7 +82,7 @@ export default function DashboardPage() {
               )}
             </div>
           </Card>
-          <Card>
+          <Card className={cards.item}>
             <div className={layout.column}>
               <SectionHead title="Recent Results" />
               {student.recent_attempts.length === 0 ? (
@@ -111,7 +113,7 @@ export default function DashboardPage() {
               )}
             </div>
           </Card>
-        </div>
+        </Row>
       </>
     );
   }
@@ -120,7 +122,7 @@ export default function DashboardPage() {
   return (
     <>
       <PageHead title={title} subtitle={subtitle} actions={open_tree} />
-      <div className={layout.stats}>
+      <Row wrap justify="around">
         <StatCard icon="book" label="Subjects" value={format_number(staff.stats.subjects)} />
         <StatCard icon="file" label="Quiz Files" value={format_number(staff.stats.quizzes)} />
         <StatCard icon="check" label="Published" value={format_number(staff.stats.published)} />
@@ -129,9 +131,9 @@ export default function DashboardPage() {
         <StatCard icon="users" label="Active Students" value={format_number(staff.stats.students)} />
         <StatCard icon="list" label="Submissions" value={format_number(staff.stats.attempts)} />
         <StatCard icon="shield" label="Pass Rate" value={format_percent(staff.stats.pass_rate)} />
-      </div>
-      <div className={layout.columns}>
-        <Card>
+      </Row>
+      <Row wrap justify="center" className={cards.grid}>
+        <Card className={cards.item}>
           <div className={layout.column}>
             <SectionHead title="Recent Attempts" note={`Average ${format_percent(staff.stats.average_percent === null ? null : Math.round(staff.stats.average_percent * 10) / 10)}`} />
             {staff.recent_attempts.length === 0 ? (
@@ -162,7 +164,7 @@ export default function DashboardPage() {
             )}
           </div>
         </Card>
-        <Card>
+        <Card className={cards.item}>
           <div className={layout.column}>
             <SectionHead title="Draft Quizzes" note={`${staff.draft_quizzes.length} Shown`} />
             {staff.draft_quizzes.length === 0 ? (
@@ -176,7 +178,7 @@ export default function DashboardPage() {
             )}
           </div>
         </Card>
-      </div>
+      </Row>
     </>
   );
 }

@@ -7,6 +7,7 @@ import { PasswordHelpDialog } from "@/components/auth/password_help_dialog";
 import { AuthCard } from "@/components/auth/auth_card";
 import { Banner } from "@/components/common/banner";
 import { Button } from "@/components/common/button";
+import { Row } from "@/components/common/row";
 import { TextField } from "@/components/common/text_field";
 import { to_api_error } from "@/services/api_client";
 import { use_page_title } from "@/shared/hooks/use_page_title";
@@ -88,9 +89,11 @@ export default function SignupPage() {
           on_help={() => set_help_open(true)}
         />
         <TextField label="Confirm Password" type="password" name="confirm" autoComplete="new-password" value={values.confirm} onChange={change("confirm")} error={errors.confirm} />
-        <Button type="submit" variant="primary" full loading={loading}>
-          Create Account
-        </Button>
+        <Row justify="between">
+          <Button type="submit" variant="primary" loading={loading}>
+            Create Account
+          </Button>
+        </Row>
       </form>
       <PasswordHelpDialog open={help_open} on_close={() => set_help_open(false)} />
     </AuthCard>
