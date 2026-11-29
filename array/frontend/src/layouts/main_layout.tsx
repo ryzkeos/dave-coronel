@@ -1,6 +1,7 @@
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { Icon, type IconName } from "../components/common/icon";
 import { ProfileBlock } from "../components/navigation/profile_block";
+import { Logo } from "../components/common/logo";
 import { Row } from "../components/common/row";
 import { ThemeToggle } from "../components/common/theme_toggle";
 import { use_toast } from "../components/common/toast_provider";
@@ -40,7 +41,7 @@ export function MainLayout() {
         <header className="app_header">
           <div className="app_header_inner">
             <Link to="/" className="brand_link">
-              <Icon name="calendar" size={24} />
+              <Logo size={32} />
               <span className="brand_text">Dayline Tracker</span>
             </Link>
             <div className="app_header_actions">

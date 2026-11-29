@@ -1,3 +1,4 @@
+import { Logo } from "../components/common/logo";
 import { Row } from "../components/common/row";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -35,7 +36,7 @@ export function LandingPage() {
       <div className="landing_orb landing_orb_b" aria-hidden="true" />
       <div className="landing_content">
         <span className="landing_badge">
-          <Icon name="calendar" size={16} />
+          <Logo size={22} />
           Dayline Tracker
         </span>
         <h1 id="landing_title">

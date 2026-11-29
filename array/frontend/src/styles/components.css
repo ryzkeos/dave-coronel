@@ -15,6 +15,7 @@
   gap: var(--space_2) var(--space_4);
 }
 .brand_link { min-width: 0; }
+.logo { flex: none; display: block; }
 .brand_text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .brand_link {
   display: inline-flex;
