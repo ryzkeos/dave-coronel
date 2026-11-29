@@ -19,7 +19,7 @@ import { use_form } from '@/shared/hooks/use_form';
 import { use_sports } from '@/shared/hooks/use_sports';
 import { format_unit, text_or_dash } from '@/shared/utils/format';
 import { ROSTER_STATUS_OPTIONS } from '@/shared/utils/options';
-import { LineupChain } from './lineup_chain';
+import { LineupSpotlight, use_spotlight } from './lineup_spotlight';
 import { use_toast } from '@/state/toast_context';
 import type { RosterRow, Team } from '@/types/api';
 
@@ -77,6 +77,7 @@ function ReleaseDialog({ entry, open, on_close, on_done }: { entry: RosterRow; o
 }
 
 export function RosterPanel({ rows, team, can_manage, can_open_players, on_changed }: { rows: RosterRow[]; team: Team; can_manage: boolean; can_open_players: boolean; on_changed: () => void }) {
+  const spot = use_spotlight(rows.length);
   const [editing, set_editing] = useState<RosterRow | null>(null);
   const [releasing, set_releasing] = useState<RosterRow | null>(null);
   const [moving, set_moving] = useState(false);
@@ -143,8 +144,8 @@ export function RosterPanel({ rows, team, can_manage, can_open_players, on_chang
   }
   return (
     <>
-      <LineupChain rows={rows} />
-      <DataTable columns={columns} rows={rows} row_key={(row) => row.id} label={`${team.name} roster`} min_width={can_manage ? '64rem' : '38rem'} />
+      <LineupSpotlight rows={rows} index={spot} />
+      <DataTable columns={columns} rows={rows} row_key={(row) => row.id} label={`${team.name} roster`} min_width={can_manage ? '64rem' : '38rem'} active_key={rows[spot]?.id ?? null} />
       {editing ? <EditEntryDialog entry={editing} team={team} open on_close={() => set_editing(null)} on_done={() => { set_editing(null); on_changed(); }} /> : null}
       {releasing ? <ReleaseDialog entry={releasing} open on_close={() => set_releasing(null)} on_done={() => { set_releasing(null); on_changed(); }} /> : null}
     </>
