@@ -248,3 +248,11 @@ CREATE TABLE IF NOT EXISTS audit_log (
 );
 CREATE INDEX IF NOT EXISTS idx_audit_created ON audit_log(created_at);
 `);
+
+const has_column = (table: string, column: string) =>
+  (raw.prepare(`PRAGMA table_info(${table})`).all() as Array<{ name: string }>).some((item) => item.name === column);
+
+if (!has_column('roster_entries', 'prev_id')) raw.exec('ALTER TABLE roster_entries ADD COLUMN prev_id INTEGER REFERENCES roster_entries(id) ON DELETE SET NULL');
+if (!has_column('roster_entries', 'next_id')) raw.exec('ALTER TABLE roster_entries ADD COLUMN next_id INTEGER REFERENCES roster_entries(id) ON DELETE SET NULL');
+if (!has_column('teams', 'lineup_head_id')) raw.exec('ALTER TABLE teams ADD COLUMN lineup_head_id INTEGER REFERENCES roster_entries(id) ON DELETE SET NULL');
+if (!has_column('teams', 'lineup_tail_id')) raw.exec('ALTER TABLE teams ADD COLUMN lineup_tail_id INTEGER REFERENCES roster_entries(id) ON DELETE SET NULL');

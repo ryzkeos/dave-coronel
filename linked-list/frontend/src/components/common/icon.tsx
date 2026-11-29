@@ -16,6 +16,7 @@ const PATHS = {
   search: <><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></>,
   filter: <path d="M4 6h16M7 12h10M10 18h4" />,
   chevron_down: <path d="m6 9 6 6 6-6" />,
+  chevron_up: <path d="m6 15 6-6 6 6" />,
   chevron_left: <path d="m15 6-6 6 6 6" />,
   chevron_right: <path d="m9 6 6 6-6 6" />,
   eye: <><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7z" /><circle cx="12" cy="12" r="3" /></>,
