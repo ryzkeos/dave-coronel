@@ -50,9 +50,9 @@ export const set_user_resolver = (fn: typeof resolve_user) => {
 
 const apply_cors = (req: http.IncomingMessage, res: http.ServerResponse) => {
   const origin = req.headers.origin;
-  if (config.cors_origins.includes('*')) {
+  if (config.cors_origins.includes('*') && !origin) {
     res.setHeader('Access-Control-Allow-Origin', '*');
-  } else if (origin && config.cors_origins.includes(origin)) {
+  } else if (origin && (config.cors_origins.includes('*') || config.cors_origins.includes(origin))) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Access-Control-Allow-Credentials', 'true');
     res.setHeader('Vary', 'Origin');
