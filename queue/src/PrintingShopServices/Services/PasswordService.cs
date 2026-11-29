@@ -13,6 +13,16 @@ public sealed class PasswordService
         return _hasher.HashPassword(new AppUser(), password);
     }
 
+    public string HashWithoutRules(string password)
+    {
+        if (string.IsNullOrWhiteSpace(password) || password.Length < 8)
+        {
+            throw new DomainException("Password Must Be At Least 8 Characters Long.");
+        }
+
+        return _hasher.HashPassword(new AppUser(), password);
+    }
+
     public bool Verify(AppUser user, string password)
     {
         if (string.IsNullOrEmpty(user.PasswordHash) || string.IsNullOrEmpty(password))
