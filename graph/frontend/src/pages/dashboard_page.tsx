@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { Row } from '../components/ui/row';
+import { Stat, StatRow } from '../components/ui/stats';
 import { api } from '../api/client';
 import type { Dashboard } from '../api/types';
 import { use_async } from '../api/use_async';
@@ -8,15 +8,6 @@ import { BarList, TimeChart } from '../components/charts/charts';
 import { EmptyState, ErrorState, SkeletonRows } from '../components/ui/states';
 import { format_date, format_number, format_percent, format_relative, humanize } from '../lib/format';
 import { use_meta } from '../state/meta';
-
-function Stat({ value, label, tone }: { value: string | number; label: string; tone?: 'error' | 'warning' | 'success' }) {
-  return (
-    <div className={`stat${tone ? ` stat_${tone}` : ''}`}>
-      <span className="stat_value">{value}</span>
-      <span className="stat_label">{label}</span>
-    </div>
-  );
-}
 
 export function DashboardPage() {
   const { disease_id } = use_meta();
@@ -40,14 +31,14 @@ export function DashboardPage() {
         <h1>{data.data.disease.name} Overview</h1>
       </div>
 
-      <Row justify="around" wrap className="stat_grid">
+      <StatRow>
         <Stat value={epi.total_cases} label="Total Cases" />
         <Stat value={epi.active_cases} label="Active Cases" tone={epi.active_cases > 0 ? 'warning' : 'success'} />
         <Stat value={`${epi.new_last_7d}`} label={`New This Week (${trend >= 0 ? '+' : ''}${trend})`} tone={trend > 0 ? 'error' : 'success'} />
-        <Stat value={epi.r_estimate === null ? 'Not Set' : format_number(epi.r_estimate, 2)} label="Reproduction Number" tone={r_tone} />
+        <Stat value={epi.r_estimate === null ? 'N/A' : format_number(epi.r_estimate, 2)} label="Reproduction Number" tone={r_tone} />
         <Stat value={totals.active_quarantine ?? 0} label="In Quarantine" />
         <Stat value={format_percent(totals.positivity as number | null)} label="Test Positivity (7 Days)" />
-      </Row>
+      </StatRow>
 
       <div className="grid_2">
         <section className="card stack">
@@ -60,13 +51,13 @@ export function DashboardPage() {
 
         <section className="card stack">
           <h2>Contact Network</h2>
-          <Row justify="around" wrap className="stat_grid">
+          <StatRow>
             <Stat value={network.clusters} label="Clusters" />
             <Stat value={network.superspreaders} label="Superspreaders" tone={network.superspreaders > 0 ? 'error' : undefined} />
             <Stat value={network.key_connectors} label="Key Connectors" />
-          </Row>
-          <p className="muted">Key connectors link groups of people. Isolating them early cuts the most paths.</p>
-          <Link to="/tracing/network">Open Network Explorer</Link>
+          </StatRow>
+          <p className="muted">People who link groups.</p>
+          <Link to="/tracing/network">Open Network</Link>
         </section>
       </div>
 

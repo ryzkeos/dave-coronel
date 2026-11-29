@@ -16,7 +16,7 @@ declare global {
 }
 
 const USER_COLUMNS =
-  "u.id, u.first_name, u.last_name, u.email, u.id_number, u.role, u.status, u.created_at, u.last_login_at";
+  "u.id, u.first_name, u.last_name, u.email, u.id_number, u.role, u.status, u.created_at, u.last_login_at, u.avatar_updated_at AS avatar_version";
 
 const hash_token = (token: string) => createHash("sha256").update(token).digest("hex");
 

@@ -56,7 +56,7 @@ export function TimeField({ label, value, on_change, error, invalid = false, dis
       <PickerTrigger ref={trigger} label={label} display={format_time_value(value)} open={open} icon="clock" disabled={disabled} invalid={invalid || !!error} on_click={() => set_open((current) => !current)} />
       {show_slot ? <div className={fields.error_slot}>{error ? format_text(error) : null}</div> : null}
       <Popover open={open} anchor={trigger} label={label} on_close={() => set_open(false)}>
-        <Row justify="around">
+        <Row>
           <div className={styles.column} role="group" aria-label="Hour" onKeyDown={move_in_column}>
             {HOURS.map((hour) => (
               <button
@@ -100,7 +100,7 @@ export function TimeField({ label, value, on_change, error, invalid = false, dis
           </div>
         </Row>
         <div className={styles.footer}>
-          <Row justify="between">
+          <Row>
             <Button variant="text" onClick={() => { on_change(""); set_open(false); }}>Clear</Button>
             <Button variant="primary" onClick={() => set_open(false)}>Done</Button>
           </Row>

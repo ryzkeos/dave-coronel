@@ -11,8 +11,8 @@ Dayline Tracker shows a month calendar in the center of the page. Choose a date 
 - Task list of the selected date with check, edit and delete
 - Side navigation: Calendar, Upcoming (open tasks from today on), Completed, Profile
 - Header: your picture and name open the Profile page, and a Log Out icon button ends the session
-- Profile: your picture, name, email and task counts, with forms for your details (name, week start) and password
-- Log in and sign up dialogs over a landing page, profile menu, light and dark themes
+- Profile: your picture with a small edit button on its lower right to change it, your name, email and task counts, with forms for your details (name, week start) and password
+- A landing page that fills the screen, with log in and sign up dialogs over it, and light and dark themes
 - Custom date picker, time and select fields. No native browser pickers are shown.
 - Fits the screen: the header and side navigation are always in view, and the calendar, Add Task panel and task table share the screen height. Only the task table scrolls inside itself.
 - Tasks are a table with aligned Time, Priority and Actions columns
@@ -50,3 +50,10 @@ The backend runs on port 4013 and the frontend on 6013. Sessions are HttpOnly co
 - Added the shared popover, row, custom time picker and date time field.
 - Replaced the native date, time and select controls with the shared fields.
 - Added the shared resources and frontend rules to the docs.
+
+### v0.4.0 (2026-11-29)
+
+- Redesigned the landing page so it fills the screen, with a small name badge, a month preview and feature chips.
+- Changed the log in dialog title to Dayline Tracker and fixed its line height.
+- Made buttons that share a row, or stand alone in one, grow to fill the row, so they span the full width on phones.
+- Replaced the Change Photo and Remove Photo buttons with an edit icon on the lower right of the profile picture.

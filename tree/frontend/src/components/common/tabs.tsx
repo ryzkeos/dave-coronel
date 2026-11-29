@@ -32,7 +32,7 @@ export function Tabs({ label, items, value, on_change }: TabsProps) {
 
   return (
     <div className={styles.tabs}>
-      <Row justify="around" role="tablist" aria-label={format_text(label)}>
+      <Row role="tablist" aria-label={format_text(label)}>
       {items.map((item, index) => (
         <button
           key={item.id}

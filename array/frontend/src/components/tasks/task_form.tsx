@@ -70,7 +70,7 @@ export function TaskForm({ initial, submit_label, allow_date_change = false, on_
         <SelectField label="Priority" options={PRIORITY_OPTIONS} value={values.priority} onChange={(event) => set("priority", event.target.value as TaskPriority)} error={errors.priority} />
       </div>
       <TextAreaField grow label="Notes" value={values.notes} maxLength={500} onChange={(event) => set("notes", event.target.value)} error={errors.notes} />
-      <Row justify="between" className="task_form_actions">
+      <Row justify="between" className="task_form_actions row_buttons">
         {secondary}
         <Button type="submit" loading={saving}>
           {submit_label}

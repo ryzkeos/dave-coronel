@@ -11,6 +11,11 @@ db.pragma("journal_mode = WAL");
 db.pragma("foreign_keys = ON");
 db.exec(schema_sql);
 
+const user_columns = (db.prepare("PRAGMA table_info(users)").all() as { name: string }[]).map((column) => column.name);
+for (const [name, type] of [["avatar", "BLOB"], ["avatar_type", "TEXT"], ["avatar_updated_at", "TEXT"]] as const) {
+  if (!user_columns.includes(name)) db.exec(`ALTER TABLE users ADD COLUMN ${name} ${type}`);
+}
+
 export function get_one<T>(sql: string, ...params: unknown[]): T | undefined {
   return db.prepare(sql).get(...params) as T | undefined;
 }

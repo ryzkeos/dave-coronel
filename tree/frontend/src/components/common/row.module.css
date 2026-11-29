@@ -7,12 +7,36 @@
 }
 
 .row > * {
-  flex: 0 1 auto;
+  flex: 1 1 0;
   min-width: 0;
 }
 
 .row_wrap {
   flex-wrap: wrap;
+}
+
+.row_wrap > * {
+  flex: 1 1 var(--row_basis, 11rem);
+}
+
+.row_cols {
+  --cols: var(--row_cols);
+}
+
+.row_cols > * {
+  flex: 1 1 calc((100% - (var(--cols) - 1) * var(--space_3)) / var(--cols) - 1px);
+}
+
+@media (max-width: 64rem) {
+  .row_cols {
+    --cols: min(var(--row_cols), 3);
+  }
+}
+
+@media (max-width: 40rem) {
+  .row_cols {
+    --cols: min(var(--row_cols), 2);
+  }
 }
 
 .row_start {
@@ -37,8 +61,4 @@
 
 .row_evenly {
   justify-content: space-evenly;
-}
-
-.row_between > :only-child {
-  margin-inline: auto;
 }

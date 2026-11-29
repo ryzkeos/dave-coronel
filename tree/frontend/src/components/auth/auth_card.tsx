@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Logo } from "@/components/navigation/logo";
 import { ThemeToggle } from "@/components/navigation/theme_toggle";
 import { format_text } from "@/shared/utils/format_text";
+import { TreePreview } from "./tree_preview";
 import styles from "./auth_card.module.css";
 
 interface AuthCardProps {
@@ -14,21 +15,35 @@ interface AuthCardProps {
 export function AuthCard({ title, subtitle, children, footer }: AuthCardProps) {
   return (
     <div className={styles.page}>
-      <div className={styles.corner}>
-        <ThemeToggle />
-      </div>
-      <section className={styles.card} aria-labelledby="auth_title">
-        <div className={styles.brand}>
+      <aside className={styles.brand}>
+        <div className={styles.brand_top}>
           <Logo />
         </div>
-        <div className={styles.titles}>
-          <h1 id="auth_title" className={styles.title}>
-            {format_text(title)}
-          </h1>
-          <p className={styles.subtitle}>{format_text(subtitle)}</p>
+        <div className={styles.brand_copy}>
+          <h2 className={styles.headline}>{format_text("Every Quiz Has Its Place")}</h2>
+          <p className={styles.lede}>{format_text("Seven levels from subject to quiz file.")}</p>
         </div>
-        {children}
-        <div className={styles.footer}>{footer}</div>
+        <div className={styles.preview}>
+          <TreePreview />
+        </div>
+      </aside>
+      <section className={styles.panel} aria-labelledby="auth_title">
+        <div className={styles.top}>
+          <Logo />
+        </div>
+        <div className={styles.corner}>
+          <ThemeToggle />
+        </div>
+        <div className={styles.card}>
+          <div className={styles.titles}>
+            <h1 id="auth_title" className={styles.title}>
+              {format_text(title)}
+            </h1>
+            <p className={styles.subtitle}>{format_text(subtitle)}</p>
+          </div>
+          <div className={styles.form_area}>{children}</div>
+          <div className={styles.footer}>{footer}</div>
+        </div>
       </section>
     </div>
   );

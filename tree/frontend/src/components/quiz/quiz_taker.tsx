@@ -152,7 +152,7 @@ export function QuizTaker({ quiz_id }: { quiz_id: number }) {
               <span>{`${answered_count} of ${total} Answered`}</span>
               <span>{save_state === "saving" ? "Saving..." : save_state === "saved" ? "Progress Saved" : save_state === "failed" ? "Not Saved. Check Connection." : ""}</span>
             </div>
-            <Row wrap justify="center">
+            <Row wrap justify="evenly">
               {session.questions.map((question, index) => (
                 <button
                   key={question.id}
@@ -200,7 +200,7 @@ export function QuizTaker({ quiz_id }: { quiz_id: number }) {
         );
       })}
 
-      <Row justify="between">
+      <Row>
         <Button onClick={() => router.push(`/tree?node=${quiz_id}`)} disabled={submitting}>
           Save And Exit
         </Button>

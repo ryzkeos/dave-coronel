@@ -1,11 +1,14 @@
 .shell {
-  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
 }
 
 .header {
-  position: sticky;
-  top: 0;
+  position: relative;
   z-index: var(--z_header);
+  flex: none;
   border-bottom: var(--border_width) solid var(--border);
   background: var(--header_bg);
   backdrop-filter: blur(0.75rem);
@@ -34,12 +37,22 @@
   padding: 0 var(--space_4);
 }
 
+.scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
 .main {
+  display: grid;
+  gap: var(--space_6);
   max-width: var(--page_width);
   margin: 0 auto;
   padding: var(--space_6) var(--space_4) var(--space_8);
-  display: grid;
-  gap: var(--space_6);
+}
+
+.main > * {
+  min-width: 0;
 }
 
 .boot {

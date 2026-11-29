@@ -13,7 +13,8 @@ import { MapDataPage } from './pages/map_data_page';
 import { PersonPage } from './pages/person_page';
 import { PlacePage } from './pages/place_page';
 import { ContactsPage, HouseholdsPage, PeoplePage, PlacesPage, VisitsPage } from './pages/registry_pages';
-import { HotspotsPage, NetworkPage, SimulationPage, SourcePage, TracePage } from './pages/tracing_pages';
+import { MapPage } from './pages/map_page';
+import { NetworkPage, SimulationPage, SourcePage, TracePage } from './pages/tracing_pages';
 import { AuthProvider, use_auth } from './state/auth';
 import { MetaProvider } from './state/meta';
 import { ThemeProvider } from './state/theme';
@@ -51,7 +52,7 @@ const CASES = [
 const TRACING = [
   { to: '/tracing/trace', label: 'Trace' },
   { to: '/tracing/network', label: 'Network' },
-  { to: '/tracing/hotspots', label: 'Hotspots' },
+  { to: '/tracing/map', label: 'Map' },
   { to: '/tracing/source', label: 'Source' },
   { to: '/tracing/simulation', label: 'Simulation' },
 ];
@@ -107,7 +108,8 @@ export function App() {
                         <Route index element={<Navigate to="trace" replace />} />
                         <Route path="trace" element={<TracePage />} />
                         <Route path="network" element={<NetworkPage />} />
-                        <Route path="hotspots" element={<HotspotsPage />} />
+                        <Route path="map" element={<MapPage />} />
+                        <Route path="hotspots" element={<Navigate to="../map" replace />} />
                         <Route path="source" element={<SourcePage />} />
                         <Route path="simulation" element={<SimulationPage />} />
                       </Route>

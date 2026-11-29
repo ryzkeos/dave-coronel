@@ -1,6 +1,6 @@
 {
   "name": "exam_tree",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "private": true,
   "scripts": {
     "install_all": "npm install && npm install --prefix backend && npm install --prefix frontend",

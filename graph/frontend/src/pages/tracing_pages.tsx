@@ -1,16 +1,13 @@
 import { useMemo, useState } from 'react';
+import { Stat, StatRow } from '../components/ui/stats';
 import { Row, ResponsiveLabel } from '../components/ui/row';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api, error_message } from '../api/client';
 import type {
   AnalysisResponse,
-  Hotspot,
   NetworkResponse,
   PathResponse,
   PersonCard,
-  RankedPerson,
-  RoadSegment,
-  RouteResponse,
   SimulationResponse,
   SourceResponse,
   TraceHit,
@@ -23,7 +20,6 @@ import { TimeChart } from '../components/charts/charts';
 import { DataTable, type Column } from '../components/data/data_table';
 import { use_ref_options } from '../components/data/refs';
 import { GraphLegend, NetworkGraph, type GraphEdge, type GraphNode } from '../components/graph/network_graph';
-import { LeafletMap, type MapMarker } from '../components/map/leaflet_map';
 import { Button } from '../components/ui/button';
 import { SelectField, TextField } from '../components/ui/fields';
 import { PickButton } from '../components/ui/pick_button';
@@ -47,7 +43,6 @@ function PersonPicker({ label, value, on_change, cases_only }: { label: string; 
   );
 }
 
-const risk_band = (risk: number) => (risk >= 0.25 ? 'high' : risk >= 0.08 ? 'medium' : 'low');
 const RISK_OPTIONS = [
   { value: '0.03', label: 'Min Risk 3%' },
   { value: '0.08', label: 'Min Risk 8%' },
@@ -159,19 +154,19 @@ export function TracePage() {
       </div>
 
       {!person ? (
-        <EmptyState icon="graph" title="Pick a Case to Start" body="The trace follows reported contacts, shared places and households inside the infectious period." />
+        <EmptyState icon="graph" title="Pick a Case to Start" body="Finds contacts during the infectious period." />
       ) : trace.loading && !trace.data ? (
         <SkeletonRows count={4} height="4rem" />
       ) : trace.error && !trace.data ? (
         <ErrorState error={trace.error} on_retry={trace.reload} title="Could Not Trace This Case" />
       ) : trace.data ? (
         <>
-          <Row justify="around" wrap className="stat_grid">
-            <div className="stat stat_error"><span className="stat_value">{trace.data.counts.high}</span><span className="stat_label">High Risk</span></div>
-            <div className="stat stat_warning"><span className="stat_value">{trace.data.counts.medium}</span><span className="stat_label">Medium Risk</span></div>
-            <div className="stat stat_success"><span className="stat_value">{trace.data.counts.low}</span><span className="stat_label">Low Risk</span></div>
-            <div className="stat"><span className="stat_value">{trace.data.households.length}</span><span className="stat_label">Households Reached</span></div>
-          </Row>
+          <StatRow>
+            <Stat value={trace.data.counts.high} label="High Risk" tone="error" />
+            <Stat value={trace.data.counts.medium} label="Medium Risk" tone="warning" />
+            <Stat value={trace.data.counts.low} label="Low Risk" tone="success" />
+            <Stat value={trace.data.households.length} label="Households Reached" />
+          </StatRow>
           <p className="muted">
             Infectious from {format_date(trace.data.window.from)} to {format_date(trace.data.window.to)} ({humanize(trace.data.window.basis)}).
           </p>
@@ -183,7 +178,7 @@ export function TracePage() {
           {can_write && contact_hits.length > 0 ? (
             <div className="card stack">
               <h3>Apply This Trace</h3>
-              <p className="muted">Creates quarantine for medium and high risk contacts, a follow up task for everyone selected, and alerts for high risk contacts. {effective.size} of {contact_hits.length} selected.</p>
+              <p className="muted">Adds quarantine, tasks and alerts. {effective.size} of {contact_hits.length} selected.</p>
               <label className="check_line">
                 <input type="checkbox" checked={isolate} onChange={(event) => set_isolate(event.target.checked)} /> Isolate the case too
               </label>
@@ -204,34 +199,16 @@ export function TracePage() {
   );
 }
 
-function RankTable({ title, rows, metric }: { title: string; rows: RankedPerson[]; metric: (row: RankedPerson) => string }) {
-  return (
-    <section className="card stack">
-      <h3>{title}</h3>
-      <ol className="plain_rows rank_list">
-        {rows.slice(0, 6).map((row) => (
-          <li key={row.person_id}>
-            {row.person ? <Link to={`/registry/people/${row.person.id}`}>{row.person.full_name}</Link> : 'Unknown'}
-            <span className="muted">{metric(row)}</span>
-          </li>
-        ))}
-      </ol>
-    </section>
-  );
-}
-
 export function NetworkPage() {
-  const { meta, disease_id } = use_meta();
+  const { disease_id } = use_meta();
   const [min_risk, set_min_risk] = useState('0.3');
-  const [status, set_status] = useState('');
-  const [barangay, set_barangay] = useState('');
   const [cases_only, set_cases_only] = useState('');
   const [selected, set_selected] = useState<number | null>(null);
   const [from, set_from] = useState('');
   const [to, set_to] = useState('');
-  const query = { min_risk, status, barangay, cases_only, disease_id: disease_id ?? '' };
+  const query = { min_risk, cases_only, disease_id: disease_id ?? '' };
 
-  const network = use_async((signal) => api.get<NetworkResponse>('/graph/network', query, signal), [min_risk, status, barangay, cases_only, disease_id], disease_id !== null);
+  const network = use_async((signal) => api.get<NetworkResponse>('/graph/network', query, signal), [min_risk, cases_only, disease_id], disease_id !== null);
   const analysis = use_async((signal) => api.get<AnalysisResponse>('/graph/analysis', { min_risk: '0.1', disease_id: disease_id ?? '' }, signal), [disease_id], disease_id !== null);
   const path = use_async((signal) => api.get<PathResponse>('/graph/path', { from, to, disease_id: disease_id ?? '' }, signal), [from, to, disease_id], Boolean(from && to && from !== to));
 
@@ -247,14 +224,12 @@ export function NetworkPage() {
   return (
     <section className="stack">
       <div className="page_head">
-        <h2>Network Explorer</h2>
+        <h2>Network</h2>
       </div>
-      <div className="toolbar">
-        <PickButton label="Minimum Risk" value={min_risk} options={[{ value: '0.1', label: 'Min Risk 10%' }, { value: '0.2', label: 'Min Risk 20%' }, { value: '0.3', label: 'Min Risk 30%' }, { value: '0.5', label: 'Min Risk 50%' }]} on_change={set_min_risk} />
-        <PickButton label="Status" value={status} options={[{ value: '', label: 'All Statuses' }, ...(meta?.person_statuses ?? []).map((item) => ({ value: item, label: humanize(item) }))]} on_change={set_status} />
-        <PickButton label="Barangay" value={barangay} options={[{ value: '', label: 'All Barangays' }, ...(meta?.barangays ?? []).map((item) => ({ value: item, label: item }))]} on_change={set_barangay} />
+      <Row justify="between">
+        <PickButton label="Link Strength" value={min_risk} options={[{ value: '0.1', label: 'Weak and Up' }, { value: '0.3', label: 'Medium and Up' }, { value: '0.5', label: 'Strong Only' }]} on_change={set_min_risk} />
         <PickButton label="Who" value={cases_only} options={[{ value: '', label: 'Everyone' }, { value: 'true', label: 'Cases Only' }]} on_change={set_cases_only} />
-      </div>
+      </Row>
 
       <div className="graph_layout">
         <div className="card stack">
@@ -263,14 +238,12 @@ export function NetworkPage() {
           ) : network.error && !network.data ? (
             <ErrorState error={network.error} on_retry={network.reload} />
           ) : nodes.length === 0 ? (
-            <EmptyState icon="graph" title="No Links at This Level" body="Lower the minimum risk or clear the filters." />
+            <EmptyState icon="graph" title="No Links" body="Try a weaker link strength." />
           ) : (
             <>
               <NetworkGraph label="Contact network" nodes={nodes} edges={edges} selected={selected} path={path_ids} on_select={set_selected} height="34rem" />
               <GraphLegend />
-              <p className="muted">
-                Showing {nodes.length} of {network.data?.total_people} people and {edges.length} links. Larger shapes carry more risk. A ring marks a key connector.
-              </p>
+              <p className="muted">{nodes.length} people, {edges.length} links. Bigger means more exposed. A ring means key connector.</p>
             </>
           )}
         </div>
@@ -295,6 +268,7 @@ export function NetworkPage() {
               </dl>
               <Row justify="between">
                 <Link className="btn btn_small" to={`/registry/people/${picked.id}`}>Profile</Link>
+                {picked.case_id ? <Link className="btn btn_small" to={`/tracing/map?case=${picked.id}`}>Map</Link> : null}
                 <Button small onClick={() => set_from(String(picked.id))}>
                   <ResponsiveLabel long="Path From Here" short="From Here" />
                 </Button>
@@ -304,7 +278,7 @@ export function NetworkPage() {
               </Row>
             </>
           ) : (
-            <p className="muted">Click a shape to see its links and rank. Click empty space to clear.</p>
+            <p className="muted">Tap a shape.</p>
           )}
           <div className="divider_label">Path Finder</div>
           <PersonPicker label="From" value={from} on_change={set_from} />
@@ -327,7 +301,7 @@ export function NetworkPage() {
                 {path.data.shortest ? <p className="muted">Fewest steps: {path.data.shortest.length - 1}.</p> : null}
               </div>
             ) : (
-              <p className="muted">No connection found between these two people.</p>
+              <p className="muted">No connection.</p>
             )
           ) : null}
         </aside>
@@ -335,21 +309,15 @@ export function NetworkPage() {
 
       {analysis.data ? (
         <>
-          <Row justify="around" wrap className="stat_grid">
-            <div className="stat"><span className="stat_value">{analysis.data.stats.links}</span><span className="stat_label">Strong Links</span></div>
-            <div className="stat"><span className="stat_value">{format_number(analysis.data.stats.average_degree, 1)}</span><span className="stat_label">Average Links Each</span></div>
-            <div className="stat"><span className="stat_value">{format_percent(analysis.data.stats.density, 1)}</span><span className="stat_label">Network Density</span></div>
-            <div className="stat"><span className="stat_value">{analysis.data.clusters.length}</span><span className="stat_label">Case Clusters</span></div>
-          </Row>
-          <div className="grid_3">
-            <RankTable title="Most Connected" rows={analysis.data.top_degree} metric={(row) => `${row.degree} links`} />
-            <RankTable title="Strongest Exposure" rows={analysis.data.top_strength} metric={(row) => format_number(row.strength, 2)} />
-            <RankTable title="Best Bridges" rows={analysis.data.top_betweenness} metric={(row) => format_number(row.betweenness, 1)} />
-          </div>
+          <StatRow>
+            <Stat value={analysis.data.stats.links} label="Strong Links" />
+            <Stat value={format_number(analysis.data.stats.average_degree, 1)} label="Average Links Each" />
+            <Stat value={format_percent(analysis.data.stats.density, 1)} label="Network Density" />
+            <Stat value={analysis.data.clusters.length} label="Case Clusters" />
+          </StatRow>
           <section className="stack">
-            <h3>Key Connectors</h3>
-            <p className="muted">Removing these people would split the network. Prioritize them for testing and follow up.</p>
-            <DataTable
+            <h3>Watch List</h3>
+                        <DataTable
               rows={analysis.data.articulation.slice(0, 10)}
               row_key={(row) => row.person_id}
               min_width="32rem"
@@ -383,126 +351,6 @@ export function NetworkPage() {
           </section>
         </>
       ) : null}
-    </section>
-  );
-}
-
-function RouteTool({ on_route }: { on_route: (path: [number, number][]) => void }) {
-  const places = use_ref_options('places');
-  const [from, set_from] = useState('');
-  const [to, set_to] = useState('');
-  const [mode, set_mode] = useState('walk');
-  const [busy, set_busy] = useState(false);
-  const [info, set_info] = useState('');
-  const toast = use_toast();
-  const go = async () => {
-    set_busy(true);
-    set_info('');
-    try {
-      const result = await api.get<RouteResponse>('/map/route', { from_place: from, to_place: to, mode });
-      if (!result.found) {
-        on_route([]);
-        set_info('No road route was found between these places.');
-      } else {
-        on_route(result.path);
-        set_info(`${format_number(result.distance_m / 1000, 2)} km, about ${format_minutes(result.minutes)} by ${mode === 'walk' ? 'walking' : 'driving'}.`);
-      }
-    } catch (error) {
-      toast.error(error_message(error));
-    } finally {
-      set_busy(false);
-    }
-  };
-  return (
-    <div className="card stack">
-      <h3>Road Route</h3>
-      <div className="toolbar">
-        <SelectField label="From" value={from} field_class="toolbar_search" onChange={(event) => set_from(event.target.value)}>
-          <option value="">Choose a Place</option>
-          {places.map((place) => (
-            <option key={place.value} value={place.value}>
-              {place.label}
-            </option>
-          ))}
-        </SelectField>
-        <SelectField label="To" value={to} field_class="toolbar_search" onChange={(event) => set_to(event.target.value)}>
-          <option value="">Choose a Place</option>
-          {places.map((place) => (
-            <option key={place.value} value={place.value}>
-              {place.label}
-            </option>
-          ))}
-        </SelectField>
-        <PickButton label="Travel By" icon="route" value={mode} options={[{ value: 'walk', label: 'Walking' }, { value: 'drive', label: 'Driving' }]} on_change={set_mode} />
-        <Button variant="primary" loading={busy} disabled={!from || !to || from === to} onClick={go}>
-          Show Route
-        </Button>
-      </div>
-      {info ? <p role="status">{info}</p> : null}
-    </div>
-  );
-}
-
-export function HotspotsPage() {
-  const { disease_id, meta } = use_meta();
-  const [selected, set_selected] = useState<number | null>(null);
-  const [road_level, set_road_level] = useState('off');
-  const [route, set_route] = useState<[number, number][]>([]);
-  const has_roads = Boolean(meta?.area?.has_roads);
-  const roads = use_async((signal) => api.get<{ segments: RoadSegment[] }>('/map/roads', { level: road_level }, signal), [road_level, meta?.area?.id], has_roads && road_level !== 'off');
-  const data = use_async((signal) => api.get<{ items: Hotspot[] }>('/graph/hotspots', { disease_id: disease_id ?? '' }, signal), [disease_id], disease_id !== null);
-  const items = data.data?.items ?? [];
-  const markers: MapMarker[] = items
-    .filter((item) => item.place)
-    .map((item) => ({
-      id: item.place_id,
-      lat: item.place!.lat,
-      lng: item.place!.lng,
-      label: item.place!.name,
-      tone: item.place!.is_closed ? 'closed' : item.infectious_visitors >= 3 ? 'high' : item.infectious_visitors >= 2 ? 'medium' : 'low',
-      radius: 7 + Math.min(14, item.infectious_visitors * 3),
-      detail: `${item.infectious_visitors} infectious, ${item.exposed_people} exposed`,
-    }));
-  return (
-    <section className="stack">
-      <div className="page_head">
-        <h2>Hotspots</h2>
-      </div>
-      {data.loading && !data.data ? (
-        <SkeletonRows count={3} height="6rem" />
-      ) : data.error && !data.data ? (
-        <ErrorState error={data.error} on_retry={data.reload} />
-      ) : items.length === 0 ? (
-        <EmptyState icon="pin" title="No Hotspots" body="Places show here once infectious people have visited them." />
-      ) : (
-        <>
-          {has_roads ? (
-            <div className="toolbar">
-              <PickButton label="Roads" icon="map" value={road_level} options={[{ value: 'off', label: 'Roads Hidden' }, { value: 'major', label: 'Main Roads' }, { value: 'all', label: 'All Roads' }]} on_change={set_road_level} />
-              {roads.loading ? <span className="muted">Loading roads...</span> : null}
-            </div>
-          ) : (
-            <p className="muted">No road data yet. An admin can import it from Admin, Map Data.</p>
-          )}
-          <LeafletMap label="Hotspot map" markers={markers} selected={selected} on_select={set_selected} height="26rem" roads={road_level === 'off' ? [] : (roads.data?.segments ?? [])} route={route} fit={route.length === 0} />
-          <p className="muted">Marker size grows with infectious visitors. Red means three or more. Gray dashed means closed.</p>
-          {has_roads ? <RouteTool on_route={set_route} /> : null}
-          <DataTable
-            rows={items}
-            row_key={(row) => row.place_id}
-            min_width="50rem"
-            columns={[
-              { key: 'place', header: 'Place', render: (row) => <Link to={`/registry/places/${row.place_id}`}>{row.place?.name ?? 'Place'}</Link>, plain: true },
-              { key: 'type', header: 'Type', align: 'center', plain: true, render: (row) => humanize(row.place?.type) },
-              { key: 'infectious_visitors', header: 'Infectious', align: 'center', plain: true },
-              { key: 'exposed_people', header: 'Exposed', align: 'center', plain: true },
-              { key: 'exposure_minutes', header: 'Shared Time', align: 'center', plain: true, render: (row) => format_minutes(row.exposure_minutes) },
-              { key: 'risk_score', header: 'Risk Score', align: 'center', plain: true, render: (row) => format_number(row.risk_score, 2) },
-              { key: 'closed', header: 'Status', align: 'center', plain: true, render: (row) => (row.place?.is_closed ? <Tag value="high" label="Closed" /> : <Tag value="ok" label="Open" />) },
-            ]}
-          />
-        </>
-      )}
     </section>
   );
 }
@@ -559,7 +407,7 @@ export function SourcePage() {
           <>
             <p className="muted">
               Exposure window {format_date(source.data.exposure_from)} to {format_date(source.data.exposure_to)}.
-              {source.data.community_acquired ? ' No strong source found, so this looks like community acquired.' : ''}
+              {source.data.community_acquired ? ' No strong source, likely community spread.' : ''}
             </p>
             <DataTable
               rows={source.data.candidates}
@@ -616,15 +464,15 @@ export function SourcePage() {
           <SkeletonRows count={2} height="6rem" />
         ) : tree.data && tree_nodes.length > 0 ? (
           <>
-            <Row justify="around" wrap className="stat_grid">
-              <div className="stat"><span className="stat_value">{tree.data.roots.length}</span><span className="stat_label">Starting Cases</span></div>
-              <div className="stat"><span className="stat_value">{format_number(tree.data.mean_secondary, 2)}</span><span className="stat_label">Average Secondary Cases</span></div>
-              <div className="stat"><span className="stat_value">{tree.data.r_effective === null ? 'Not Set' : format_number(tree.data.r_effective, 2)}</span><span className="stat_label">Effective R</span></div>
-              <div className="stat"><span className="stat_value">{tree.data.superspreaders.length}</span><span className="stat_label">Superspreaders</span></div>
-            </Row>
+            <StatRow>
+              <Stat value={tree.data.roots.length} label="Starting Cases" />
+              <Stat value={format_number(tree.data.mean_secondary, 2)} label="Average Secondary Cases" />
+              <Stat value={tree.data.r_effective === null ? 'N/A' : format_number(tree.data.r_effective, 2)} label="Effective R" />
+              <Stat value={tree.data.superspreaders.length} label="Superspreaders" />
+            </StatRow>
             <div className="card stack">
               <NetworkGraph label="Transmission tree" nodes={tree_nodes} edges={tree_edges} height="26rem" />
-              <p className="muted">Each line goes from the person who infected to the person infected. A ring marks a superspreader.</p>
+              <p className="muted">Lines point from source to infected. A ring is a superspreader.</p>
             </div>
           </>
         ) : (
@@ -698,7 +546,7 @@ export function SimulationPage() {
       <div className="page_head">
         <h2>Outbreak Simulation</h2>
       </div>
-      <p className="muted">Runs many random spread simulations over the real contact network. It starts from the current active cases and compares your action to doing nothing.</p>
+      <p className="muted">Tests an action against doing nothing.</p>
       <div className="card form_grid">
         <SelectField label="Action" value={intervention} onChange={(event) => set_intervention(event.target.value)}>
           {Object.entries(INTERVENTION_LABELS).map(([value, label]) => (
@@ -726,16 +574,16 @@ export function SimulationPage() {
       {!result && !running && !failed ? <EmptyState icon="flask" title="No Run Yet" body="Choose an action and run the simulation to see the outcome." /> : null}
       {result ? (
         <>
-          <Row justify="around" wrap className="stat_grid">
-            <div className="stat stat_success"><span className="stat_value">{result.averted === null ? 'Not Set' : format_number(result.averted, 0)}</span><span className="stat_label">Infections Averted</span></div>
-            <div className="stat"><span className="stat_value">{format_number(result.scenario.total_infected, 0)}</span><span className="stat_label">Total Infected</span></div>
-            <div className="stat"><span className="stat_value">{format_percent(result.scenario.attack_rate)}</span><span className="stat_label">Attack Rate</span></div>
-            <div className="stat"><span className="stat_value">Day {result.scenario.peak_day}</span><span className="stat_label">Peak ({format_number(result.scenario.peak_infectious, 0)} infectious)</span></div>
-          </Row>
+          <StatRow>
+            <Stat value={result.averted === null ? 'N/A' : format_number(result.averted, 0)} label="Infections Averted" tone="success" />
+            <Stat value={format_number(result.scenario.total_infected, 0)} label="Total Infected" />
+            <Stat value={format_percent(result.scenario.attack_rate)} label="Attack Rate" />
+            <Stat value={<>Day {result.scenario.peak_day}</>} label={`Peak (${format_number(result.scenario.peak_infectious, 0)} infectious)`} />
+          </StatRow>
           <div className="card stack">
             <h3>Infectious People Over Time</h3>
             <TimeChart labels={labels} lines={chart_lines} label_format={(label) => `Day ${label}`} y_label="People" />
-            <p className="muted">The shaded band is the range across runs. Seeds: {result.seeds.filter(Boolean).map((card) => card?.full_name).slice(0, 5).join(', ') || 'none'}.</p>
+            <p className="muted">Seeds: {result.seeds.filter(Boolean).map((card) => card?.full_name).slice(0, 5).join(', ') || 'none'}.</p>
           </div>
         </>
       ) : null}

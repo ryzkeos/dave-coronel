@@ -45,14 +45,42 @@ export interface RoadSegment {
   p: [number, number][];
 }
 
-export interface RouteResponse {
-  mode: 'walk' | 'drive';
+export interface RouteOption {
+  id: number;
   found: boolean;
   distance_m: number;
   minutes: number;
   path: [number, number][];
-  snapped_from_m: number;
-  snapped_to_m: number;
+  passes: { place_id: number; name: string; infectious_visitors: number }[];
+  exposure: number;
+}
+
+export interface RouteResponse {
+  mode: 'walk' | 'drive';
+  found: boolean;
+  routes: RouteOption[];
+  distance_m: number;
+  minutes: number;
+  path: [number, number][];
+}
+
+export interface SuspectItem {
+  person_id: number;
+  kind: 'contact' | 'source';
+  risk: number;
+  band: 'high' | 'medium' | 'low';
+  depth: number;
+  case_person_id: number;
+  lat: number | null;
+  lng: number | null;
+  person: PersonCard | null;
+  places: { id: number; name: string; type: string }[];
+}
+
+export interface SuspectsResponse {
+  cases: (PersonCard & { lat: number | null; lng: number | null })[];
+  suspects: SuspectItem[];
+  unplaced: number;
 }
 
 export interface Meta {

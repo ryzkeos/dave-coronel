@@ -31,7 +31,12 @@ function generic_message(status: number): string {
 interface RequestOptions {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
+  file?: Blob;
   signal?: AbortSignal;
+}
+
+export function avatar_url(id: number, version: string): string {
+  return `${API_BASE}/avatars/${id}?v=${encodeURIComponent(version)}`;
 }
 
 export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
@@ -47,8 +52,8 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
     const response = await fetch(`${API_BASE}${path}`, {
       method: options.method ?? "GET",
       credentials: "include",
-      headers: options.body !== undefined ? { "Content-Type": "application/json" } : undefined,
-      body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
+      headers: options.file ? { "Content-Type": options.file.type } : options.body !== undefined ? { "Content-Type": "application/json" } : undefined,
+      body: options.file ?? (options.body !== undefined ? JSON.stringify(options.body) : undefined),
       signal: controller.signal,
     });
     const data = await response.json().catch(() => null);
