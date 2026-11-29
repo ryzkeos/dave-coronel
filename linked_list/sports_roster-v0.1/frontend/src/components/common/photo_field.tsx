@@ -57,7 +57,7 @@ export function PhotoField({ name, photo_url, on_upload, on_remove }: Props) {
         </dl>
       </div>
       <input ref={input} type="file" accept={TYPES.join(',')} onChange={(event) => choose(event.target.files?.[0])} />
-      <Row justify="between" className="photo_field_actions">
+      <Row justify="evenly" className="photo_field_actions">
         <Button variant="primary" icon="camera" loading={busy === 'upload'} disabled={busy !== null} onClick={() => input.current?.click()}>
           {photo_url ? 'Replace' : 'Choose Photo'}
         </Button>

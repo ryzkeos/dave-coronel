@@ -18,7 +18,7 @@ export function SkeletonRows({ rows = 5, className = '' }: { rows?: number; clas
 
 export function SkeletonCards({ count = 6 }: { count?: number }) {
   return (
-    <Row justify="center" wrap className="card_grid" role="status" aria-label="Loading">
+    <Row justify="evenly" wrap className="card_grid" role="status" aria-label="Loading">
       {Array.from({ length: count }, (_, index) => (
         <div key={index} className="card card_skeleton">
           <Skeleton width="60%" height="1.25rem" />

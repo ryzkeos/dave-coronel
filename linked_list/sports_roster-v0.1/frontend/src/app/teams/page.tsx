@@ -31,7 +31,7 @@ export default function TeamsPage() {
   return (
     <>
       <PageHead title="Teams" subtitle="Browse official team rosters." actions={admin ? <Button variant="primary" icon="plus" short_label="New" onClick={() => set_creating(true)}>New Team</Button> : undefined} />
-      <Row justify="between" wrap className="toolbar">
+      <Row justify="evenly" wrap className="toolbar">
         <SelectField label="Sport" value={sport_id} on_change={set_sport_id} options={sport_options} empty_label="All Sports" plain />
         {admin ? <CheckField label="Show Disabled Teams" checked={show_all} on_change={set_show_all} boxed /> : null}
       </Row>
@@ -42,7 +42,7 @@ export default function TeamsPage() {
         empty={<EmptyState icon="team" title="No Teams Found" body={admin ? 'Create the first team to start a roster.' : 'No teams match this filter yet.'} action={admin ? <Button variant="primary" icon="plus" onClick={() => set_creating(true)}>New Team</Button> : undefined} />}
       >
         {(teams) => (
-          <Row justify="center" wrap className="card_grid">
+          <Row justify="evenly" wrap className="card_grid">
             {teams.map((team) => <TeamCard key={team.id} team={team} />)}
           </Row>
         )}

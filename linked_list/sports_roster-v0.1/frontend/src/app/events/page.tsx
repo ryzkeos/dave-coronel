@@ -58,7 +58,7 @@ export default function EventsPage() {
     <>
       <PageHead title="Events" subtitle="Practices, games, tryouts and meetings." actions={staff ? <Button variant="primary" icon="plus" short_label="New" disabled={manageable_teams.length === 0} disabled_reason="Create a team first." onClick={() => set_form({})}>New Event</Button> : undefined} />
       <Segmented label="Time" value={when} options={WHEN_OPTIONS} on_change={(value) => { set_when(value); set_page(1); }} />
-      <Row justify="between" wrap className="toolbar">
+      <Row justify="evenly" wrap className="toolbar">
         <SelectField label="Team" value={team_id} on_change={(value) => { set_team_id(value); set_page(1); }} options={(teams.data ?? []).map((team) => ({ value: String(team.id), label: `${team.name} (${team.season})` }))} empty_label="All Teams" plain />
         <SelectField label="Type" value={type} on_change={(value) => { set_type(value); set_page(1); }} options={EVENT_TYPE_OPTIONS} empty_label="All Types" plain />
       </Row>

@@ -119,7 +119,7 @@ function Calendar({ value, min, max, on_pick }: CalendarProps) {
 
   return (
     <div className="calendar">
-      <Row justify="between" className="calendar_head">
+      <Row justify="evenly" className="calendar_head">
         <IconButton icon="chevron_left" label="Previous Month" onClick={() => month_shift(-1)} />
         <span className="calendar_selects">
           <span className="calendar_select">
@@ -164,7 +164,7 @@ function Calendar({ value, min, max, on_pick }: CalendarProps) {
           );
         })}
       </div>
-      <Row justify="between" className="calendar_foot">
+      <Row justify="evenly" className="calendar_foot">
         <Button disabled={!allowed(today)} onClick={() => on_pick(today)}>Today</Button>
         <Button variant="text" disabled={value === ''} onClick={() => on_pick('')}>Clear</Button>
       </Row>

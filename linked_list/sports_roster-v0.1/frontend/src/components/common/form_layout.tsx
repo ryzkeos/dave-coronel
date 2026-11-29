@@ -16,5 +16,5 @@ export function FormSection({ title, children }: { title: string; children: Reac
 }
 
 export function FormActions({ children }: { children: ReactNode }) {
-  return <Row justify="between" className="form_actions">{children}</Row>;
+  return <Row justify="evenly" className="form_actions">{children}</Row>;
 }

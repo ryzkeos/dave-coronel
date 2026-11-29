@@ -21,7 +21,7 @@ export function TeamCard({ team }: { team: Team }) {
         <span className="team_card_title"><Marquee>{team.name}</Marquee></span>
         {!team.is_active ? <Tag tone="neutral" icon="ban">Disabled</Tag> : null}
       </div>
-      <Row justify="center" wrap className="team_card_tags">
+      <Row justify="evenly" wrap className="team_card_tags">
         <Tag tone="accent" icon="ball">{team.sport_name}</Tag>
         <Tag tone="neutral">{team.season}</Tag>
         <Tag tone="neutral" icon="users">{label_of(team.division)}</Tag>

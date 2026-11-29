@@ -16,7 +16,7 @@ export function MainNav() {
   );
   return (
     <nav className="main_nav" aria-label="Main">
-      <Row as="ul" justify="around" className="main_nav_list plain_list">
+      <Row as="ul" justify="evenly" className="main_nav_list plain_list">
         {items.map((item) => {
           const active = item.href === '/' ? pathname === '/' : pathname.startsWith(item.href);
           return (

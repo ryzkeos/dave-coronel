@@ -46,7 +46,7 @@ export function AccountPanel({ show_name_form }: { show_name_form: boolean }) {
   };
 
   return (
-    <Row justify="center" wrap className="detail_grid">
+    <Row justify="evenly" wrap className="detail_grid">
       <section className="card">
         <SectionHead title="Account" />
         <DefinitionList items={[{ label: 'Name', value: user.display_name }, { label: 'Email', value: user.email }, { label: 'Role', value: ROLE_LABELS[user.role] }, { label: 'Last Sign In', value: format_date(user.last_login_at) }]} />

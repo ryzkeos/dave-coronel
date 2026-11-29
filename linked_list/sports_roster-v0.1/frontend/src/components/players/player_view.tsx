@@ -56,7 +56,7 @@ export function PlayerView({ player, show_history = true }: { player: PlayerDeta
       </aside>
 
       <div className="stack">
-        <Row justify="center" wrap className="detail_grid">
+        <Row justify="evenly" wrap className="detail_grid">
           <section className="card">
             <SectionHead title="Personal Details" />
             <DefinitionList
