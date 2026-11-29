@@ -220,6 +220,7 @@ export function CrudPage<T extends { id: number }>({
         <TextField label={search_label} value={query} onChange={(event) => set_query(event.target.value)} field_class="toolbar_search" />
         {filters.map((filter) => (
           <PickButton
+            compact
             key={filter.param}
             label={filter.label}
             value={filter_values[filter.param] ?? ''}

@@ -7,6 +7,7 @@ import { use_meta } from '../../state/meta';
 import { use_theme } from '../../state/theme';
 import { use_toast } from '../../state/toast';
 import { BrandMark } from '../ui/brand_mark';
+import { Avatar } from '../ui/avatar';
 import { Button, IconButton } from '../ui/button';
 import { Icon, type IconName } from '../ui/icon';
 import { Popover } from '../ui/popover';
@@ -131,18 +132,18 @@ export function AppShell() {
               <Popover open={menu_open} anchor={menu_anchor} on_close={() => set_menu_open(false)} label="Account">
                 <div className="account_menu">
                   <div className="account_info">
-                    <span className="account_avatar" aria-hidden="true">{user.name.slice(0, 1).toUpperCase()}</span>
+                    <Avatar name={user.name} src={user.avatar} />
                     <span className="account_text">
                       <strong title={user.name}>{user.name}</strong>
                       <span className="muted" title={user.email}>{user.email}</span>
                       <span className="muted">{user.role.charAt(0).toUpperCase() + user.role.slice(1)}</span>
                     </span>
                   </div>
-                  <Row justify="between" className="account_actions">
+                  <div className="account_actions">
                     <Button icon="home" data-autofocus onClick={() => { set_menu_open(false); navigate('/'); }}>Home</Button>
                     <Button icon="user" onClick={() => { set_menu_open(false); navigate('/profile'); }}>Profile</Button>
                     <Button icon="logout" onClick={() => { set_menu_open(false); void sign_out(); }}>Logout</Button>
-                  </Row>
+                  </div>
                 </div>
               </Popover>
             </>

@@ -260,8 +260,8 @@ export function AlertsPage() {
         </Row>
       </div>
       <div className="toolbar">
-        <PickButton label="Show" value={only_open} options={[{ value: 'true', label: 'Open Only' }, { value: 'false', label: 'All Alerts' }]} on_change={set_only_open} />
-        <PickButton label="Type" value={type} options={[{ value: '', label: 'All Types' }, ...(meta?.alert_types ?? []).map((item) => ({ value: item, label: humanize(item) }))]} on_change={set_type} />
+        <PickButton compact label="Show" value={only_open} options={[{ value: 'true', label: 'Open Only' }, { value: 'false', label: 'All Alerts' }]} on_change={set_only_open} />
+        <PickButton compact label="Type" value={type} options={[{ value: '', label: 'All Types' }, ...(meta?.alert_types ?? []).map((item) => ({ value: item, label: humanize(item) }))]} on_change={set_type} />
       </div>
       {list.loading && !list.data ? (
         <SkeletonRows />

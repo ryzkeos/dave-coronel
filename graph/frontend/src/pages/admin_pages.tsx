@@ -113,7 +113,7 @@ export function AuditPage() {
       </div>
       <div className="toolbar">
         <TextField label="Search Log" value={query} field_class="toolbar_search" onChange={(event) => { set_query(event.target.value); set_page(1); }} />
-        <PickButton label="Action" value={action} options={[{ value: '', label: 'All Actions' }, { value: 'create', label: 'Created' }, { value: 'update', label: 'Updated' }, { value: 'delete', label: 'Deleted' }]} on_change={(value) => { set_action(value); set_page(1); }} />
+        <PickButton compact label="Action" value={action} options={[{ value: '', label: 'All Actions' }, { value: 'create', label: 'Created' }, { value: 'update', label: 'Updated' }, { value: 'delete', label: 'Deleted' }]} on_change={(value) => { set_action(value); set_page(1); }} />
       </div>
       {list.loading && !list.data ? <SkeletonRows /> : list.error && !list.data ? <ErrorState error={list.error} on_retry={list.reload} /> : (
         <>
