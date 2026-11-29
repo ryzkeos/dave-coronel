@@ -66,3 +66,9 @@ The backend runs on port 4014 and the frontend on 6014. The frontend proxies the
 
 - Split the seed into three scripts: `seed` for the admin account, `seed:info` for the mockup data and `seed:reset` to wipe everything.
 - Replaced the logout button with an account menu that has Home, Profile and Logout, and added a profile page.
+
+### v0.5 (2026-11-29)
+
+- Added a live location button on the map. It only starts when you tap it, stays in your browser and is never saved.
+- Added a Map button for every person on the network page.
+- Added the road distance from each suspect to their case, and used it to order the suspects.

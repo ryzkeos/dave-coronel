@@ -268,7 +268,7 @@ export function NetworkPage() {
               </dl>
               <Row justify="between">
                 <Link className="btn btn_small" to={`/registry/people/${picked.id}`}>Profile</Link>
-                {picked.case_id ? <Link className="btn btn_small" to={`/tracing/map?case=${picked.id}`}>Map</Link> : null}
+                <Link className="btn btn_small" to={picked.case_id ? `/tracing/map?case=${picked.id}&person=${picked.id}` : `/tracing/map?person=${picked.id}`}>Map</Link>
                 <Button small onClick={() => set_from(String(picked.id))}>
                   <ResponsiveLabel long="Path From Here" short="From Here" />
                 </Button>
