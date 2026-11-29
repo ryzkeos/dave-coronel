@@ -57,3 +57,9 @@ The backend runs on port 4013 and the frontend on 6013. Sessions are HttpOnly co
 - Changed the log in dialog title to Dayline Tracker and fixed its line height.
 - Made buttons that share a row, or stand alone in one, grow to fill the row, so they span the full width on phones.
 - Replaced the Change Photo and Remove Photo buttons with an edit icon on the lower right of the profile picture.
+
+### v0.5.0 (2026-11-29)
+
+- Added `npm run seed` to create the admin account (John Ruenz, admin@local.com).
+- Added `npm run seed:reset` to wipe the database, and `npm run seed:info` to add mockup accounts and tasks for the presentation.
+- Replaced the demo account settings with admin account settings in the backend environment.
