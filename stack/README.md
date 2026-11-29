@@ -54,3 +54,7 @@ The program list follows the PLV article on Wikipedia. Course codes, titles, uni
 - Page titles and subtitles wrap again, with a smaller title size, instead of sliding.
 - The database now starts empty. Added `npm run seed`, `npm run seed:info` and `npm run seed:reset`.
 - Course, year level, semester and program descriptions are much longer.
+
+### v0.5 (2026-11-29)
+
+- The stack trail is now a real push and pop stack. Opening a page pushes it, Back pops it and Forward brings it back, so Back returns to the page you came from.

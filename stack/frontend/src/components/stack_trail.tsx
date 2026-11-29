@@ -1,31 +1,27 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { use_stack, use_stack_parent, type StackLevel } from '../context/stack_context';
+import { use_stack, type StackLevel } from '../context/stack_context';
 import { ArrowLeftIcon, ArrowRightIcon, ChevronRightIcon } from './icons';
 
 export type { StackLevel };
 
 export function StackTrail({ levels }: { levels: StackLevel[] }) {
-  const { set_levels } = use_stack();
+  const { visit } = use_stack();
+  const { pathname } = useLocation();
   const levels_key = levels.map((level) => `${level.label}|${level.to ?? ''}`).join('>');
 
   useLayoutEffect(() => {
-    set_levels(levels);
+    visit(levels, pathname);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [levels_key, set_levels]);
+  }, [levels_key, pathname, visit]);
 
   return null;
 }
 
 export function StackBar() {
-  const { levels, is_active } = use_stack();
-  const parent = use_stack_parent();
-  const { pathname } = useLocation();
-  const back_ref = useRef<{ from: string; to: string } | null>(null);
-  const [forward_to, set_forward_to] = useState<string | null>(null);
+  const { entries, back_entry, forward_entry, is_active } = use_stack();
   const scroller_ref = useRef<HTMLDivElement>(null);
-  const levels_key = levels.map((level) => level.label).join('|');
+  const levels_key = entries.map((entry) => entry.label).join('|');
 
   useEffect(() => {
     const scroller = scroller_ref.current;
@@ -39,21 +35,15 @@ export function StackBar() {
     return () => observer.disconnect();
   }, [levels_key, is_active]);
 
-  useEffect(() => {
-    const back = back_ref.current;
-    back_ref.current = null;
-    set_forward_to(back && back.to === pathname ? back.from : null);
-  }, [pathname]);
-
-  if (!is_active || levels.length === 0) return null;
+  if (!is_active || entries.length === 0) return null;
 
   return (
     <nav className="stack_bar" aria-label="Browsing path">
       <div className="stack_row">
       <div ref={scroller_ref} className="stack_scroller">
         <ol className="stack_list">
-          {levels.map((level, index) => {
-            const is_last = index === levels.length - 1;
+          {entries.map((level, index) => {
+            const is_last = index === entries.length - 1;
             return (
               <li key={`${level.label}-${index}`} className="stack_item">
                 {level.to && !is_last ? (
@@ -72,15 +62,8 @@ export function StackBar() {
         </ol>
       </div>
       <div className="stack_nav">
-        {parent?.to ? (
-          <Link
-            to={parent.to}
-            className="stack_nav_button"
-            title={`Back to ${parent.label}`}
-            onClick={() => {
-              back_ref.current = { from: pathname, to: parent.to ?? '' };
-            }}
-          >
+        {back_entry ? (
+          <Link to={back_entry.to} className="stack_nav_button" title={`Back to ${back_entry.label}`}>
             <ArrowLeftIcon className="icon" />
             Back
           </Link>
@@ -91,8 +74,8 @@ export function StackBar() {
           </span>
         )}
         <span className="stack_nav_divider" aria-hidden="true" />
-        {forward_to ? (
-          <Link to={forward_to} className="stack_nav_button" title="Go forward">
+        {forward_entry ? (
+          <Link to={forward_entry.to} className="stack_nav_button" title={`Forward to ${forward_entry.label}`}>
             Forward
             <ArrowRightIcon className="icon" />
           </Link>
