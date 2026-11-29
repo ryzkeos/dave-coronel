@@ -48,6 +48,7 @@ Password for all: `Password123`.
 
 - Student accounts can sign up on their own. Teacher and admin accounts are created by an admin.
 - The frontend calls `/api` and Next proxies it to the backend, so session cookies stay same-origin and HttpOnly.
+- Profile photos are JPEG, PNG or WebP up to 2 MB. The server checks the file signature, keeps the image in the SQLite file and serves it only to its owner and to admins.
 - Route files live in `frontend/src/app` because Next uses the App Router.
 - Dates are stored as `YYYY-MM-DD`, times as `HH:MM` in 24 hours, and date-times as `YYYY-MM-DDTHH:mm`. Quiz open and close times are sent to the API as UTC.
 
@@ -65,7 +66,8 @@ tree/
 Reuse before building new ones.
 
 - Components: `frontend/src/components/common` (button, icon_button, icon, text_field, select_field, toggle_field, search_field, tabs, modal, confirm_dialog, toast, banner, badge, card, stat_card, link_row, table_wrapper, pagination, skeleton, empty_state, error_state, page_head, section_head, marquee, responsive_label)
-- Layout and pickers (new in v0.2): `row` (same-type rows with an explicit justify), `popover` (portal, flips above, bottom sheet on phones), `date_field`, `time_field`, `date_time_field`, `picker_trigger`, `card_grid.module.css`
+- Layout and pickers: `row` (same-type rows that span the parent, with `cols` for balanced rows), `card_grid` (equal width and height card pairs), `popover` (portal, flips above, bottom sheet on phones), `date_field`, `time_field`, `date_time_field`, `picker_trigger`
+- Photos: `avatar`, `person_cell`, `photo_section`
 - Date helpers: `frontend/src/shared/utils/date_utils.ts`
 - Design tokens: `frontend/src/styles/tokens.css`, base rules: `frontend/src/styles/base.css`
 - Text casing: `frontend/src/shared/utils/format_text.ts`, formatters: `formatters.ts`
