@@ -13,11 +13,12 @@ What it does:
 - Contact trace from any case. It walks the graph to 1 to 4 degrees, scores each contact as high, medium or low risk, and suggests quarantine dates and a test date. One click creates the quarantine records, tasks and alerts.
 - Network explorer with a force layout, zoom and pan, filters, a path finder (strongest route and fewest steps), key connectors, centrality ranks and case clusters.
 - Likely source finder for a case, and a transmission tree with superspreaders and the effective reproduction number.
-- Hotspot map of places with infectious visitors.
+- Map of hotspots, suspected contacts and likely sources, tied to each case by links.
 - Outbreak simulation. Random spread runs on the real network, then compares actions such as quarantining traced contacts, closing hotspots or vaccinating key people.
 - Daily check ins for people in quarantine, tasks, and alerts for new cases, missed check ins, hotspots and clusters.
 - CSV reports, user roles and an audit log.
-- Map data import, a road layer from OpenStreetMap, an area picker and a route tool.
+- Map data import, a road layer from OpenStreetMap and an area picker.
+- Road routes between any two places or taps on the map, with up to three options and the hotspots each one passes.
 - Custom date, time and select pickers instead of the browser ones, and one shared row layout so button groups and cards line up on every screen size.
 
 How risk is scored: base transmissibility of the disease, times distance, shared minutes, masks, ventilation and setting, and the vaccine status of the exposed person. A person's infectious window comes from the symptom onset, or the test date when there is no onset.
@@ -46,3 +47,12 @@ The backend runs on port 4014 and the frontend on 6014. The frontend proxies the
 
 - Replaced the browser date, time and select controls with custom pickers.
 - Added the shared row layout for button groups, tabs, stat cards and tags.
+
+### v0.4 (2026-11-29)
+
+- Added suspects on the map: exposed contacts and likely sources, linked to their case, with a case filter.
+- Added route options from places, people or taps on the map, and the hotspots each route passes.
+- Merged the hotspot page into the map page.
+- Made the network page simpler, with fewer filters and a watch list.
+- Made the stat cards smaller and kept them in one row that scrolls on small screens.
+- Made button rows fill their row, kept the nav icons small beside the label, and lined up the report download buttons.

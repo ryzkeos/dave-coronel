@@ -15,6 +15,7 @@ import { PickButton } from '../ui/pick_button';
 interface NavItem {
   to: string;
   label: string;
+  short?: string;
   icon: IconName;
   end?: boolean;
   badge?: number;
@@ -73,11 +74,11 @@ export function AppShell() {
   };
 
   const items: NavItem[] = [
-    { to: '/', label: 'Dashboard', icon: 'dashboard', end: true },
-    { to: '/registry', label: 'Registry', icon: 'users' },
+    { to: '/', label: 'Dashboard', short: 'Home', icon: 'dashboard', end: true },
+    { to: '/registry', label: 'Registry', short: 'People', icon: 'users' },
     { to: '/cases', label: 'Cases', icon: 'clipboard' },
-    { to: '/tracing', label: 'Tracing', icon: 'graph' },
-    { to: '/followup', label: 'Follow Up', icon: 'bell', badge: open_alerts },
+    { to: '/tracing', label: 'Tracing', short: 'Trace', icon: 'graph' },
+    { to: '/followup', label: 'Follow Up', short: 'Follow', icon: 'bell', badge: open_alerts },
   ];
   if (user?.role === 'admin') items.push({ to: '/admin', label: 'Admin', icon: 'shield' });
 
@@ -100,9 +101,11 @@ export function AppShell() {
         <Row as="nav" justify="around" className="top_nav" aria-label="Main">
           {items.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.end} className="top_link">
-              <Icon name={item.icon} />
-              <span>{item.label}</span>
-              <Badge count={item.badge} />
+              <span className="nav_label">
+                {item.label}
+                <Icon name={item.icon} className="nav_icon" />
+                <Badge count={item.badge} />
+              </span>
             </NavLink>
           ))}
         </Row>
@@ -132,11 +135,11 @@ export function AppShell() {
       <Row as="nav" justify="around" className="bottom_nav" aria-label="Main">
         {items.map((item) => (
           <NavLink key={item.to} to={item.to} end={item.end} className="bottom_link">
-            <span className="bottom_icon">
-              <Icon name={item.icon} />
+            <span className="nav_label">
+              {item.short ?? item.label}
+              <Icon name={item.icon} className="nav_icon" />
               <Badge count={item.badge} />
             </span>
-            <span>{item.label}</span>
           </NavLink>
         ))}
       </Row>
