@@ -1,6 +1,6 @@
 {
   "name": "contact_tracing_backend",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "migrate": "tsx src/db/migrate.ts",
     "seed": "tsx src/seed/seed.ts",
-    "seed:reset": "tsx src/seed/seed.ts --reset"
+    "seed:reset": "tsx src/seed/seed.ts --reset",
+    "seed:info": "tsx src/seed/seed.ts --info"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",
