@@ -37,6 +37,9 @@
 .page_head_text { flex: 1 1 auto; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space_8); }
 .page_head_sub { color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space_8); line-height: 1.6; }
 .page_head_actions { flex: none; }
+.back_link { justify-self: start; display: inline-flex; align-items: center; gap: var(--space_4); min-height: var(--touch_target); margin-block: calc(var(--space_8) * -1); padding-right: var(--space_8); color: var(--muted); font-weight: 600; text-decoration: none; border-radius: var(--radius_sm); }
+.back_link:hover { color: var(--accent_ink); }
+.back_link .icon { width: 1.25rem; height: 1.25rem; }
 @media (max-width: 40rem) { .page_head { flex-wrap: wrap; } .page_head_actions { flex: 1 1 100%; } }
 
 .section_head { display: flex; align-items: center; justify-content: space-between; flex-wrap: nowrap; gap: var(--space_16); padding-bottom: var(--space_12); border-bottom: var(--border_width) solid var(--border); }
