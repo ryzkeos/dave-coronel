@@ -43,3 +43,7 @@ The program list follows the PLV article on Wikipedia. Course codes, titles, uni
 ### v0.3.1 (2026-11-29)
 
 - Changed the ports to 4021 for the backend and 6021 for the frontend.
+
+### v0.3.2 (2026-11-29)
+
+- Rebalanced the homepage on desktop with a smaller title, wider search bar, larger level cards and boxed totals.

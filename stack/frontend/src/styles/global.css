@@ -2648,3 +2648,92 @@ input[type='file'] {
   min-width: 0;
   max-width: 100%;
 }
+
+@media (min-width: 64rem) {
+  .cover_content {
+    max-width: 72rem;
+    gap: var(--space_6);
+    padding-block: var(--space_7, 4rem);
+  }
+
+  .cover_title {
+    font-size: clamp(4rem, 6.5vw, 6rem);
+  }
+
+  .cover_tagline {
+    max-width: 44rem;
+    font-size: 1.35rem;
+    line-height: 1.5;
+  }
+
+  .cover_eyebrow {
+    font-size: 0.9rem;
+  }
+
+  .cover_search {
+    width: min(100%, 44rem);
+    padding: 0.5rem 0.5rem 0.5rem 1.5rem;
+  }
+
+  .cover_search input {
+    height: 3rem;
+    font-size: 1.1rem;
+  }
+
+  .cover_search .button {
+    min-height: 3rem;
+    padding-inline: var(--space_6);
+    font-size: 1.05rem;
+  }
+
+  .cover_levels {
+    gap: var(--space_5);
+    margin-top: var(--space_5);
+  }
+
+  .cover_level {
+    gap: var(--space_2);
+    padding: var(--space_6) var(--space_3);
+  }
+
+  .cover_level:not(:last-child)::after {
+    width: var(--space_5);
+  }
+
+  .cover_level_number {
+    width: 2.75rem;
+    height: 2.75rem;
+    font-size: 1.15rem;
+  }
+
+  .cover_level_name {
+    font-size: 1.3rem;
+  }
+
+  .cover_level_note {
+    font-size: 0.95rem;
+  }
+
+  .cover_stats {
+    gap: var(--space_4);
+  }
+
+  .cover_stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 9rem;
+    padding: var(--space_3) var(--space_5);
+    border: 1px solid var(--border);
+    border-radius: var(--radius_md);
+    background: var(--bg_surface);
+    font-size: var(--text_sm);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .cover_stat strong {
+    font-size: 2rem;
+    letter-spacing: 0;
+  }
+}
