@@ -1,5 +1,6 @@
 'use client';
 
+import { Marquee } from '@/components/common/marquee';
 import { Row } from '@/components/common/row';
 import { AsyncView } from '@/components/common/async_view';
 import { Banner } from '@/components/common/banner';
@@ -37,7 +38,7 @@ function DashboardBody({ data }: { data: DashboardData }) {
   if (data.scope === 'player') {
     const none = !data.active_teams?.length;
     return (
-      <>
+      <div className="stack">
         {none && !data.pending_applications ? <Banner tone="info" action={<Button variant="primary" href="/teams">Browse Teams</Button>}>You are not on a team yet. Apply to join one.</Banner> : null}
         <Row justify="evenly" wrap className="stat_row">
           <StatCard icon="team" label="Active Teams" value={data.active_teams?.length ?? 0} href="/teams" />
@@ -53,14 +54,14 @@ function DashboardBody({ data }: { data: DashboardData }) {
               <div key={team.id} className="list_row">
                 <JerseyBadge number={team.jersey_number} />
                 <div className="list_row_main">
-                  <Link className="list_row_title truncate" href={`/teams/${team.team_id}`}>{team.team_name}</Link>
-                  <span className="list_row_sub">{team.position_name}</span>
+                  <Link className="list_row_title" href={`/teams/${team.team_id}`}><Marquee>{team.team_name}</Marquee></Link>
+                  <span className="list_row_sub"><Marquee>{team.position_name}</Marquee></span>
                 </div>
               </div>
             ))
           )}
         </section>
-      </>
+      </div>
     );
   }
 
@@ -75,7 +76,7 @@ function DashboardBody({ data }: { data: DashboardData }) {
   }
 
   return (
-    <>
+    <div className="stack">
       {data.pending_applications ? <Banner tone="warning" action={<Button variant="primary" href="/applications">Review</Button>}>{`${format_number(data.pending_applications)} applications need review.`}</Banner> : null}
       <Row justify="evenly" wrap className="stat_row">
         <StatCard icon="team" label="Teams" value={data.teams} href="/teams" />
@@ -89,7 +90,7 @@ function DashboardBody({ data }: { data: DashboardData }) {
         {data.open_slots?.length ? (
           data.open_slots.map((team) => (
             <div key={team.id} className="capacity_row">
-              <Link href={`/teams/${team.id}`} className="capacity_name" title={`${team.name} ${team.season}`}>{team.name}</Link>
+              <Link href={`/teams/${team.id}`} className="capacity_name"><Marquee>{team.name}</Marquee></Link>
               <Meter value={team.roster_count} max={team.roster_limit} label={`${team.name} roster capacity`} />
               <span className="capacity_count">{format_number(team.roster_count)} / {format_number(team.roster_limit)}</span>
             </div>
@@ -98,6 +99,6 @@ function DashboardBody({ data }: { data: DashboardData }) {
           <EmptyState icon="team" title="No Teams Yet" body="Create a team to start building a roster." action={<Button variant="primary" href="/teams">Go To Teams</Button>} />
         )}
       </section>
-    </>
+    </div>
   );
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { Marquee } from '@/components/common/marquee';
 import Link from 'next/link';
 import { useState } from 'react';
 import { IconButton } from '@/components/common/icon_button';
@@ -41,13 +42,13 @@ export function EventRow({ event, is_player, on_edit, on_delete }: Props) {
       </span>
       <div className="event_main">
         <div className="event_title">
-          <Link href={`/events/${event.id}`} className="truncate">{event.title}</Link>
+          <Link href={`/events/${event.id}`} className="event_title_link"><Marquee>{event.title}</Marquee></Link>
           <Tag tone="accent">{event.type}</Tag>
           {event.status !== 'scheduled' ? <StatusTag status={event.status} /> : null}
           {score ? <Tag tone="neutral">{score}</Tag> : null}
         </div>
-        <span className="event_meta" title={event.team_name}>{event.team_name}</span>
-        <span className="event_meta" title={detail}>{format_time(event.start_at)} To {format_time(event.end_at)}{detail ? `, ${detail}` : ''}</span>
+        <span className="event_meta"><Marquee>{event.team_name}</Marquee></span>
+        <span className="event_meta"><Marquee>{`${format_time(event.start_at)} To ${format_time(event.end_at)}${detail ? `, ${detail}` : ''}`}</Marquee></span>
       </div>
       <div className="event_side">
         {is_player && event.can_rsvp && !closed ? <Segmented label="Your reply" value={(rsvp ?? '') as Rsvp} options={RSVP_OPTIONS} on_change={reply} /> : null}
