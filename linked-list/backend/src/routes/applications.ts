@@ -1,3 +1,4 @@
+import { lineup_append } from '../lineup';
 import { all, get, insert_row, now_iso, run, tx, update_row } from '../db';
 import { conflict, forbidden, invalid, not_found } from '../errors';
 import { created, page_reply, route } from '../http';
@@ -122,6 +123,7 @@ route('POST', '/api/applications/:id/approve', ['admin', 'coach'], (ctx) => {
       position_id: data.position_id,
       jersey_number: data.jersey_number,
     });
+    lineup_append(team.id, entry_id);
     update_row('applications', id, { status: 'approved', reviewed_by: ctx.user!.id, reviewed_at: now_iso(), review_note: data.review_note });
     audit(ctx.user, 'approve', 'application', id, { roster_entry_id: entry_id, position_id: data.position_id, jersey_number: data.jersey_number });
     return { entry_id };

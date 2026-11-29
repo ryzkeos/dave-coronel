@@ -63,6 +63,9 @@ export type RosterRow = {
   is_captain: boolean;
   joined_at: string;
   position_id: number;
+  prev_id: number | null;
+  next_id: number | null;
+  lineup_position: number;
   first_name: string;
   last_name: string;
   photo_url: string | null;
