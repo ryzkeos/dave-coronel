@@ -56,8 +56,10 @@ npm run dev
 
 - Backend: http://localhost:4011
 - Frontend: http://localhost:6011
-- Set `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `ADMIN_NAME` in `backend/.env` before the first start. The admin account and four starter sports are created once.
-- Open the frontend, sign in as the admin, create the coaches and the teams, then players can apply.
+- Admin account: `admin@local.com` / `admin777` (John Ruenz). Change it with `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `ADMIN_NAME` in `backend/.env`.
+- `npm run seed` creates the admin account and the four starter sports.
+- `npm run seed:info` adds the mock data for the presentation: coaches, a viewer, players, five teams, applications in every status, rosters, events, attendance and the audit log. The demo accounts use the password `demo12345` (`coach.reyes@local.com`, `coach.santos@local.com`, `viewer@local.com`, `player01@local.com` and up).
+- `npm run seed:reset` wipes the database and the uploaded photos, then creates the admin again. Run `npm run seed:info` after it to load the mock data.
 
 ## TraceNet (graph)
 
