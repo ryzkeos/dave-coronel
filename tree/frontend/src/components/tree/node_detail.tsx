@@ -43,7 +43,7 @@ export function NodeDetail({ node, index, can_add, can_modify, show_drafts, on_s
           {node.description ? <p className={styles.description}>{node.description}</p> : null}
         </div>
         <div className={styles.actions}>
-          <Row justify="between">
+          <Row>
           {can_add && child_kind ? (
             <Button variant="primary" icon="plus" onClick={on_add}>
               {`Add ${child_label}`}
@@ -55,7 +55,7 @@ export function NodeDetail({ node, index, can_add, can_modify, show_drafts, on_s
         </div>
       </div>
 
-      <Row wrap justify="around">
+      <Row cols={3}>
         <StatCard icon="folder" label="Direct Items" value={format_number(children.length)} />
         <StatCard icon="file" label="Quiz Files Inside" value={format_number(stats.quiz_files)} />
         <StatCard icon="help" label="Questions Inside" value={format_number(stats.questions)} />

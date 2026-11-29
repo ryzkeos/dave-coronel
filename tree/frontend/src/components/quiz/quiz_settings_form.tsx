@@ -89,11 +89,11 @@ export function QuizSettingsForm({ quiz, on_saved }: { quiz: Quiz; on_saved: () 
         <DateTimeField label="Opens" value={open_at} on_change={set_open_at} error={errors.open_at} />
         <DateTimeField label="Closes" value={close_at} on_change={set_close_at} error={errors.close_at} />
       </div>
-      <Row wrap justify="center">
+      <Row wrap basis="14rem">
         <ToggleField label="Shuffle Questions" checked={shuffle} onChange={(event) => set_shuffle(event.target.checked)} />
         <ToggleField label="Show Answers After Submit" checked={show_answers} onChange={(event) => set_show_answers(event.target.checked)} />
       </Row>
-      <Row justify="between">
+      <Row>
         <Button type="submit" variant="primary" loading={loading}>
           Save Settings
         </Button>

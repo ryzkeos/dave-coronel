@@ -18,7 +18,7 @@ export function SectionNav() {
   const pathname = usePathname();
   return (
     <nav aria-label="Main">
-      <Row justify="around">
+      <Row>
         {ITEMS.map((item) => {
           const current = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
           return (

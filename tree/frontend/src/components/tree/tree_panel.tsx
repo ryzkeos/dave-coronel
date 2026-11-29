@@ -133,7 +133,7 @@ export function TreePanel({ index, selected_id, on_select, show_drafts }: TreePa
       <div className={styles.panel}>
         <SectionHead title="Subject Tree" note={`${index.by_id.size} Items`} />
         <SearchField label="Search Tree" value={query} on_change={set_query} />
-        <Row justify="between">
+        <Row>
           <Button icon="expand_all" onClick={expand_all}>Expand All</Button>
           <Button icon="collapse_all" onClick={collapse_all}>Collapse All</Button>
         </Row>

@@ -12,7 +12,7 @@
 
 .toast {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--space_3);
   padding: var(--space_3) var(--space_3) var(--space_3) var(--space_4);
   border: var(--border_width) solid currentColor;
@@ -26,7 +26,6 @@
 .text {
   flex: 1 1 auto;
   min-width: 0;
-  padding-top: 0.5rem;
   color: var(--text);
   overflow-wrap: anywhere;
 }

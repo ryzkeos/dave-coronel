@@ -14,7 +14,8 @@ import { Pagination } from "@/components/common/pagination";
 import { SearchField } from "@/components/common/search_field";
 import { SelectField } from "@/components/common/select_field";
 import { SkeletonList } from "@/components/common/skeleton";
-import { RowActions, Td, TableWrapper, Th } from "@/components/common/table_wrapper";
+import { PersonCell } from "@/components/common/person_cell";
+import { Cols, RowActions, Td, TableWrapper, Th } from "@/components/common/table_wrapper";
 import { use_toast } from "@/components/common/toast";
 import { PAGE_SIZE, ROLE_LABEL } from "@/config/constants";
 import { data_service } from "@/services/data_service";
@@ -74,29 +75,30 @@ function UsersContent() {
       ) : (
         <>
           <TableWrapper label="Users">
-            <table style={{ minWidth: "56rem" }}>
+            <table style={{ minWidth: "62rem" }}>
+              <Cols widths={["14rem", "auto", "9rem", "7rem", "7rem", "6rem", "11rem", "6rem"]} />
               <thead>
                 <tr>
                   <Th>Name</Th>
                   <Th>Email</Th>
-                  <Th>ID Number</Th>
+                  <Th align="center">ID Number</Th>
                   <Th align="center">Role</Th>
                   <Th align="center">Status</Th>
                   <Th align="center">Attempts</Th>
-                  <Th>Last Login</Th>
-                  <Th align="center">Edit</Th>
+                  <Th align="center">Last Login</Th>
+                  <Th align="center">Actions</Th>
                 </tr>
               </thead>
               <tbody>
                 {state.data.items.map((row) => (
                   <tr key={row.id}>
-                    <Td truncate>{full_name(row)}</Td>
+                    <Td><PersonCell person={row} /></Td>
                     <Td truncate>{row.email}</Td>
-                    <Td>{row.id_number ?? "N/A"}</Td>
+                    <Td align="center">{row.id_number ?? "N/A"}</Td>
                     <Td align="center"><Badge tone={row.role === "admin" ? "accent" : row.role === "teacher" ? "info" : "neutral"}>{ROLE_LABEL[row.role]}</Badge></Td>
                     <Td align="center"><Badge tone={row.status === "active" ? "success" : "error"}>{row.status === "active" ? "Active" : "Inactive"}</Badge></Td>
                     <Td align="center">{format_number(row.attempts_count)}</Td>
-                    <Td>{format_date_time(row.last_login_at)}</Td>
+                    <Td align="center">{format_date_time(row.last_login_at)}</Td>
                     <Td align="center">
                       <RowActions>
                         <IconButton compact icon="edit" label={`Edit ${full_name(row)}`} onClick={() => open_form(row)} />

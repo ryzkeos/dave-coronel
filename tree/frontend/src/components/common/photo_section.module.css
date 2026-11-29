@@ -1,0 +1,32 @@
+.photo {
+  display: flex;
+  align-items: center;
+  gap: var(--space_6);
+}
+
+.body {
+  display: grid;
+  flex: 1 1 auto;
+  gap: var(--space_3);
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--text_section);
+}
+
+.note {
+  color: var(--text_muted);
+  font-size: var(--text_caption);
+}
+
+@media (max-width: 40rem) {
+  .photo {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .body {
+    width: 100%;
+  }
+}

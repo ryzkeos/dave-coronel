@@ -31,7 +31,7 @@ export function QuizOverview({ detail, is_staff }: { detail: QuizDetail; is_staf
     <div className={styles.overview}>
       {quiz.description ? <p style={{ color: "var(--text_muted)" }}>{quiz.description}</p> : null}
       {is_staff && quiz.status === "draft" ? <Banner tone="warning">This quiz is a draft. Students cannot see it until you publish it.</Banner> : null}
-      <Row wrap justify="center">
+      <Row cols={5}>
         {facts.map(([label, value]) => (
           <dl key={label} className={styles.fact}>
             <dt>{format_text(label)}</dt>

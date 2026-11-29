@@ -1,6 +1,7 @@
 .link {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: var(--space_2);
   min-height: var(--touch_target);
   padding: 0 var(--space_4);

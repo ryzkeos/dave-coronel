@@ -18,7 +18,7 @@ export function PageHead({ title, subtitle, actions }: PageHeadProps) {
       </div>
       {actions ? (
         <div className={styles.actions}>
-          <Row justify="between">{actions}</Row>
+          <Row>{actions}</Row>
         </div>
       ) : null}
     </div>

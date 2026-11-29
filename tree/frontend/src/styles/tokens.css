@@ -113,3 +113,12 @@
 :root {
   --picker_year_width: 6.5rem;
 }
+
+:root {
+  --avatar_small: 2.25rem;
+  --avatar_large: 7rem;
+}
+
+:root {
+  --text_hero: 2.25rem;
+}

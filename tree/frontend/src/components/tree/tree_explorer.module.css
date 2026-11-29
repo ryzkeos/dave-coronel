@@ -2,14 +2,14 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space_4);
-  align-items: start;
+  align-items: stretch;
 }
 
 .detail_wrap {
   display: grid;
   gap: var(--space_3);
   min-width: 0;
-  scroll-margin-top: 8rem;
+  align-content: stretch;
 }
 
 @media (min-width: 64rem) {
