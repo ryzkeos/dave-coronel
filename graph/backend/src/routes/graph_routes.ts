@@ -7,6 +7,7 @@ import { aggregate, centrality, clusters, exposure_of, hotspots, shortest_hops, 
 import { build_network, type Network } from '../domain/network.js';
 import { infer_source } from '../domain/source.js';
 import { find_suspects, locate } from '../domain/suspects.js';
+import { active_road_network } from './map_routes.js';
 import { INTERVENTIONS, simulate } from '../domain/simulation.js';
 import { sync_person_status } from '../domain/status.js';
 import { infectious_window, trace_contacts } from '../domain/tracing.js';
@@ -261,16 +262,37 @@ graph_router.get('/suspects', ((req, res) => {
   const net = network_for(req);
   const only = req.query.case_person_id ? parse_id(req.query.case_person_id) : undefined;
   if (only !== undefined && !net.persons.has(only)) throw not_found('person not found');
+  const focus_id = req.query.focus_person_id ? parse_id(req.query.focus_person_id) : undefined;
   const result = find_suspects(net, only);
-  res.json({
-    cases: result.case_ids.map((id) => ({ ...person_card(net, id), ...locate(net, id, []) })),
-    suspects: result.suspects.map((item) => ({
+  const roads = active_road_network();
+  const cases = result.case_ids.map((id) => ({ ...person_card(net, id), ...locate(net, id, []) }));
+  const case_at = new Map(cases.map((item) => [item.id, item]));
+  let measured = 0;
+  const suspects = result.suspects.map((item) => {
+    const origin = case_at.get(item.case_person_id);
+    let road_m: number | null = null;
+    let walk_minutes: number | null = null;
+    if (roads && measured < 60 && item.lat !== null && item.lng !== null && origin?.lat != null && origin.lng != null) {
+      measured += 1;
+      const trip = roads.route([item.lat, item.lng], [origin.lat, origin.lng], 'walk');
+      if (trip.found) {
+        road_m = trip.distance_m;
+        walk_minutes = trip.minutes;
+      }
+    }
+    const nearness = road_m === null ? 0 : Math.exp(-road_m / 1500);
+    return {
       ...item,
       person: person_card(net, item.person_id),
       places: item.place_ids.map((id) => place_card(net, id)).filter(Boolean),
-    })),
-    unplaced: result.unplaced,
+      road_m,
+      walk_minutes,
+      priority: Math.round(item.risk * (1 + 0.25 * nearness) * 1000) / 1000,
+    };
   });
+  suspects.sort((a, b) => b.priority - a.priority);
+  const focus = focus_id !== undefined && net.persons.has(focus_id) ? { ...person_card(net, focus_id), ...locate(net, focus_id, []) } : null;
+  res.json({ cases, suspects, unplaced: result.unplaced, focus });
 }) as RequestHandler);
 
 graph_router.get('/tree', ((req, res) => {
