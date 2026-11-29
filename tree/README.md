@@ -30,7 +30,7 @@ Main features:
 - Profile photos with upload, change, and remove.
 - Light and dark themes, fully responsive from phones to desktops.
 
-The backend runs on port 4000 and the frontend on 3000. The frontend calls `/api` and Next proxies it to the backend, so session cookies stay same-origin and HttpOnly. Both servers listen on all interfaces and CORS allows every origin, so another device on the same network opens the app at the host address.
+The backend runs on port 4020 and the frontend on 6020. The frontend calls `/api` and Next proxies it to the backend, so session cookies stay same-origin and HttpOnly. Both servers listen on all interfaces and CORS allows every origin, so another device on the same network opens the app at the host address.
 
 Students can sign up on their own. Teacher and admin accounts are created by an admin. The seed script loads the sample users, subjects, quiz files, questions and attempts. The shared parts live in `frontend/src` and are reused by every page: the common components, the Row that spaces same-type rows with an explicit justify, the popover, the date field, the time field, the date and time field and the picker trigger, the date helpers, the design tokens, the text helpers, the hooks, the api client and the backend helpers.
 
@@ -58,3 +58,10 @@ Students can sign up on their own. Teacher and admin accounts are created by an 
 - Rows now span their parent: buttons, tabs and navigation share the width evenly, a lone item fills the row on every screen size, stat cards sit on one or two balanced rows, and card pairs are equal in width and height.
 - Added profile photos with upload, change and remove. The server checks the file signature and size, stores the image privately and serves it only to its owner and to admins.
 - Tables now use fixed columns with an Actions column, the app fits the screen so only the page area scrolls, and the header profile block shows the photo.
+
+### v0.4 (2026-11-29)
+
+- Added the seed commands: `npm run seed` creates only the admin John Ruenz, `npm run seed:info` adds all the mock information and `npm run seed:reset` wipes the database again.
+- Changed the default ports to 6020 for the frontend and 4020 for the backend.
+- The header now shows only the title Exam Tree.
+- Redesigned the profile photo section with a drag and drop zone, a camera badge and inline messages. Any photo is cropped and resized in the browser, so large phone photos upload without errors.
