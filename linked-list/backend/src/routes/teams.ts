@@ -1,4 +1,5 @@
-import { all, get, insert_row, run, update_row } from '../db';
+import { lineup_ids, lineup_move } from '../lineup';
+import { all, get, insert_row, run, tx, update_row } from '../db';
 import { conflict, forbidden, invalid, not_found } from '../errors';
 import { created, route } from '../http';
 import { age_on, audit, coach_owns_team, effective_limit, photo_url, team_with_sport } from '../util';
@@ -81,17 +82,21 @@ route('GET', '/api/teams/:id/roster', 'any', (ctx) => {
   if (!team) throw not_found('Team not found.');
   const staff = coach_owns_team(ctx.user!, team);
   const rows = all(
-    `SELECT r.id, r.player_id, r.jersey_number, r.status, r.is_captain, r.joined_at, r.position_id,
+    `SELECT r.id, r.player_id, r.jersey_number, r.status, r.is_captain, r.joined_at, r.position_id, r.prev_id, r.next_id,
             p.first_name, p.last_name, p.photo_path, p.birth_date, p.height_cm, p.weight_kg, p.phone,
             ps.name AS position_name, ps.abbreviation AS position_abbreviation
        FROM roster_entries r JOIN players p ON p.id = r.player_id JOIN positions ps ON ps.id = r.position_id
-      WHERE r.team_id = ? AND r.left_at IS NULL ORDER BY r.jersey_number`,
+      WHERE r.team_id = ? AND r.left_at IS NULL`,
     team.id,
   );
-  return rows.map((row) => {
+  const order = lineup_ids(team.id);
+  const place = (id: number) => (order.includes(id) ? order.indexOf(id) : order.length + id);
+  rows.sort((a, b) => place(a.id) - place(b.id));
+  return rows.map((row, index) => {
     const { photo_path, birth_date, height_cm, weight_kg, phone, ...open } = row;
     return {
       ...open,
+      lineup_position: index + 1,
       photo_url: photo_url(photo_path),
       ...(staff ? { age: age_on(birth_date), height_cm, weight_kg, phone } : {}),
     };
@@ -142,4 +147,18 @@ route('DELETE', '/api/teams/:id', ['admin'], (ctx) => {
   }
   run('DELETE FROM teams WHERE id = ?', id);
   audit(ctx.user, 'delete', 'team', id);
+});
+
+route('PUT', '/api/teams/:id/lineup', ['admin', 'coach'], (ctx) => {
+  const team = team_with_sport(Number(ctx.params.id));
+  if (!team) throw not_found('Team not found.');
+  if (!coach_owns_team(ctx.user!, team)) throw forbidden();
+  const entry_id = Number(ctx.body.entry_id);
+  const after = ctx.body.after_entry_id === null || ctx.body.after_entry_id === undefined ? null : Number(ctx.body.after_entry_id);
+  const active = (id: number) => Boolean(get('SELECT 1 FROM roster_entries WHERE id = ? AND team_id = ? AND left_at IS NULL', id, team.id));
+  if (!Number.isInteger(entry_id) || !active(entry_id)) throw invalid('Check the highlighted fields.', { entry_id: 'Choose a player on this roster.' });
+  if (after !== null && (!Number.isInteger(after) || !active(after))) throw invalid('Check the highlighted fields.', { after_entry_id: 'Choose a player on this roster.' });
+  tx(() => lineup_move(team.id, entry_id, after));
+  audit(ctx.user, 'lineup_move', 'roster_entry', entry_id, { after_entry_id: after });
+  return { order: lineup_ids(team.id) };
 });

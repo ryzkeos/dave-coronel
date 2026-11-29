@@ -34,6 +34,7 @@ const main = async () => {
   const { seed } = await import('../seed.js');
   const { hash_password } = await import('../auth.js');
   const { audit } = await import('../util.js');
+  const { lineup_append } = await import('../lineup.js');
   seed();
 
   if (get('SELECT 1 FROM users WHERE email = ?', 'coach.reyes@local.com')) {
@@ -97,6 +98,7 @@ const main = async () => {
         const released = index >= spec.roster;
         const app_id = insert_row('applications', { player_id, team_id, preferred_position_id: position_id, message: 'I would like to join the team this season.', status: released ? 'released' : 'approved', reviewed_by: coaches[spec.coach], reviewed_at: iso(-40 + index), review_note: released ? 'Released at the end of the preseason.' : 'Welcome to the team.', created_at: iso(-45 + index) });
         const entry_id = insert_row('roster_entries', { player_id, team_id, application_id: app_id, position_id, jersey_number: jersey, status: index === 3 ? 'injured' : 'active', is_captain: index === 0, joined_at: iso(-40 + index), left_at: released ? iso(-5) : null, left_reason: released ? 'Moved to another city.' : null });
+        if (!released) lineup_append(team_id, entry_id);
         audit(actor, 'approve', 'application', app_id, { roster_entry_id: entry_id, jersey_number: jersey });
         if (released) audit(actor, 'release', 'roster_entry', entry_id, { reason: 'Moved to another city.' });
         else taken.push({ player_id, entry_id });

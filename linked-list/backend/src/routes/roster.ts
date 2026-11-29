@@ -1,6 +1,7 @@
 import { get, now_iso, run, tx, update_row } from '../db';
 import { conflict, forbidden, invalid, not_found } from '../errors';
 import { route } from '../http';
+import { lineup_unlink } from '../lineup';
 import { audit, coach_owns_team, team_with_sport } from '../util';
 import { parse } from '../validate';
 
@@ -63,6 +64,7 @@ route('POST', '/api/roster/:id/release', ['admin', 'coach'], (ctx) => {
   if (entry.left_at) throw conflict('This player has already left the roster.');
   const data = parse(ctx.body, [{ key: 'left_reason', label: 'Reason', type: 'text', required: true, max: 300 }]);
   tx(() => {
+    lineup_unlink(id);
     update_row('roster_entries', id, { left_at: now_iso(), left_reason: data.left_reason, is_captain: false, status: 'inactive' });
     if (entry.application_id) update_row('applications', entry.application_id, { status: 'released' });
   });
