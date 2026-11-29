@@ -17,7 +17,7 @@ export const config = {
   upload_dir: path.resolve(root, process.env.UPLOAD_DIR ?? 'uploads'),
   cors_origins: list(process.env.CORS_ORIGINS, '*'),
   session_days: Number(process.env.SESSION_DAYS ?? 7),
-  admin_email: process.env.ADMIN_EMAIL ?? '',
-  admin_password: process.env.ADMIN_PASSWORD ?? '',
-  admin_name: process.env.ADMIN_NAME ?? 'Team Admin',
+  admin_email: process.env.ADMIN_EMAIL ?? 'admin@local.com',
+  admin_password: process.env.ADMIN_PASSWORD ?? 'admin777',
+  admin_name: process.env.ADMIN_NAME ?? 'John Ruenz',
 };

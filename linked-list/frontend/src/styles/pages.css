@@ -70,3 +70,17 @@
 .attendance_select .field_input { height: 2.5rem; }
 .attendance_select .field_label { top: 1.25rem; }
 .attendance_select .field_box { --label_bg: var(--surface); }
+
+.lineup_chain { gap: var(--space_16); }
+.lineup_note { color: var(--muted); }
+.chain_scroll { overflow-x: auto; padding-block: var(--space_8); }
+.chain { display: flex; align-items: center; flex-wrap: nowrap; gap: var(--space_8); margin: 0; padding: 0; list-style: none; width: max-content; min-width: 100%; }
+.chain_item { display: flex; align-items: center; gap: var(--space_8); }
+.chain_end { display: inline-grid; place-items: center; min-height: var(--touch_target); padding: 0 var(--space_16); border: var(--border_width) dashed var(--border_strong); border-radius: var(--radius_md); color: var(--muted); font-weight: 600; text-transform: uppercase; font-size: var(--text_caption); }
+.chain_link { display: inline-grid; color: var(--accent_ink); }
+.chain_link .icon { width: 1.25rem; height: 1.25rem; }
+.chain_link .icon + .icon { margin-top: -0.5rem; }
+.chain_node { display: grid; gap: var(--space_8); width: 11rem; padding: var(--space_12); background: var(--surface_2); border: var(--border_width) solid var(--border_strong); border-radius: var(--radius_md); }
+.chain_node_data { display: grid; gap: var(--space_4); min-width: 0; font-weight: 600; }
+.chain_node_number { color: var(--accent_ink); font-variant-numeric: tabular-nums; }
+.chain_node_pointers { display: flex; justify-content: space-between; gap: var(--space_8); padding-top: var(--space_8); border-top: var(--border_width) solid var(--border); color: var(--muted); font-size: var(--text_caption); white-space: nowrap; }

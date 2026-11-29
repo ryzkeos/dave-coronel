@@ -12,27 +12,19 @@ import { sync_all_statuses } from '../domain/status.js';
 import { trace_contacts } from '../domain/tracing.js';
 import { add_days, date_of, days_between, today_string } from '../utils/time.js';
 
-const reset = process.argv.includes('--reset');
+const mode = process.argv.includes('--reset') ? 'reset' : process.argv.includes('--info') ? 'info' : 'admin';
 
-const TABLES = ['alert', 'audit_log', 'checkin', 'task', 'quarantine', 'lab_test', 'case_record', 'contact', 'visit', 'person', 'place', 'household', 'disease', 'session', '"user"'];
+const DATA_TABLES = ['alert', 'audit_log', 'checkin', 'task', 'quarantine', 'lab_test', 'case_record', 'contact', 'visit', 'person', 'place', 'household', 'disease'];
+const ALL_TABLES = ['map_graph', 'map_area', ...DATA_TABLES, 'session', '"user"'];
 
 apply_schema(db);
-if (reset) {
-  for (const table of TABLES) db.exec(`DELETE FROM ${table}`);
+
+function wipe(tables: string[]) {
+  for (const table of tables) db.exec(`DELETE FROM ${table}`);
   db.exec(`DELETE FROM sqlite_sequence`);
-} else if ((db.prepare('SELECT COUNT(*) AS count FROM "user"').get() as { count: number }).count > 0) {
-  console.log('database already has data. run with --reset to rebuild it.');
-  process.exit(0);
 }
 
-const env_password = (name: string) => {
-  const value = process.env[name];
-  if (!value || value.length < 8) {
-    console.error(`${name} must be set to at least 8 characters`);
-    process.exit(1);
-  }
-  return value;
-};
+const env_value = (name: string, fallback: string) => process.env[name] || fallback;
 
 function make_rng(seed: number) {
   let state = seed >>> 0;
@@ -65,18 +57,25 @@ const START = add_days(today, -42);
 const local_iso = (ymd: string, hour: number, minute: number) => new Date(`${ymd}T${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00+08:00`).toISOString();
 const weekday = (ymd: string) => new Date(`${ymd}T00:00:00Z`).getUTCDay();
 
+async function ensure_user(name: string, email: string, password: string, role: string) {
+  const found = db.prepare(`SELECT id FROM "user" WHERE email = ?`).get(email) as { id: number } | undefined;
+  if (found) return { id: found.id, created: false };
+  const hash = await hash_password(password);
+  const id = Number(db.prepare(`INSERT INTO "user" (name, email, password_hash, role) VALUES (?, ?, ?, ?)`).run(name, email, hash, role).lastInsertRowid);
+  return { id, created: true };
+}
+
+async function seed_admin() {
+  return ensure_user(env_value('SEED_ADMIN_NAME', 'John Ruenz'), env_value('SEED_ADMIN_EMAIL', 'admin@local.com'), env_value('SEED_ADMIN_PASSWORD', 'admin777'), 'admin');
+}
+
 async function seed_users() {
-  const admin_hash = await hash_password(env_password('SEED_ADMIN_PASSWORD'));
-  const tracer_hash = await hash_password(env_password('SEED_TRACER_PASSWORD'));
-  const viewer_hash = await hash_password(env_password('SEED_VIEWER_PASSWORD'));
-  const insert = db.prepare(`INSERT INTO "user" (name, email, password_hash, role) VALUES (?, ?, ?, ?)`);
-  const admin_name = process.env.SEED_ADMIN_NAME || 'Admin';
-  const admin_email = process.env.SEED_ADMIN_EMAIL || 'admin@contact-tracing.local';
-  const admin = Number(insert.run(admin_name, admin_email, admin_hash, 'admin').lastInsertRowid);
-  const tracer_a = Number(insert.run('Maria Lourdes Santos', 'tracer@contact-tracing.local', tracer_hash, 'tracer').lastInsertRowid);
-  const tracer_b = Number(insert.run('Jun Dela Pena', 'tracer2@contact-tracing.local', tracer_hash, 'tracer').lastInsertRowid);
-  insert.run('Health Office Viewer', 'viewer@contact-tracing.local', viewer_hash, 'viewer');
-  return { admin, tracers: [tracer_a, tracer_b] };
+  const admin = await seed_admin();
+  const tracer_password = env_value('SEED_TRACER_PASSWORD', 'tracer777');
+  const tracer_a = await ensure_user('Maria Lourdes Santos', 'tracer@contact-tracing.local', tracer_password, 'tracer');
+  const tracer_b = await ensure_user('Jun Dela Pena', 'tracer2@contact-tracing.local', tracer_password, 'tracer');
+  await ensure_user('Health Office Viewer', 'viewer@contact-tracing.local', env_value('SEED_VIEWER_PASSWORD', 'viewer777'), 'viewer');
+  return { admin: admin.id, tracers: [tracer_a.id, tracer_b.id] };
 }
 
 function seed_diseases() {
@@ -596,7 +595,8 @@ function write_other_diseases(flu_id: number, measles_id: number, covid_ids: Set
   });
 }
 
-async function main() {
+async function seed_information() {
+  wipe(DATA_TABLES);
   const users = await seed_users();
   const diseases = seed_diseases();
   seed_places();
@@ -618,8 +618,21 @@ async function main() {
 
   const count = (table: string) => (db.prepare(`SELECT COUNT(*) AS count FROM ${table}`).get() as { count: number }).count;
   console.log(
-    `seeded ${count('person')} people, ${count('household')} households, ${count('place')} places, ${count('visit')} visits, ${count('contact')} contacts, ${count('case_record')} cases, ${count('lab_test')} tests, ${count('quarantine')} quarantine records, ${count('alert')} alerts`,
+    `mockup data loaded: ${count('person')} people, ${count('household')} households, ${count('place')} places, ${count('visit')} visits, ${count('contact')} contacts, ${count('case_record')} cases, ${count('lab_test')} tests, ${count('quarantine')} quarantine records, ${count('alert')} alerts`,
   );
+}
+
+async function main() {
+  if (mode === 'reset') {
+    wipe(ALL_TABLES);
+    console.log('database wiped. run npm run seed to create the admin account.');
+  } else if (mode === 'info') {
+    await seed_information();
+    console.log('accounts: admin, tracer and viewer use the passwords from the env file.');
+  } else {
+    const admin = await seed_admin();
+    console.log(admin.created ? `admin account created: ${env_value('SEED_ADMIN_EMAIL', 'admin@local.com')}` : 'admin account already exists.');
+  }
   db.close();
 }
 

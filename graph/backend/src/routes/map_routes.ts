@@ -50,6 +50,11 @@ export function area_summaries() {
   return (db.prepare('SELECT * FROM map_area ORDER BY name').all() as AreaRow[]).map(summary);
 }
 
+export function active_road_network(): RoadNetwork | null {
+  const area = active_area();
+  return area ? network_for(area.id) : null;
+}
+
 function network_for(area_id: number): RoadNetwork | null {
   const hit = cached_network(area_id);
   if (hit) return hit;

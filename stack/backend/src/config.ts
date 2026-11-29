@@ -9,7 +9,8 @@ function required_env(name: string): string {
 const session_secret = required_env('SESSION_SECRET');
 if (session_secret.length < 32) throw new Error('SESSION_SECRET must be at least 32 characters');
 
-if (required_env('ADMIN_PASSWORD').length < 8) throw new Error('ADMIN_PASSWORD must be at least 8 characters');
+const admin_password = process.env.ADMIN_PASSWORD || 'admin777';
+if (admin_password.length < 8) throw new Error('ADMIN_PASSWORD must be at least 8 characters');
 
 export const config = {
   port: Number(process.env.PORT ?? 4021),
@@ -19,11 +20,10 @@ export const config = {
     .map((value) => value.trim().replace(/\/+$/, ''))
     .filter(Boolean),
   cors_allow_lan: (process.env.CORS_ALLOW_LAN ?? 'true').toLowerCase() !== 'false',
-  seed_sample_data: (process.env.SEED_SAMPLE_DATA ?? 'true').toLowerCase() !== 'false',
   is_production: process.env.NODE_ENV === 'production',
-  admin_name: (process.env.ADMIN_NAME ?? '').trim() || 'Admin',
-  admin_email: required_env('ADMIN_EMAIL').trim().toLowerCase(),
-  admin_password: required_env('ADMIN_PASSWORD'),
+  admin_name: (process.env.ADMIN_NAME ?? '').trim() || 'John Ruenz',
+  admin_email: (process.env.ADMIN_EMAIL ?? '').trim().toLowerCase() || 'admin@local.com',
+  admin_password,
   session_secret,
   session_ttl_ms: 1000 * 60 * 60 * 8,
   max_body_bytes: 512 * 1024,

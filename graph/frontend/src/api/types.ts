@@ -75,12 +75,16 @@ export interface SuspectItem {
   lng: number | null;
   person: PersonCard | null;
   places: { id: number; name: string; type: string }[];
+  road_m: number | null;
+  walk_minutes: number | null;
+  priority: number;
 }
 
 export interface SuspectsResponse {
   cases: (PersonCard & { lat: number | null; lng: number | null })[];
   suspects: SuspectItem[];
   unplaced: number;
+  focus: (PersonCard & { lat: number | null; lng: number | null }) | null;
 }
 
 export interface Meta {

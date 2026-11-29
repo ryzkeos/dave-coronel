@@ -30,8 +30,10 @@ npm run dev
 
 - Backend: http://localhost:4013
 - Frontend: http://localhost:6013
-- Demo account: `demo@example.com` / `demo_pass_1`
-- `npm run seed` creates the demo account with sample tasks.
+- Admin account: `admin@local.com` / `admin777` (John Ruenz). Change it with `SEED_ADMIN_*` in `.env`.
+- `npm run seed` creates the admin account.
+- `npm run seed:info` adds mockup tasks for the admin and two mock accounts (`maya.santos@local.com` and `luis.reyes@local.com`, password `mockup777`), for the presentation.
+- `npm run seed:reset` wipes everything in the database. Run `npm run seed` after it to create the admin again.
 - To use it from another device on the network, open `http://<computer-ip>:6013`. The frontend proxies `/api` to the backend.
 
 ## Team Roster (linked-list)
@@ -54,8 +56,10 @@ npm run dev
 
 - Backend: http://localhost:4011
 - Frontend: http://localhost:6011
-- Set `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `ADMIN_NAME` in `backend/.env` before the first start. The admin account and four starter sports are created once.
-- Open the frontend, sign in as the admin, create the coaches and the teams, then players can apply.
+- Admin account: `admin@local.com` / `admin777` (John Ruenz). Change it with `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `ADMIN_NAME` in `backend/.env`.
+- `npm run seed` creates the admin account and the four starter sports.
+- `npm run seed:info` adds the mock data for the presentation: coaches, a viewer, players, five teams, applications in every status, rosters, events, attendance and the audit log. The demo accounts use the password `demo12345` (`coach.reyes@local.com`, `coach.santos@local.com`, `viewer@local.com`, `player01@local.com` and up).
+- `npm run seed:reset` wipes the database and the uploaded photos, then creates the admin again. Run `npm run seed:info` after it to load the mock data.
 
 ## TraceNet (graph)
 
@@ -65,10 +69,11 @@ npm install
 cp .env.example .env
 ```
 
-Set `SEED_ADMIN_PASSWORD`, `SEED_TRACER_PASSWORD` and `SEED_VIEWER_PASSWORD` in `graph/backend/.env`, then:
+Optionally change the `SEED_` values in `graph/backend/.env`, then:
 
 ```bash
 npm run seed
+npm run seed:info
 npm run dev
 ```
 
@@ -82,8 +87,9 @@ npm run dev
 
 - Backend: http://localhost:4014
 - Frontend: http://localhost:6014
-- Seeded accounts: `admin@contact-tracing.local`, `tracer@contact-tracing.local` and `viewer@contact-tracing.local`, with the passwords you set in `.env`.
-- `npm run seed:reset` wipes and rebuilds the database.
+- `npm run seed` creates the admin account only. Default: `admin@local.com` and `admin777`, named John Ruenz.
+- `npm run seed:info` loads all the mockup data for the demo, and adds the tracer and viewer accounts.
+- `npm run seed:reset` wipes everything, including accounts. Run `npm run seed` again after it.
 - The map data page reads the OpenStreetMap extract in `backend/osm_data`.
 
 ## Printing Shop Services (queue)
@@ -122,7 +128,7 @@ cp .env.example .env
 npm run dev
 ```
 
-Set `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `SESSION_SECRET` in `stack/backend/.env` before the first start. Then, in a second terminal:
+Set `SESSION_SECRET` in `stack/backend/.env` before the first start. The admin values are optional. Then, in a second terminal:
 
 ```bash
 cd stack/frontend
@@ -132,9 +138,11 @@ npm run dev
 
 - Backend: http://localhost:4021
 - Frontend: http://localhost:6021
-- The first admin is created from the values in `.env`.
+- The database starts empty. Run these in `stack/backend`:
+  - `npm run seed` creates the admin account. The defaults are `admin@local.com` and `admin777`, named John Ruenz. Change them with `ADMIN_NAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`.
+  - `npm run seed:info` adds the mock curriculum: 3 programs, 12 year levels, 25 semesters and 132 courses with full descriptions.
+  - `npm run seed:reset` wipes everything, including users and uploaded files. Run `npm run seed` again afterwards.
 - The database is `backend/data/course_atlas.sqlite` and the uploads are `backend/data/uploads`.
-- Set `SEED_SAMPLE_DATA=false` to start empty.
 
 ## Exam Tree (tree)
 
