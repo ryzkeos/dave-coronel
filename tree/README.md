@@ -27,6 +27,7 @@ Main features:
 - Dashboards per role, attempt history, student results per quiz.
 - Admin user management and an activity log.
 - Custom date and time pickers that look and work the same in every browser, with no native pickers.
+- Profile photos with upload, change, and remove.
 - Light and dark themes, fully responsive from phones to desktops.
 
 The backend runs on port 4000 and the frontend on 3000. The frontend calls `/api` and Next proxies it to the backend, so session cookies stay same-origin and HttpOnly. Both servers listen on all interfaces and CORS allows every origin, so another device on the same network opens the app at the host address.
@@ -50,3 +51,10 @@ Students can sign up on their own. Teacher and admin accounts are created by an 
 
 - Replaced the native date, time and date-time inputs with custom pickers and added one global block that hides the native browser controls.
 - Added the shared Row layout and moved the button groups, the navigation, the tabs, the stat cards, the chips and the card grids to it.
+
+### v0.3 (2026-11-29)
+
+- Reworked the log in and sign up screens into a clean two panel layout with a preview of the seven tree levels.
+- Rows now span their parent: buttons, tabs and navigation share the width evenly, a lone item fills the row on every screen size, stat cards sit on one or two balanced rows, and card pairs are equal in width and height.
+- Added profile photos with upload, change and remove. The server checks the file signature and size, stores the image privately and serves it only to its owner and to admins.
+- Tables now use fixed columns with an Actions column, the app fits the screen so only the page area scrolls, and the header profile block shows the photo.
