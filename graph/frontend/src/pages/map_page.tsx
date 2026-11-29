@@ -1,11 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { api, error_message } from '../api/client';
 import type { Hotspot, ListResponse, Place, RoadSegment, RouteOption, RouteResponse, SuspectsResponse } from '../api/types';
 import { use_async } from '../api/use_async';
 import { Tag } from '../components/data/badges';
 import { DataTable } from '../components/data/data_table';
-import { LeafletMap, type MapLink, type MapMarker, type MapPin, type MapRoute } from '../components/map/leaflet_map';
+import { LeafletMap, type MapLink, type MapMarker, type MapMe, type MapPin, type MapRoute } from '../components/map/leaflet_map';
 import { Button } from '../components/ui/button';
 import { SelectField } from '../components/ui/fields';
 import { PickButton } from '../components/ui/pick_button';
@@ -39,6 +39,7 @@ export function MapPage() {
   const toast = use_toast();
   const [params, set_params] = useSearchParams();
   const focus = params.get('case') ?? '';
+  const person_focus = params.get('person') ?? '';
   const [show_places, set_show_places] = useState(true);
   const [show_hotspots, set_show_hotspots] = useState(true);
   const [show_suspects, set_show_suspects] = useState(true);
@@ -50,12 +51,14 @@ export function MapPage() {
   const [options, set_options] = useState<RouteOption[]>([]);
   const [chosen, set_chosen] = useState(1);
   const [busy, set_busy] = useState(false);
+  const [me, set_me] = useState<MapMe | null>(null);
+  const [watch_id, set_watch_id] = useState<number | null>(null);
 
   const has_roads = Boolean(meta?.area?.has_roads);
   const ready = disease_id !== null;
   const places = use_async((signal) => api.get<ListResponse<Place>>('/places', { limit: 500 }, signal), [meta?.area?.id], true);
   const hotspots = use_async((signal) => api.get<{ items: Hotspot[] }>('/graph/hotspots', { disease_id: disease_id ?? '' }, signal), [disease_id], ready);
-  const suspects = use_async((signal) => api.get<SuspectsResponse>('/graph/suspects', { disease_id: disease_id ?? '', case_person_id: focus }, signal), [disease_id, focus], ready);
+  const suspects = use_async((signal) => api.get<SuspectsResponse>('/graph/suspects', { disease_id: disease_id ?? '', case_person_id: focus, focus_person_id: person_focus }, signal), [disease_id, focus, person_focus], ready);
   const roads = use_async((signal) => api.get<{ segments: RoadSegment[] }>('/map/roads', { level: road_level }, signal), [road_level, meta?.area?.id], has_roads && road_level !== 'off');
 
   const spot_by_place = useMemo(() => new Map((hotspots.data?.items ?? []).map((item) => [item.place_id, item])), [hotspots.data]);
@@ -97,6 +100,10 @@ export function MapPage() {
         });
       }
     }
+    const target = suspects.data?.focus;
+    if (target && target.lat !== null && target.lng !== null && !list.some((item) => item.id === PERSON_BASE + target.id)) {
+      list.push({ id: PERSON_BASE + target.id, lat: target.lat, lng: target.lng, label: target.full_name, tone: 'neutral', detail: 'Person', kind: 'suspect' });
+    }
     return list;
   }, [places.data, spot_by_place, show_places, show_hotspots, show_suspects, suspects.data]);
 
@@ -113,13 +120,13 @@ export function MapPage() {
   }, [placed, case_by_id, show_suspects, focus, selected]);
 
   const points = useMemo<Point[]>(() => {
-    const list: Point[] = [];
+    const list: Point[] = me ? [{ key: 'me', label: 'My Location', lat: me.lat, lng: me.lng }] : [];
     for (const place of places.data?.items ?? []) list.push({ key: `place_${place.id}`, label: place.name, lat: place.lat, lng: place.lng });
     for (const item of suspects.data?.cases ?? []) if (item.lat !== null && item.lng !== null) list.push({ key: `person_${item.id}`, label: `${item.full_name} (Case)`, lat: item.lat, lng: item.lng });
     for (const item of placed) list.push({ key: `person_${item.person_id}`, label: `${item.person?.full_name ?? 'Person'} (Suspect)`, lat: item.lat as number, lng: item.lng as number });
     const seen = new Set<string>();
     return list.filter((item) => (seen.has(item.key) ? false : (seen.add(item.key), true)));
-  }, [places.data, suspects.data, placed]);
+  }, [places.data, suspects.data, placed, me]);
 
   const point_for_marker = (id: number): Point | null => {
     const marker = markers.find((item) => item.id === id);
@@ -151,6 +158,44 @@ export function MapPage() {
     setter(points.find((item) => item.key === key) ?? null);
   };
 
+  const stop_location = () => {
+    if (watch_id !== null) navigator.geolocation.clearWatch(watch_id);
+    set_watch_id(null);
+    set_me(null);
+  };
+
+  const toggle_location = () => {
+    if (watch_id !== null) {
+      stop_location();
+      return;
+    }
+    if (!('geolocation' in navigator)) {
+      toast.error('This device cannot share its location');
+      return;
+    }
+    const id = navigator.geolocation.watchPosition(
+      (position) => set_me({ lat: position.coords.latitude, lng: position.coords.longitude, accuracy: position.coords.accuracy }),
+      (error) => {
+        toast.error(error.code === error.PERMISSION_DENIED ? 'Location is blocked. Allow it in the browser to use this.' : 'Could not get your location');
+        stop_location();
+      },
+      { enableHighAccuracy: true, maximumAge: 5000, timeout: 20000 },
+    );
+    set_watch_id(id);
+  };
+
+  useEffect(
+    () => () => {
+      if (watch_id !== null) navigator.geolocation.clearWatch(watch_id);
+    },
+    [watch_id],
+  );
+
+  useEffect(() => {
+    const target = suspects.data?.focus;
+    if (target && target.lat !== null && target.lng !== null) set_selected(PERSON_BASE + target.id);
+  }, [suspects.data?.focus]);
+
   const find = async () => {
     if (!from || !to) return;
     set_busy(true);
@@ -177,6 +222,7 @@ export function MapPage() {
   const selected_person = selected !== null && selected >= PERSON_BASE ? selected - PERSON_BASE : null;
   const selected_suspect = placed.find((item) => item.person_id === selected_person) ?? null;
   const selected_case = selected_person !== null ? case_by_id.get(selected_person) ?? null : null;
+  const selected_focus = selected_person !== null && !selected_suspect && !selected_case && suspects.data?.focus?.id === selected_person ? suspects.data.focus : null;
   const selected_place = selected !== null && selected < PERSON_BASE ? (places.data?.items ?? []).find((item) => item.id === selected) ?? null : null;
   const loading = (places.loading && !places.data) || (hotspots.loading && !hotspots.data);
 
@@ -197,6 +243,9 @@ export function MapPage() {
           {has_roads ? (
             <PickButton label="Roads" icon="map" value={road_level} options={[{ value: 'off', label: 'Roads Off' }, { value: 'major', label: 'Main Roads' }, { value: 'all', label: 'All Roads' }]} on_change={set_road_level} />
           ) : null}
+          <Button icon="target" aria-pressed={watch_id !== null} variant={watch_id !== null ? 'primary' : 'default'} title="Show my live location" onClick={toggle_location}>
+            <span className="nav_text">My Location</span>
+          </Button>
           <PickButton
             label="Case"
             icon="users"
@@ -217,7 +266,7 @@ export function MapPage() {
       ) : (
         <div className="graph_layout">
           <div className="stack">
-            <LeafletMap label="Contact tracing map" markers={markers} selected={selected} on_select={on_select} height="30rem" roads={road_level === 'off' ? [] : (roads.data?.segments ?? [])} routes={routes} on_route_select={set_chosen} links={links} pins={pins} on_map_click={on_tap} fit={routes.length === 0} />
+            <LeafletMap label="Contact tracing map" markers={markers} selected={selected} on_select={on_select} height="30rem" roads={road_level === 'off' ? [] : (roads.data?.segments ?? [])} routes={routes} on_route_select={set_chosen} links={links} pins={pins} me={me} on_map_click={on_tap} fit={routes.length === 0} />
             <Row justify="center" wrap className="map_key">
               <span className="key_item"><i className="key_dot key_high" />High</span>
               <span className="key_item"><i className="key_dot key_medium" />Medium</span>
@@ -227,7 +276,7 @@ export function MapPage() {
             </Row>
           </div>
           <aside className="card stack graph_side">
-            <h3>{selected_suspect ? (selected_suspect.person?.full_name ?? 'Suspect') : selected_case ? selected_case.full_name : selected_place ? selected_place.name : 'Details'}</h3>
+            <h3>{selected_suspect ? (selected_suspect.person?.full_name ?? 'Suspect') : selected_case ? selected_case.full_name : selected_focus ? selected_focus.full_name : selected_place ? selected_place.name : 'Details'}</h3>
             {selected_suspect ? (
               <>
                 <Row justify="between">
@@ -238,6 +287,7 @@ export function MapPage() {
                   Linked to <Link to={`/registry/people/${selected_suspect.case_person_id}`}>{case_by_id.get(selected_suspect.case_person_id)?.full_name ?? 'a case'}</Link>
                   {selected_suspect.places.length ? `, met at ${selected_suspect.places[0].name}` : ''}.
                 </p>
+                {selected_suspect.road_m !== null ? <p className="muted">{format_number(selected_suspect.road_m / 1000, 2)} km by road, {format_minutes(selected_suspect.walk_minutes ?? 0)} walking.</p> : null}
                 <Row justify="between">
                   <Link className="btn" to={`/registry/people/${selected_suspect.person_id}`}>Profile</Link>
                   <Link className="btn" to={`/tracing/source?person=${selected_suspect.case_person_id}`}>Trace</Link>
@@ -248,6 +298,8 @@ export function MapPage() {
                 <Link className="btn" to={`/registry/people/${selected_case.id}`}>Profile</Link>
                 <Button onClick={() => set_params({ case: String(selected_case.id) }, { replace: true })}>Only This Case</Button>
               </Row>
+            ) : selected_focus ? (
+              <Link className="btn" to={`/registry/people/${selected_focus.id}`}>Profile</Link>
             ) : selected_place ? (
               <>
                 <p className="muted">{humanize(selected_place.type)}, {selected_place.barangay}</p>
@@ -311,7 +363,7 @@ export function MapPage() {
         <DataTable
           rows={suspects.data?.suspects ?? []}
           row_key={(row) => `${row.kind}_${row.person_id}`}
-          min_width="44rem"
+          min_width="48rem"
           empty_icon="users"
           empty_title="No Suspects"
           columns={[
@@ -319,6 +371,7 @@ export function MapPage() {
             { key: 'kind', header: 'Type', align: 'center', plain: true, render: (row) => (row.kind === 'source' ? 'Possible Source' : 'Contact') },
             { key: 'risk', header: 'Risk', align: 'center', plain: true, render: (row) => <Tag value={row.band} label={format_percent(row.risk)} /> },
             { key: 'case', header: 'Case', align: 'center', plain: true, render: (row) => case_by_id.get(row.case_person_id)?.full_name ?? 'Unknown' },
+            { key: 'road', header: 'By Road', align: 'center', plain: true, render: (row) => (row.road_m === null ? 'N/A' : `${format_number(row.road_m / 1000, 2)} km`) },
             {
               key: 'show',
               header: 'Map',
