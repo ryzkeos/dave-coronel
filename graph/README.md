@@ -61,3 +61,8 @@ The backend runs on port 4014 and the frontend on 6014. The frontend proxies the
 
 - Made filter buttons, nav buttons and section tabs icon only on small screens.
 - Split the map buttons into two rows, layers and filters.
+
+### v0.4.2 (2026-11-29)
+
+- Split the seed into three scripts: `seed` for the admin account, `seed:info` for the mockup data and `seed:reset` to wipe everything.
+- Replaced the logout button with an account menu that has Home, Profile and Logout, and added a profile page.
