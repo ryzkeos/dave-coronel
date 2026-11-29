@@ -1,37 +1,42 @@
 .page {
   display: grid;
-  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
   min-height: 100dvh;
-  padding: var(--space_4);
+}
+
+.brand {
+  display: none;
+}
+
+.panel {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: var(--space_6) var(--space_4);
 }
 
 .corner {
-  position: fixed;
+  position: absolute;
   top: var(--space_3);
   right: var(--space_3);
 }
 
-.card {
-  --label_bg: var(--surface_solid);
-  display: grid;
-  gap: var(--space_4);
-  width: min(100%, 28rem);
-  padding: var(--space_8) var(--space_6);
-  border: var(--border_width) solid var(--border);
-  border-radius: var(--radius_lg);
-  background: var(--surface_solid);
-  box-shadow: var(--shadow_modal);
+.top {
+  position: absolute;
+  top: var(--space_3);
+  left: var(--space_4);
 }
 
-.brand {
-  display: flex;
-  justify-content: center;
+.card {
+  --label_bg: var(--bg);
+  display: grid;
+  gap: var(--space_6);
+  width: min(100%, 26rem);
 }
 
 .titles {
   display: grid;
   gap: var(--space_1);
-  text-align: center;
 }
 
 .title {
@@ -42,11 +47,18 @@
   color: var(--text_muted);
 }
 
+.form_area {
+  display: grid;
+}
+
 .footer {
   display: flex;
+  align-items: center;
   justify-content: center;
   flex-wrap: wrap;
   gap: var(--space_2);
+  padding-top: var(--space_4);
+  border-top: var(--border_width) solid var(--border);
   color: var(--text_muted);
 }
 
@@ -55,8 +67,47 @@
   font-weight: 600;
 }
 
-@media (max-width: 40rem) {
-  .card {
-    padding: var(--space_6) var(--space_4);
+@media (min-width: 56rem) {
+  .page {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 4fr);
   }
+
+  .brand {
+    position: relative;
+    display: grid;
+    align-content: center;
+    gap: var(--space_8);
+    padding: var(--space_8);
+    border-right: var(--border_width) solid var(--border);
+    background: var(--surface_solid);
+  }
+
+  .brand_top {
+    position: absolute;
+    top: var(--space_6);
+    left: var(--space_8);
+  }
+
+  .top {
+    display: none;
+  }
+}
+
+.brand_copy {
+  display: grid;
+  gap: var(--space_3);
+  max-width: 32rem;
+}
+
+.headline {
+  font-size: var(--text_hero);
+  line-height: 1.15;
+}
+
+.lede {
+  color: var(--text_muted);
+}
+
+.preview {
+  max-width: 32rem;
 }

@@ -12,7 +12,7 @@ import { email_rule, optional_text, parse, password_rule, text } from "../utils/
 export const users_router = Router();
 users_router.use(require_role("admin"));
 
-const COLUMNS = "id, first_name, last_name, email, id_number, role, status, created_at, last_login_at";
+const COLUMNS = "id, first_name, last_name, email, id_number, role, status, created_at, last_login_at, avatar_updated_at AS avatar_version";
 
 users_router.get("/", (req, res) => {
   const { page, size, offset } = page_params(req, 15);

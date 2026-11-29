@@ -97,7 +97,7 @@ export function Modal({ open, title, on_close, children, footer, size = "medium"
         <div className={styles.body}>{children}</div>
         {footer ? (
           <div className={styles.footer}>
-            <Row justify="between">{footer}</Row>
+            <Row>{footer}</Row>
           </div>
         ) : null}
       </div>

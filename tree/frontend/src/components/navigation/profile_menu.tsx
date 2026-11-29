@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { Avatar } from "@/components/common/avatar";
 import { Badge } from "@/components/common/badge";
 import { Icon, type IconName } from "@/components/common/icon";
 import { ROLE_LABEL } from "@/config/constants";
 import { format_text } from "@/shared/utils/format_text";
-import { full_name, initials } from "@/shared/utils/formatters";
+import { full_name } from "@/shared/utils/formatters";
 import { use_auth } from "@/state/auth_context";
 import styles from "./profile_menu.module.css";
 
@@ -52,7 +53,7 @@ export function ProfileMenu() {
   return (
     <div className={styles.root} ref={root} onKeyDown={on_key}>
       <button ref={trigger} type="button" className={styles.trigger} aria-haspopup="menu" aria-expanded={open} onClick={() => set_open((value) => !value)}>
-        <span className={styles.avatar}>{initials(user)}</span>
+        <Avatar person={user} />
         <span className={styles.name}>{user.first_name}</span>
         <Icon name="chevron_down" size={16} />
         <span className="visually_hidden">{format_text("Open Profile Menu")}</span>

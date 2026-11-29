@@ -7,7 +7,7 @@
   display: grid;
   margin: 0;
   gap: var(--space_1);
-  min-width: var(--stat_card_width);
+  min-width: 0;
   padding: var(--space_3);
   border: var(--border_width) solid var(--border);
   border-radius: var(--radius_md);

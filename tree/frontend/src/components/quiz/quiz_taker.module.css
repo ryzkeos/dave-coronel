@@ -5,7 +5,7 @@
 
 .sticky {
   position: sticky;
-  top: calc(var(--header_height) + 3.5rem);
+  top: 0;
   z-index: 5;
 }
 
@@ -87,7 +87,7 @@
 .question {
   display: grid;
   gap: var(--space_3);
-  scroll-margin-top: 12rem;
+  scroll-margin-top: 10rem;
 }
 
 .q_top {
@@ -143,4 +143,8 @@
   align-self: center;
   color: var(--text_muted);
   font-size: var(--text_caption);
+}
+
+button.chip {
+  flex: none;
 }

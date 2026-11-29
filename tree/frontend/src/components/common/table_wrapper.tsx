@@ -41,5 +41,15 @@ export function Td({ align = "left", truncate = false, title, children }: TdProp
 }
 
 export function RowActions({ children }: { children: ReactNode }) {
-  return <Row justify="between">{children}</Row>;
+  return <Row>{children}</Row>;
+}
+
+export function Cols({ widths }: { widths: string[] }) {
+  return (
+    <colgroup>
+      {widths.map((width, index) => (
+        <col key={index} style={width === "auto" ? undefined : { width }} />
+      ))}
+    </colgroup>
+  );
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Badge } from "@/components/common/badge";
 import { EmptyState } from "@/components/common/empty_state";
@@ -8,12 +8,14 @@ import { ErrorState } from "@/components/common/error_state";
 import { Pagination } from "@/components/common/pagination";
 import { SectionHead } from "@/components/common/section_head";
 import { SkeletonList } from "@/components/common/skeleton";
-import { Td, TableWrapper, Th } from "@/components/common/table_wrapper";
+import { IconButton } from "@/components/common/icon_button";
+import { Cols, RowActions, Td, TableWrapper, Th } from "@/components/common/table_wrapper";
 import { data_service } from "@/services/data_service";
 import { use_async_data } from "@/shared/hooks/use_async_data";
 import { format_date_time, format_percent, full_name } from "@/shared/utils/formatters";
 
 export function QuizResults({ quiz_id }: { quiz_id: number }) {
+  const router = useRouter();
   const [page, set_page] = useState(1);
   const state = use_async_data((signal) => data_service.attempts({ page, size: 10, quiz_id, scope: "manage" }, signal), [quiz_id, page]);
 
@@ -29,15 +31,16 @@ export function QuizResults({ quiz_id }: { quiz_id: number }) {
       ) : (
         <>
           <TableWrapper label="Student Results">
-            <table>
+            <table style={{ minWidth: "46rem" }}>
+              <Cols widths={["auto", "7rem", "7rem", "8rem", "11rem", "6rem"]} />
               <thead>
                 <tr>
                   <Th>Student</Th>
                   <Th align="center">Score</Th>
                   <Th align="center">Percent</Th>
                   <Th align="center">Result</Th>
-                  <Th>Submitted</Th>
-                  <Th align="center">Details</Th>
+                  <Th align="center">Submitted</Th>
+                  <Th align="center">Actions</Th>
                 </tr>
               </thead>
               <tbody>
@@ -49,11 +52,11 @@ export function QuizResults({ quiz_id }: { quiz_id: number }) {
                     <Td align="center">
                       <Badge tone={row.passed ? "success" : "error"}>{row.passed ? "Passed" : "Failed"}</Badge>
                     </Td>
-                    <Td>{format_date_time(row.submitted_at)}</Td>
+                    <Td align="center">{format_date_time(row.submitted_at)}</Td>
                     <Td align="center">
-                      <Link href={`/attempts/${row.id}`} style={{ color: "var(--accent)", fontWeight: 600 }}>
-                        View
-                      </Link>
+                      <RowActions>
+                        <IconButton compact icon="eye" label="View Attempt" onClick={() => router.push(`/attempts/${row.id}`)} />
+                      </RowActions>
                     </Td>
                   </tr>
                 ))}

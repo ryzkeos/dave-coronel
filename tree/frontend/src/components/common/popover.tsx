@@ -66,6 +66,7 @@ export function Popover({ open, anchor, label, on_close, children }: PopoverProp
     function on_key(event: KeyboardEvent) {
       if (event.key !== "Escape") return;
       event.preventDefault();
+      event.stopPropagation();
       close_ref.current();
     }
 

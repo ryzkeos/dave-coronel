@@ -22,7 +22,10 @@ CREATE TABLE IF NOT EXISTS users (
   status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','inactive')),
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL,
-  last_login_at TEXT
+  last_login_at TEXT,
+  avatar BLOB,
+  avatar_type TEXT,
+  avatar_updated_at TEXT
 );
 
 CREATE TABLE IF NOT EXISTS sessions (

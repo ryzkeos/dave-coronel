@@ -58,6 +58,8 @@ export const ACTION_LABEL: Record<string, string> = {
   user_update: "User Updated",
   profile_update: "Profile Updated",
   password_change: "Password Changed",
+  avatar_update: "Photo Changed",
+  avatar_remove: "Photo Removed",
 };
 
 export const action_label = (action: string) => ACTION_LABEL[action] ?? action.replace(/_/g, " ");
