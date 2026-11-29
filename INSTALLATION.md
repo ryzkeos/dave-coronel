@@ -30,8 +30,10 @@ npm run dev
 
 - Backend: http://localhost:4013
 - Frontend: http://localhost:6013
-- Demo account: `demo@example.com` / `demo_pass_1`
-- `npm run seed` creates the demo account with sample tasks.
+- Admin account: `admin@local.com` / `admin777` (John Ruenz). Change it with `SEED_ADMIN_*` in `.env`.
+- `npm run seed` creates the admin account.
+- `npm run seed:info` adds mockup tasks for the admin and two mock accounts (`maya.santos@local.com` and `luis.reyes@local.com`, password `mockup777`), for the presentation.
+- `npm run seed:reset` wipes everything in the database. Run `npm run seed` after it to create the admin again.
 - To use it from another device on the network, open `http://<computer-ip>:6013`. The frontend proxies `/api` to the backend.
 
 ## Team Roster (linked-list)
