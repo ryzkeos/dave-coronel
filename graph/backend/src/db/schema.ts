@@ -245,4 +245,8 @@ CREATE TABLE IF NOT EXISTS map_graph (
 
 export function apply_schema(database: Db): void {
   database.exec(SCHEMA_SQL);
+  const columns = database.prepare(`PRAGMA table_info("user")`).all() as { name: string }[];
+  for (const column of ['phone', 'avatar']) {
+    if (!columns.some((item) => item.name === column)) database.exec(`ALTER TABLE "user" ADD COLUMN ${column} TEXT`);
+  }
 }
