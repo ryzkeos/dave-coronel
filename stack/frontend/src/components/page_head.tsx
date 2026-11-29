@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { Marquee } from './marquee';
 import { Row } from './row';
 import { format_text } from '../lib/text_case';
 
@@ -28,10 +29,12 @@ export function PageHead({ title, subtitle, image_url, actions }: PageHeadProps)
           </div>
         )}
         <div className="page_head_text">
-          <h1>{title}</h1>
+          <h1 title={title}>
+            <Marquee>{title}</Marquee>
+          </h1>
           {subtitle && (
             <p className="page_subtitle" title={format_text(subtitle)}>
-              {format_text(subtitle)}
+              <Marquee>{format_text(subtitle)}</Marquee>
             </p>
           )}
         </div>
