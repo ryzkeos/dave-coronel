@@ -124,7 +124,7 @@ cp .env.example .env
 npm run dev
 ```
 
-Set `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `SESSION_SECRET` in `stack/backend/.env` before the first start. Then, in a second terminal:
+Set `SESSION_SECRET` in `stack/backend/.env` before the first start. The admin values are optional. Then, in a second terminal:
 
 ```bash
 cd stack/frontend
@@ -134,9 +134,11 @@ npm run dev
 
 - Backend: http://localhost:4021
 - Frontend: http://localhost:6021
-- The first admin is created from the values in `.env`.
+- The database starts empty. Run these in `stack/backend`:
+  - `npm run seed` creates the admin account. The defaults are `admin@local.com` and `admin777`, named John Ruenz. Change them with `ADMIN_NAME`, `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env`.
+  - `npm run seed:info` adds the mock curriculum: 3 programs, 12 year levels, 25 semesters and 132 courses with full descriptions.
+  - `npm run seed:reset` wipes everything, including users and uploaded files. Run `npm run seed` again afterwards.
 - The database is `backend/data/course_atlas.sqlite` and the uploads are `backend/data/uploads`.
-- Set `SEED_SAMPLE_DATA=false` to start empty.
 
 ## Exam Tree (tree)
 

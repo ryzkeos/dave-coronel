@@ -20,8 +20,7 @@ import { serve_static } from './static_files.js';
 import { close_database } from './database.js';
 import { find_user_by_id } from './queries.js';
 import { serve_upload } from './uploads.js';
-import { ensure_admin, to_public_user } from './users.js';
-import { seed_sample_data } from './seed_data.js';
+import { to_public_user } from './users.js';
 import { register_upload_routes } from './routes/upload_routes.js';
 
 const router = new Router();
@@ -76,9 +75,6 @@ const server = createServer(async (req, res) => {
     send_json(res, 500, { error: 'something went wrong. please try again.' });
   }
 });
-
-await ensure_admin();
-if (config.seed_sample_data && seed_sample_data()) console.log('sample course data added');
 
 server.listen(config.port, config.host, () => {
   console.log(`course atlas api listening on ${config.host}:${config.port}`);
