@@ -34,10 +34,10 @@ npm run dev
 - `npm run seed` creates the demo account with sample tasks.
 - To use it from another device on the network, open `http://<computer-ip>:6013`. The frontend proxies `/api` to the backend.
 
-## Team Roster (linked_list/sports_roster-v0.1)
+## Team Roster (linked-list)
 
 ```bash
-cd linked_list/sports_roster-v0.1/backend
+cd linked-list/backend
 npm install
 cp .env.example .env
 npm run dev
@@ -46,7 +46,7 @@ npm run dev
 In a second terminal:
 
 ```bash
-cd linked_list/sports_roster-v0.1/frontend
+cd linked-list/frontend
 npm install
 cp .env.example .env
 npm run dev
@@ -130,8 +130,8 @@ npm install
 npm run dev
 ```
 
-- Backend: http://localhost:4007
-- Frontend: http://localhost:6007
+- Backend: http://localhost:4021
+- Frontend: http://localhost:6021
 - The first admin is created from the values in `.env`.
 - The database is `backend/data/course_atlas.sqlite` and the uploads are `backend/data/uploads`.
 - Set `SEED_SAMPLE_DATA=false` to start empty.
@@ -166,8 +166,8 @@ cd array/backend && npm test && npm run typecheck
 cd array/frontend && npm test && npm run build
 
 # Team Roster
-cd linked_list/sports_roster-v0.1/backend && npm run typecheck
-cd linked_list/sports_roster-v0.1/frontend && npm run typecheck && npm run build
+cd linked-list/backend && npm run typecheck
+cd linked-list/frontend && npm run typecheck && npm run build
 
 # TraceNet
 cd graph/backend && npm run typecheck

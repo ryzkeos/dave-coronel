@@ -11,7 +11,7 @@ import { Pagination } from "@/components/common/pagination";
 import { SearchField } from "@/components/common/search_field";
 import { SelectField } from "@/components/common/select_field";
 import { SkeletonList } from "@/components/common/skeleton";
-import { Td, TableWrapper, Th } from "@/components/common/table_wrapper";
+import { Cols, Td, TableWrapper, Th } from "@/components/common/table_wrapper";
 import { ROLE_LABEL, action_label } from "@/config/constants";
 import { data_service } from "@/services/data_service";
 import { use_async_data } from "@/shared/hooks/use_async_data";
@@ -62,10 +62,11 @@ function LogsContent() {
       ) : (
         <>
           <TableWrapper label="Activity Log">
-            <table style={{ minWidth: "52rem" }}>
+            <table style={{ minWidth: "56rem" }}>
+              <Cols widths={["11rem", "12rem", "7rem", "11rem", "auto"]} />
               <thead>
                 <tr>
-                  <Th>Time</Th>
+                  <Th align="center">Time</Th>
                   <Th>Person</Th>
                   <Th align="center">Role</Th>
                   <Th align="center">Action</Th>
@@ -75,7 +76,7 @@ function LogsContent() {
               <tbody>
                 {state.data.items.map((row) => (
                   <tr key={row.id}>
-                    <Td>{format_date_time(row.created_at)}</Td>
+                    <Td align="center">{format_date_time(row.created_at)}</Td>
                     <Td truncate>{row.first_name ? full_name(row) : "Removed User"}</Td>
                     <Td align="center">{row.role ? ROLE_LABEL[row.role] : "N/A"}</Td>
                     <Td align="center"><Badge tone="accent">{action_label(row.action)}</Badge></Td>

@@ -47,12 +47,12 @@ export default function LoginPage() {
 
   return (
     <AuthCard
-      title="Welcome Back"
-      subtitle="Log in to open your quiz tree."
+      title="Log In"
+      subtitle="Enter your email and password."
       footer={
         <>
           <span>New here?</span>
-          <Link href="/signup">Create An Account</Link>
+          <Link href="/signup">Sign Up</Link>
         </>
       }
     >
@@ -69,7 +69,7 @@ export default function LoginPage() {
           error={errors.password}
           on_help={() => set_help_open(true)}
         />
-        <Row justify="between">
+        <Row>
           <Button type="submit" variant="primary" loading={loading}>
             Log In
           </Button>

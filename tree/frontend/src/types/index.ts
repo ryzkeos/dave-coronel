@@ -13,6 +13,7 @@ export interface User {
   status: "active" | "inactive";
   created_at: string;
   last_login_at: string | null;
+  avatar_version: string | null;
 }
 
 export interface TreeNode {

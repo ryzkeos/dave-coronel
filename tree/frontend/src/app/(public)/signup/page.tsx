@@ -57,8 +57,8 @@ export default function SignupPage() {
 
   return (
     <AuthCard
-      title="Create Your Account"
-      subtitle="Student accounts can answer quizzes right away."
+      title="Sign Up"
+      subtitle="Create a student account."
       footer={
         <>
           <span>Already have an account?</span>
@@ -89,7 +89,7 @@ export default function SignupPage() {
           on_help={() => set_help_open(true)}
         />
         <TextField label="Confirm Password" type="password" name="confirm" autoComplete="new-password" value={values.confirm} onChange={change("confirm")} error={errors.confirm} />
-        <Row justify="between">
+        <Row>
           <Button type="submit" variant="primary" loading={loading}>
             Create Account
           </Button>

@@ -1,4 +1,4 @@
-import { Router } from "express";
+import express, { Router } from "express";
 import { z } from "zod";
 import { get_one, run } from "../db/connection.js";
 import {
@@ -12,12 +12,13 @@ import type { AuthUser } from "../types.js";
 import { log_activity } from "../utils/activity.js";
 import { AppError } from "../utils/errors.js";
 import { now_iso } from "../utils/helpers.js";
+import { detect_image_type } from "../utils/image.js";
 import { hash_password, verify_password } from "../utils/password.js";
 import { email_rule, optional_text, parse, password_rule, text } from "../utils/validate.js";
 
 export const auth_router = Router();
 
-const USER_COLUMNS = "id, first_name, last_name, email, id_number, role, status, created_at, last_login_at";
+const USER_COLUMNS = "id, first_name, last_name, email, id_number, role, status, created_at, last_login_at, avatar_updated_at AS avatar_version";
 
 const attempts_map = new Map<string, { count: number; reset_at: number }>();
 const WINDOW_MS = 15 * 60 * 1000;
@@ -148,4 +149,30 @@ auth_router.post("/password", require_auth, (req, res) => {
   run("DELETE FROM sessions WHERE user_id = ? AND id != ?", user.id, req.session_id ?? "");
   log_activity(user.id, "password_change", "user", user.id);
   res.json({ ok: true });
+});
+
+const AVATAR_LIMIT_BYTES = 2 * 1024 * 1024;
+
+auth_router.put(
+  "/avatar",
+  require_auth,
+  express.raw({ type: ["image/jpeg", "image/png", "image/webp"], limit: AVATAR_LIMIT_BYTES }),
+  (req, res) => {
+    const user = req.user as AuthUser;
+    const body: unknown = req.body;
+    const type = Buffer.isBuffer(body) && body.length > 0 ? detect_image_type(body) : null;
+    if (!Buffer.isBuffer(body) || !type)
+      throw new AppError(415, "bad_type", "Choose A JPEG, PNG, Or WebP Image Up To 2 MB.");
+    const now = now_iso();
+    run("UPDATE users SET avatar = ?, avatar_type = ?, avatar_updated_at = ?, updated_at = ? WHERE id = ?", body, type, now, now, user.id);
+    log_activity(user.id, "avatar_update", "user", user.id);
+    res.json({ user: get_one<AuthUser>(`SELECT ${USER_COLUMNS} FROM users WHERE id = ?`, user.id) });
+  },
+);
+
+auth_router.delete("/avatar", require_auth, (req, res) => {
+  const user = req.user as AuthUser;
+  run("UPDATE users SET avatar = NULL, avatar_type = NULL, avatar_updated_at = NULL, updated_at = ? WHERE id = ?", now_iso(), user.id);
+  log_activity(user.id, "avatar_remove", "user", user.id);
+  res.json({ user: get_one<AuthUser>(`SELECT ${USER_COLUMNS} FROM users WHERE id = ?`, user.id) });
 });

@@ -79,7 +79,7 @@ export function QuizPanel({ node, on_changed, on_edit, on_delete }: QuizPanelPro
         </div>
         {detail.can_manage ? (
           <div className={styles.actions}>
-            <Row justify="between">
+            <Row>
             <Button variant={detail.quiz.status === "published" ? "secondary" : "primary"} icon={detail.quiz.status === "published" ? "lock" : "check"} loading={publishing} onClick={toggle_status}>
               {detail.quiz.status === "published" ? "Unpublish" : "Publish"}
             </Button>

@@ -45,9 +45,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           <SectionNav />
         </div>
       </header>
-      <main id="main_content" className={styles.main}>
-        {children}
-      </main>
+      <div className={styles.scroll}>
+        <main id="main_content" className={styles.main}>
+          {children}
+        </main>
+      </div>
     </div>
   );
 }

@@ -84,6 +84,8 @@ export function DateField({ label, value, on_change, error, invalid = false, dis
     else if (event.key === "ArrowDown") next = shift_date(focus, 7);
     else if (event.key === "PageUp") next = shift_month(focus, -1);
     else if (event.key === "PageDown") next = shift_month(focus, 1);
+    else if (event.key === "Home") next = { ...focus, day: 1 };
+    else if (event.key === "End") next = { ...focus, day: days_in_month(focus.year, focus.month) };
     else if (event.key === "Enter") {
       event.preventDefault();
       choose(focus);
@@ -162,7 +164,7 @@ export function DateField({ label, value, on_change, error, invalid = false, dis
           })}
         </div>
         <div className={styles.footer}>
-          <Row justify="between">
+          <Row>
             <Button variant="text" onClick={() => { on_change(""); set_open(false); }}>Clear</Button>
             <Button variant="text" onClick={() => choose(today)}>Today</Button>
           </Row>

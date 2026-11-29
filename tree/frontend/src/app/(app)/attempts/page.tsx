@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Badge } from "@/components/common/badge";
 import { EmptyState } from "@/components/common/empty_state";
@@ -8,7 +8,8 @@ import { ErrorState } from "@/components/common/error_state";
 import { PageHead } from "@/components/common/page_head";
 import { Pagination } from "@/components/common/pagination";
 import { SkeletonList } from "@/components/common/skeleton";
-import { Td, TableWrapper, Th } from "@/components/common/table_wrapper";
+import { IconButton } from "@/components/common/icon_button";
+import { Cols, RowActions, Td, TableWrapper, Th } from "@/components/common/table_wrapper";
 import { Tabs } from "@/components/common/tabs";
 import { PAGE_SIZE } from "@/config/constants";
 import { data_service } from "@/services/data_service";
@@ -25,8 +26,7 @@ export default function AttemptsPage() {
   const [page, set_page] = useState(1);
   const state = use_async_data((signal) => data_service.attempts({ page, size: PAGE_SIZE, scope }, signal), [page, scope]);
   const manage = scope === "manage";
-
-  const link_style = { color: "var(--accent)", fontWeight: 600 } as const;
+  const router = useRouter();
 
   return (
     <>
@@ -54,7 +54,8 @@ export default function AttemptsPage() {
       ) : (
         <>
           <TableWrapper label="Attempts">
-            <table>
+            <table style={{ minWidth: manage ? "56rem" : "46rem" }}>
+              <Cols widths={manage ? ["auto", "12rem", "7rem", "7rem", "8rem", "11rem", "6rem"] : ["auto", "7rem", "7rem", "8rem", "11rem", "6rem"]} />
               <thead>
                 <tr>
                   <Th>Quiz</Th>
@@ -62,8 +63,8 @@ export default function AttemptsPage() {
                   <Th align="center">Score</Th>
                   <Th align="center">Percent</Th>
                   <Th align="center">Result</Th>
-                  <Th>Date</Th>
-                  <Th align="center">Details</Th>
+                  <Th align="center">Date</Th>
+                  <Th align="center">Actions</Th>
                 </tr>
               </thead>
               <tbody>
@@ -78,13 +79,15 @@ export default function AttemptsPage() {
                       <Td align="center">
                         {open ? <Badge tone="info">In Progress</Badge> : <Badge tone={row.passed ? "success" : "error"}>{row.passed ? "Passed" : "Failed"}</Badge>}
                       </Td>
-                      <Td>{format_date_time(row.submitted_at ?? row.started_at)}</Td>
+                      <Td align="center">{format_date_time(row.submitted_at ?? row.started_at)}</Td>
                       <Td align="center">
-                        {open ? (
-                          <Link href={`/quiz/${row.quiz_id}/take`} style={link_style}>Resume</Link>
-                        ) : (
-                          <Link href={`/attempts/${row.id}`} style={link_style}>View</Link>
-                        )}
+                        <RowActions>
+                          {open ? (
+                            <IconButton compact icon="play" label="Resume Attempt" onClick={() => router.push(`/quiz/${row.quiz_id}/take`)} />
+                          ) : (
+                            <IconButton compact icon="eye" label="View Attempt" onClick={() => router.push(`/attempts/${row.id}`)} />
+                          )}
+                        </RowActions>
                       </Td>
                     </tr>
                   );

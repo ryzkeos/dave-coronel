@@ -19,7 +19,7 @@ export function DateTimeField({ label, value, on_change, error, disabled = false
   const { date, time } = split_datetime(value);
   return (
     <div className={fields.root}>
-      <Row justify="between">
+      <Row>
         <DateField
           label={`${label} Date`}
           value={date}

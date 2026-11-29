@@ -6,8 +6,9 @@ import { Badge } from "@/components/common/badge";
 import { Banner } from "@/components/common/banner";
 import { Button } from "@/components/common/button";
 import { Card } from "@/components/common/card";
-import cards from "@/components/common/card_grid.module.css";
+import { CardGrid } from "@/components/common/card_grid";
 import { PageHead } from "@/components/common/page_head";
+import { PhotoSection } from "@/components/common/photo_section";
 import { Row } from "@/components/common/row";
 import { SectionHead } from "@/components/common/section_head";
 import { TextField } from "@/components/common/text_field";
@@ -84,9 +85,10 @@ export default function ProfilePage() {
 
   return (
     <>
-      <PageHead title="Profile" subtitle="Manage your details and password." />
-      <Row wrap justify="center" className={cards.grid}>
-        <Card className={cards.item}>
+      <PageHead title="Profile" subtitle="Manage your photo, details, and password." />
+      <PhotoSection />
+      <CardGrid>
+        <Card>
           <form method="post" onSubmit={save_profile} noValidate style={{ display: "grid", gap: "0.25rem" }}>
             <SectionHead title="Your Details" note={<Badge tone="accent">{ROLE_LABEL[user.role]}</Badge>} />
             <div style={{ height: "var(--space_3)" }} />
@@ -96,12 +98,12 @@ export default function ProfilePage() {
             <TextField label="Last Name" value={profile.last_name} onChange={(event) => set_profile((current) => ({ ...current, last_name: event.target.value }))} error={profile_errors.last_name} />
             <TextField label="ID Number (Optional)" value={profile.id_number} onChange={(event) => set_profile((current) => ({ ...current, id_number: event.target.value }))} error={profile_errors.id_number} />
             <p style={{ color: "var(--text_muted)", fontSize: "var(--text_caption)", marginBottom: "var(--space_3)" }}>{`Last login ${format_date_time(user.last_login_at)}.`}</p>
-            <Row justify="between">
+            <Row>
               <Button type="submit" variant="primary" loading={saving}>Save Profile</Button>
             </Row>
           </form>
         </Card>
-        <Card className={cards.item}>
+        <Card>
           <form method="post" onSubmit={change_password} noValidate style={{ display: "grid", gap: "0.25rem" }}>
             <SectionHead title="Change Password" />
             <div style={{ height: "var(--space_3)" }} />
@@ -109,12 +111,12 @@ export default function ProfilePage() {
             <TextField label="Current Password" type="password" autoComplete="current-password" value={passwords.current_password} onChange={pw("current_password")} error={password_errors.current_password} />
             <TextField label="New Password" type="password" autoComplete="new-password" value={passwords.new_password} onChange={pw("new_password")} error={password_errors.new_password} on_help={() => set_help_open(true)} />
             <TextField label="Confirm New Password" type="password" autoComplete="new-password" value={passwords.confirm} onChange={pw("confirm")} error={password_errors.confirm} />
-            <Row justify="between">
+            <Row>
               <Button type="submit" variant="primary" loading={changing}>Change Password</Button>
             </Row>
           </form>
         </Card>
-      </Row>
+      </CardGrid>
       <PasswordHelpDialog open={help_open} on_close={() => set_help_open(false)} />
     </>
   );
