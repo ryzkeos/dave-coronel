@@ -3,15 +3,17 @@
 import { useRef, useState } from 'react';
 import { Avatar } from './avatar';
 import { Button } from './button';
+import { Marquee } from './marquee';
 import { Row } from './row';
 import { format_text } from '@/shared/utils/format_text';
 
-type Props = { name: string; photo_url: string | null; on_upload: (file: File) => Promise<void>; on_remove: () => Promise<void> };
+type Props = { name: string; photo_url: string | null; on_upload: (file: File) => Promise<void>; on_remove: () => Promise<void>; embedded?: boolean };
 
 const MAX_BYTES = 2 * 1024 * 1024;
 const TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
-export function PhotoField({ name, photo_url, on_upload, on_remove }: Props) {
+export function PhotoField({ name, photo_url, on_upload, on_remove, embedded = false }: Props) {
+  const [drag, set_drag] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   const [busy, set_busy] = useState<'upload' | 'remove' | null>(null);
   const [error, set_error] = useState<string | null>(null);
@@ -45,25 +47,41 @@ export function PhotoField({ name, photo_url, on_upload, on_remove }: Props) {
   };
 
   const file_name = photo_url ? (photo_url.split('/').pop() ?? '') : '';
-  const extension = file_name.split('.').pop()?.toUpperCase() ?? '';
+  const drop = (event: React.DragEvent) => {
+    event.preventDefault();
+    set_drag(false);
+    if (busy === null) choose(event.dataTransfer.files?.[0]);
+  };
   return (
-    <div className="photo_field card">
-      <div className="photo_field_top">
+    <div className={`photo_field${embedded ? '' : ' card'}`}>
+      <div
+        className="photo_drop"
+        data-drag={drag}
+        data-busy={busy !== null}
+        onClick={() => input.current?.click()}
+        onDragOver={(event) => {
+          event.preventDefault();
+          set_drag(true);
+        }}
+        onDragLeave={() => set_drag(false)}
+        onDrop={drop}
+      >
         <Avatar name={name} src={photo_url} size="xl" />
-        <dl className="photo_field_info">
-          <div><dt>Status</dt><dd>{photo_url ? 'Uploaded' : 'No Photo Yet'}</dd></div>
-          <div><dt>File</dt><dd title={file_name}>{photo_url ? file_name : '-'}</dd></div>
-          <div><dt>Type</dt><dd>{photo_url ? extension : '-'}</dd></div>
-        </dl>
+        <div className="photo_drop_text">
+          <span className="photo_drop_title">{photo_url ? 'Change Your Photo' : 'Add Your Photo'}</span>
+          <span className="photo_drop_hint"><Marquee>Drag And Drop Or Click To Upload</Marquee></span>
+          <span className="photo_drop_hint"><Marquee>JPEG, PNG Or WebP, 2 MB Max</Marquee></span>
+          {photo_url ? <span className="photo_drop_file"><Marquee>{file_name}</Marquee></span> : null}
+        </div>
       </div>
-      <input ref={input} type="file" accept={TYPES.join(',')} onChange={(event) => choose(event.target.files?.[0])} />
+      <input ref={input} type="file" accept={TYPES.join(',')} tabIndex={-1} onChange={(event) => choose(event.target.files?.[0])} />
       <Row justify="evenly" className="photo_field_actions">
         <Button variant="primary" icon="camera" loading={busy === 'upload'} disabled={busy !== null} onClick={() => input.current?.click()}>
-          {photo_url ? 'Replace' : 'Choose Photo'}
+          {photo_url ? 'Replace Photo' : 'Choose Photo'}
         </Button>
         {photo_url ? <Button variant="danger" icon="trash" loading={busy === 'remove'} disabled={busy !== null} onClick={remove}>Remove</Button> : null}
       </Row>
-      <p className="field_error">{error ? format_text(error) : null}</p>
+      <p className="field_error" role="alert">{error ? format_text(error) : null}</p>
     </div>
   );
 }

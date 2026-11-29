@@ -16,6 +16,7 @@ export function PlayerEditDialog({ player, on_close, on_saved }: Props) {
   return (
     <Modal open title="Edit Player Profile" on_close={on_close} size="lg" dismissible={false}>
       <PhotoField
+        embedded
         name={name}
         photo_url={player.photo_url}
         on_upload={async (file) => {

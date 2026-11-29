@@ -1,7 +1,9 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { Row } from '@/components/common/row';
 import Link from 'next/link';
+import { Marquee } from '@/components/common/marquee';
 import { Avatar } from '@/components/common/avatar';
 import { DataTable, type Column } from '@/components/common/data_table';
 import { DefinitionList } from '@/components/common/definition_list';
@@ -31,16 +33,16 @@ const application_columns: Column<PlayerHistoryApplication>[] = [
   { key: 'note', header: 'Review Note', max_width: '18rem', align: 'left', render: (row) => <span className="truncate">{text_or_dash(row.review_note)}</span>, title: (row) => row.review_note ?? '' },
 ];
 
-export function PlayerView({ player, show_history = true }: { player: PlayerDetail; show_history?: boolean }) {
+export function PlayerView({ player, show_history = true, photo_slot }: { player: PlayerDetail; show_history?: boolean; photo_slot?: ReactNode }) {
   const name = full_name(player.first_name, player.last_name, player.middle_name);
   const address = [player.address_line, player.city, player.province, player.postal_code, player.country].filter(Boolean).join(', ');
   return (
     <div className="profile_layout">
       <aside className="profile_side">
         <section className="card profile_identity" aria-label="Player summary">
-          <Avatar name={name} src={player.photo_url} size="xl" />
-          <h2 className="truncate" title={name}>{name}</h2>
-          <p className="truncate">{player.email}</p>
+          {photo_slot ?? <Avatar name={name} src={player.photo_url} size="xl" />}
+          <h2><Marquee>{name}</Marquee></h2>
+          <p><Marquee>{player.email}</Marquee></p>
           <Tag tone="accent" icon="user">{player.age !== null ? `${player.age} years` : 'Age unknown'}</Tag>
         </section>
         <section className="card">

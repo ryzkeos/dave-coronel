@@ -29,14 +29,14 @@ export function TeamCard({ team }: { team: Team }) {
       </Row>
       <Meter value={team.roster_count} max={team.roster_limit_effective} label="Roster capacity" />
       <div className="team_card_meta">
-        <span>{format_number(team.roster_count)} Of {format_number(team.roster_limit_effective)} Players</span>
-        <span>{team.open_slots > 0 ? `${format_number(team.open_slots)} Open` : 'Full'}</span>
+        <span><Marquee>{`${format_number(team.roster_count)} Of ${format_number(team.roster_limit_effective)} Players`}</Marquee></span>
+        <span><Marquee>{team.open_slots > 0 ? `${format_number(team.open_slots)} Open` : 'Full'}</Marquee></span>
       </div>
       <div className="team_card_meta">
-        <span title={team.coach_name ?? undefined}>Coach: {team.coach_name ?? '-'}</span>
-        <span>{age_range_text(team)}</span>
+        <span><Marquee>{`Coach: ${team.coach_name ?? '-'}`}</Marquee></span>
+        <span><Marquee>{age_range_text(team)}</Marquee></span>
       </div>
-      {team.description ? <p className="team_card_desc">{team.description}</p> : null}
+      {team.description ? <p className="team_card_desc"><Marquee>{team.description}</Marquee></p> : null}
     </Link>
   );
 }
