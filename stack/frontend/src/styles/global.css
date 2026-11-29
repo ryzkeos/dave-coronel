@@ -2446,21 +2446,26 @@ input[type='file'] {
   font-weight: 700;
 }
 
-/* title slide and homepage */
+/* page titles and homepage */
 .page_head_main {
   flex: 1 1 0;
 }
 
-.page_head h1,
-.page_subtitle {
-  overflow: hidden;
-  overflow-wrap: normal;
-  white-space: nowrap;
+.page_head h1 {
+  font-size: clamp(1.35rem, 1rem + 1.8vw, 2rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 
 .page_subtitle {
   display: block;
-  max-width: none;
+  max-width: 60ch;
+  overflow: visible;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  -webkit-line-clamp: unset;
 }
 
 .cover_page {
