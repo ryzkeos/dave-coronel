@@ -236,3 +236,9 @@ These came from a review of a calendar app. Apply them to every app screen.
 - A parent that holds one kind of component (buttons, nav items, stat cards) is a `Row` with an explicit `justify`. Children keep their natural size. Do not stretch them with flex grow or fixed widths.
 - Button groups, modal footers and form actions use `between`, so a lone button is centered. Nav items and stat cards use `around`. Chips and tags use `center`.
 - Keep non button children (such as a hidden file input) outside the Row, so `:only-child` still works.
+
+## 26. Button Rows and Photo Edit
+
+- A row of buttons uses `Row` with `row_buttons`. The buttons grow to share the row evenly, and a lone button spans the full width. Icon buttons are not part of this rule.
+- The landing page fills the screen with `position: fixed; inset: 0`. Optional blocks (chips, preview) hide on short screens instead of making the page scroll.
+- A profile picture is changed with a small edit icon button on its lower right. It has a label, a larger touch area and a loading state. Do not add separate Change Photo or Remove Photo buttons.
