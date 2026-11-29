@@ -1574,3 +1574,60 @@
     justify-content: center;
   }
 }
+
+.account_menu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.account_info {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.account_text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.account_text > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account_avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: var(--color-bg);
+  font-weight: var(--weight-bold);
+}
+
+.account_avatar_large {
+  width: 4rem;
+  height: 4rem;
+  font-size: var(--text-lg);
+}
+
+.account_actions {
+  gap: var(--space-2);
+  flex-wrap: nowrap;
+}
+
+.account_actions > .btn {
+  padding-inline: var(--space-2);
+}
+
+.profile_card {
+  max-width: 32rem;
+}
