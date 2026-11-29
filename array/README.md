@@ -63,3 +63,9 @@ The backend runs on port 4013 and the frontend on 6013. Sessions are HttpOnly co
 - Added `npm run seed` to create the admin account (John Ruenz, admin@local.com).
 - Added `npm run seed:reset` to wipe the database, and `npm run seed:info` to add mockup accounts and tasks for the presentation.
 - Replaced the demo account settings with admin account settings in the backend environment.
+
+### v0.5.1 (2026-11-30)
+
+- Replaced the plain calendar icon with a new Dayline Tracker logo: a calendar with binder rings, a day line and an amber dot for today.
+- Used the logo in the header and on the landing page.
+- Updated the browser tab icon to the logo on its blue background, with PNG versions for browsers that do not use SVG icons and for phone home screens.
