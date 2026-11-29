@@ -3,6 +3,8 @@ import { z } from 'zod';
 import { db } from '../db/connection.js';
 import { require_admin } from '../auth/middleware.js';
 import { barangay_for, parse_boundaries, parse_places, read_osm, type BoundaryShape } from '../domain/osm.js';
+import { hotspots } from '../domain/analysis.js';
+import { build_network } from '../domain/network.js';
 import { build_road_graph, cached_network, drop_network, graph_stats, pack_graph, RoadNetwork, store_network, unpack_graph } from '../domain/roads.js';
 import { bad_request, not_found } from '../utils/app_error.js';
 import { write_audit_log } from '../utils/audit.js';
@@ -90,14 +92,50 @@ const point_from = (query: Record<string, unknown>, prefix: 'from' | 'to'): [num
   return [lat, lng];
 };
 
+const near_path = (path: [number, number][], point: [number, number], limit_m: number): boolean => {
+  const k = Math.cos((point[0] * Math.PI) / 180);
+  const to_xy = (p: [number, number]) => [(p[1] - point[1]) * 111320 * k, (p[0] - point[0]) * 110540];
+  for (let i = 0; i < path.length - 1; i += 1) {
+    const [ax, ay] = to_xy(path[i]);
+    const [bx, by] = to_xy(path[i + 1]);
+    const dx = bx - ax;
+    const dy = by - ay;
+    const len = dx * dx + dy * dy;
+    const t = len === 0 ? 0 : Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len));
+    if (Math.hypot(ax + t * dx, ay + t * dy) <= limit_m) return true;
+  }
+  return false;
+};
+
 map_router.get('/route', ((req, res) => {
   const area = active_area();
   if (!area) throw not_found('no active map area');
   const network = network_for(area.id);
   if (!network) throw not_found('this area has no road data');
   const mode = req.query.mode === 'drive' ? 'drive' : 'walk';
-  const result = network.route(point_from(req.query, 'from'), point_from(req.query, 'to'), mode);
-  res.json({ mode, ...result });
+  const count = Math.min(4, Math.max(1, Number(req.query.count) || 3));
+  const options = network.alternatives(point_from(req.query, 'from'), point_from(req.query, 'to'), mode, count);
+  const disease_id = Number(req.query.disease_id);
+  const spots = Number.isInteger(disease_id) && disease_id > 0 ? hotspots(build_network(db, disease_id)) : [];
+  const spot_places = spots.length
+    ? (db.prepare(`SELECT id, name, lat, lng FROM place WHERE id IN (${spots.map(() => '?').join(',')})`).all(...spots.map((spot) => spot.place_id)) as { id: number; name: string; lat: number; lng: number }[])
+    : [];
+  const routes = options.map((item, index) => {
+    const passes = spot_places
+      .filter((place) => near_path(item.path, [place.lat, place.lng], 120))
+      .map((place) => ({ place_id: place.id, name: place.name, infectious_visitors: spots.find((spot) => spot.place_id === place.id)?.infectious_visitors ?? 0 }));
+    return {
+      id: index + 1,
+      found: item.found,
+      distance_m: item.distance_m,
+      minutes: item.minutes,
+      path: item.path,
+      passes,
+      exposure: passes.reduce((sum, place) => sum + place.infectious_visitors, 0),
+    };
+  });
+  const first = routes[0];
+  res.json({ mode, found: routes.length > 0, routes, distance_m: first?.distance_m ?? 0, minutes: first?.minutes ?? 0, path: first?.path ?? [] });
 }) as RequestHandler);
 
 const import_schema = z.object({

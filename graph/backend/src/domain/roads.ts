@@ -86,6 +86,7 @@ export interface RouteResult {
   path: [number, number][];
   snapped_from_m: number;
   snapped_to_m: number;
+  edges: number[];
 }
 
 export class RoadNetwork {
@@ -136,12 +137,42 @@ export class RoadNetwork {
   }
 
   route(from: [number, number], to: [number, number], mode: 'walk' | 'drive'): RouteResult {
-    const empty: RouteResult = { found: false, distance_m: 0, minutes: 0, path: [], snapped_from_m: 0, snapped_to_m: 0 };
+    return this.alternatives(from, to, mode, 1)[0] ?? { found: false, distance_m: 0, minutes: 0, path: [], snapped_from_m: 0, snapped_to_m: 0, edges: [] };
+  }
+
+  alternatives(from: [number, number], to: [number, number], mode: 'walk' | 'drive', count: number): RouteResult[] {
     const start = this.nearest(from[0], from[1]);
     const goal = this.nearest(to[0], to[1]);
-    if (!start || !goal) return empty;
+    if (!start || !goal) return [];
+    const penalty = new Map<number, number>();
+    const found: RouteResult[] = [];
+    for (let attempt = 0; attempt < count * 3 && found.length < count; attempt += 1) {
+      const result = this.search(from, to, mode, start, goal, penalty);
+      if (!result) break;
+      const used = new Set(result.edges);
+      const duplicate = found.some((item) => {
+        const shared = item.edges.filter((edge) => used.has(edge)).length;
+        return shared / Math.max(item.edges.length, used.size) > 0.85;
+      });
+      if (!duplicate) found.push(result);
+      for (const edge of used) penalty.set(edge, (penalty.get(edge) ?? 1) * 1.8);
+    }
+    return found.sort((a, b) => a.minutes - b.minutes);
+  }
+
+  private search(
+    from: [number, number],
+    to: [number, number],
+    mode: 'walk' | 'drive',
+    start: { index: number; meters: number },
+    goal: { index: number; meters: number },
+    penalty: Map<number, number>,
+  ): RouteResult | null {
     const blocked = (cls: number) => mode === 'walk' && cls <= 1;
-    const cost = (edge: RoadGraphData['edges'][number]) => (mode === 'drive' ? edge.length * (edge.cls <= 3 ? 0.8 : edge.cls === 4 ? 1 : 1.3) : edge.length);
+    const cost = (index: number) => {
+      const edge = this.data.edges[index];
+      return (mode === 'drive' ? edge.length * (edge.cls <= 3 ? 0.8 : edge.cls === 4 ? 1 : 1.3) : edge.length) * (penalty.get(index) ?? 1);
+    };
     const dist = new Map<number, number>([[start.index, 0]]);
     const prev = new Map<number, { node: number; edge: number }>();
     const heap = new MinHeap<number>();
@@ -153,9 +184,8 @@ export class RoadNetwork {
       if (top.priority > (dist.get(node) ?? Infinity)) continue;
       if (node === goal.index) break;
       for (const link of this.adjacency[node]) {
-        const edge = this.data.edges[link.edge];
-        if (blocked(edge.cls)) continue;
-        const next = top.priority + cost(edge);
+        if (blocked(this.data.edges[link.edge].cls)) continue;
+        const next = top.priority + cost(link.edge);
         if (next < (dist.get(link.to) ?? Infinity)) {
           dist.set(link.to, next);
           prev.set(link.to, { node, edge: link.edge });
@@ -163,30 +193,36 @@ export class RoadNetwork {
         }
       }
     }
-    if (!dist.has(goal.index)) return empty;
-    const path: [number, number][] = [];
-    let total = 0;
-    let cursor = goal.index;
+    if (!dist.has(goal.index)) return null;
     const chain: { from: number; edge: number }[] = [];
+    let cursor = goal.index;
     while (cursor !== start.index) {
       const step = prev.get(cursor);
-      if (!step) return empty;
+      if (!step) return null;
       chain.push({ from: step.node, edge: step.edge });
       cursor = step.node;
     }
     chain.reverse();
-    path.push(from);
+    const path: [number, number][] = [from];
+    let total = 0;
     for (const step of chain) {
       const edge = this.data.edges[step.edge];
-      const forward = edge.a === step.from;
-      const shape = forward ? edge.shape : [...edge.shape].reverse();
+      const shape = edge.a === step.from ? edge.shape : [...edge.shape].reverse();
       for (const point of shape) path.push(point);
       total += edge.length;
     }
     path.push(to);
     const extra = start.meters + goal.meters;
     const speed = SPEEDS_KMH[mode] * (1000 / 60);
-    return { found: true, distance_m: Math.round(total + extra), minutes: Math.round(((total + extra) / speed) * 10) / 10, path, snapped_from_m: Math.round(start.meters), snapped_to_m: Math.round(goal.meters) };
+    return {
+      found: true,
+      distance_m: Math.round(total + extra),
+      minutes: Math.round(((total + extra) / speed) * 10) / 10,
+      path,
+      snapped_from_m: Math.round(start.meters),
+      snapped_to_m: Math.round(goal.meters),
+      edges: chain.map((step) => step.edge),
+    };
   }
 
   display(level: 'major' | 'all'): { c: number; p: [number, number][] }[] {

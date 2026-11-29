@@ -115,10 +115,10 @@ export function TestsPage() {
 }
 
 const REPORTS = [
-  { file: 'line_list', title: 'Line List', body: 'One row per case with onset, status, severity, barangay and source.' },
-  { file: 'contacts', title: 'Contacts', body: 'All reported contacts with duration, distance, masks and setting.' },
-  { file: 'quarantine', title: 'Quarantine and Isolation', body: 'Every record with dates, location and latest check-in.' },
-  { file: 'barangay_summary', title: 'Barangay Summary', body: 'Cases, active cases and attack rate for each barangay.' },
+  { file: 'line_list', title: 'Line List', body: 'Every case, one row each.' },
+  { file: 'contacts', title: 'Contacts', body: 'All reported contacts.' },
+  { file: 'quarantine', title: 'Quarantine and Isolation', body: 'Records with dates and check-ins.' },
+  { file: 'barangay_summary', title: 'Barangay Summary', body: 'Totals for each barangay.' },
 ];
 
 export function ReportsPage() {
@@ -142,10 +142,10 @@ export function ReportsPage() {
       </div>
       <div className="card_grid">
         {REPORTS.map((report) => (
-          <article key={report.file} className="card stack">
+          <article key={report.file} className="card report_card">
             <h3>{report.title}</h3>
             <p className="muted">{report.body}</p>
-            <Button icon="download" block loading={busy === report.file} onClick={() => get(report.file)}>
+            <Button icon="download" className="report_download" loading={busy === report.file} onClick={() => get(report.file)}>
               Download CSV
             </Button>
           </article>
