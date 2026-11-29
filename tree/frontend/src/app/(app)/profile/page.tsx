@@ -86,8 +86,8 @@ export default function ProfilePage() {
   return (
     <>
       <PageHead title="Profile" subtitle="Manage your photo, details, and password." />
-      <PhotoSection />
-      <CardGrid>
+      <CardGrid cols={3}>
+        <PhotoSection />
         <Card>
           <form method="post" onSubmit={save_profile} noValidate style={{ display: "grid", gap: "0.25rem" }}>
             <SectionHead title="Your Details" note={<Badge tone="accent">{ROLE_LABEL[user.role]}</Badge>} />

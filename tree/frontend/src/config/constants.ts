@@ -1,7 +1,6 @@
 import type { NodeKind, QuestionType, Role } from "@/types";
 
 export const APP_NAME = "Exam Tree";
-export const APP_TAGLINE = "Quizzes and Exams by Subject";
 
 export const NODE_KIND_LABEL: Record<NodeKind, string> = {
   all_subjects: "All Subjects",
