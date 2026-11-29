@@ -187,24 +187,28 @@ export function MapPage() {
       <div className="page_head">
         <h2>Map</h2>
       </div>
-      <Row justify="between" className="map_toggles">
-        <Toggle on={show_hotspots} label="Hotspots" on_click={() => set_show_hotspots(!show_hotspots)} />
-        <Toggle on={show_suspects} label="Suspects" on_click={() => set_show_suspects(!show_suspects)} />
-        <Toggle on={show_places} label="Places" on_click={() => set_show_places(!show_places)} />
-        {has_roads ? (
-          <PickButton label="Roads" icon="map" value={road_level} options={[{ value: 'off', label: 'Roads Off' }, { value: 'major', label: 'Main Roads' }, { value: 'all', label: 'All Roads' }]} on_change={set_road_level} />
-        ) : null}
-        <PickButton
-          label="Case"
-          icon="users"
-          value={focus}
-          options={case_options}
-          on_change={(value) => {
-            set_params(value ? { case: value } : {}, { replace: true });
-            set_selected(null);
-          }}
-        />
-      </Row>
+      <div className="map_controls">
+        <Row justify="between" className="map_toggles">
+          <Toggle on={show_hotspots} label="Hotspots" on_click={() => set_show_hotspots(!show_hotspots)} />
+          <Toggle on={show_suspects} label="Suspects" on_click={() => set_show_suspects(!show_suspects)} />
+          <Toggle on={show_places} label="Places" on_click={() => set_show_places(!show_places)} />
+        </Row>
+        <Row justify="between" className="map_filters">
+          {has_roads ? (
+            <PickButton label="Roads" icon="map" value={road_level} options={[{ value: 'off', label: 'Roads Off' }, { value: 'major', label: 'Main Roads' }, { value: 'all', label: 'All Roads' }]} on_change={set_road_level} />
+          ) : null}
+          <PickButton
+            label="Case"
+            icon="users"
+            value={focus}
+            options={case_options}
+            on_change={(value) => {
+              set_params(value ? { case: value } : {}, { replace: true });
+              set_selected(null);
+            }}
+          />
+        </Row>
+      </div>
 
       {loading ? (
         <SkeletonRows count={3} height="6rem" />

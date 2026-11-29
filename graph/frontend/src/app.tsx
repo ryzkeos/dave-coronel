@@ -1,6 +1,7 @@
 import { Suspense, type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AppShell } from './components/layout/app_shell';
+import { type IconName } from './components/ui/icon';
 import { HubLayout } from './components/layout/hub_layout';
 import { ConfirmProvider } from './components/ui/modal';
 import { SkeletonRows } from './components/ui/states';
@@ -37,35 +38,41 @@ function RequireAuth({ children, admin }: { children: ReactNode; admin?: boolean
   return <>{children}</>;
 }
 
-const REGISTRY = [
-  { to: '/registry/people', label: 'People' },
-  { to: '/registry/households', label: 'Households' },
-  { to: '/registry/places', label: 'Places' },
-  { to: '/registry/visits', label: 'Visits' },
-  { to: '/registry/contacts', label: 'Contacts' },
+interface TabItem {
+  to: string;
+  label: string;
+  icon: IconName;
+}
+
+const REGISTRY: TabItem[] = [
+  { to: '/registry/people', label: 'People', icon: 'user' },
+  { to: '/registry/households', label: 'Households', icon: 'home' },
+  { to: '/registry/places', label: 'Places', icon: 'pin' },
+  { to: '/registry/visits', label: 'Visits', icon: 'clock' },
+  { to: '/registry/contacts', label: 'Contacts', icon: 'users' },
 ];
-const CASES = [
-  { to: '/cases/list', label: 'Cases' },
-  { to: '/cases/tests', label: 'Lab Tests' },
-  { to: '/cases/reports', label: 'Reports' },
+const CASES: TabItem[] = [
+  { to: '/cases/list', label: 'Cases', icon: 'clipboard' },
+  { to: '/cases/tests', label: 'Lab Tests', icon: 'flask' },
+  { to: '/cases/reports', label: 'Reports', icon: 'download' },
 ];
-const TRACING = [
-  { to: '/tracing/trace', label: 'Trace' },
-  { to: '/tracing/network', label: 'Network' },
-  { to: '/tracing/map', label: 'Map' },
-  { to: '/tracing/source', label: 'Source' },
-  { to: '/tracing/simulation', label: 'Simulation' },
+const TRACING: TabItem[] = [
+  { to: '/tracing/trace', label: 'Trace', icon: 'route' },
+  { to: '/tracing/network', label: 'Network', icon: 'graph' },
+  { to: '/tracing/map', label: 'Map', icon: 'map' },
+  { to: '/tracing/source', label: 'Source', icon: 'target' },
+  { to: '/tracing/simulation', label: 'Simulation', icon: 'play' },
 ];
-const FOLLOWUP = [
-  { to: '/followup/quarantine', label: 'Quarantine' },
-  { to: '/followup/tasks', label: 'Tasks' },
-  { to: '/followup/alerts', label: 'Alerts' },
+const FOLLOWUP: TabItem[] = [
+  { to: '/followup/quarantine', label: 'Quarantine', icon: 'lock' },
+  { to: '/followup/tasks', label: 'Tasks', icon: 'check' },
+  { to: '/followup/alerts', label: 'Alerts', icon: 'bell' },
 ];
-const ADMIN = [
-  { to: '/admin/users', label: 'Users' },
-  { to: '/admin/diseases', label: 'Diseases' },
-  { to: '/admin/map', label: 'Map Data' },
-  { to: '/admin/audit', label: 'Audit Log' },
+const ADMIN: TabItem[] = [
+  { to: '/admin/users', label: 'Users', icon: 'users' },
+  { to: '/admin/diseases', label: 'Diseases', icon: 'thermo' },
+  { to: '/admin/map', label: 'Map Data', icon: 'upload' },
+  { to: '/admin/audit', label: 'Audit Log', icon: 'history' },
 ];
 
 export function App() {
