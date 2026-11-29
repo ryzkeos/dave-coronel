@@ -50,7 +50,7 @@ export function UsersPage() {
       <div className="page_head">
         <h2>Users</h2>
       </div>
-      <p className="muted">Admins manage everything. Tracers add and edit records. Viewers can only read.</p>
+      <p className="muted">Admin manages all. Tracer edits. Viewer reads.</p>
       {list.loading && !list.data ? <SkeletonRows /> : list.error ? <ErrorState error={list.error} on_retry={list.reload} /> : <DataTable rows={list.data?.users ?? []} columns={columns} row_key={(row) => row.id} min_width="36rem" />}
     </section>
   );

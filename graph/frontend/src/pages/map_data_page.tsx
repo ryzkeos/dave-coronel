@@ -169,16 +169,16 @@ export function MapDataPage() {
         <div className="page_head">
           <h2>Map Data</h2>
         </div>
-        <p className="muted">Import OpenStreetMap exports for any area. The active area sets the map center, the barangay list and the road network used for routes.</p>
+        <p className="muted">Import OpenStreetMap files for any area.</p>
         {areas.loading && !areas.data ? <SkeletonRows count={2} /> : areas.error && !areas.data ? <ErrorState error={areas.error} on_retry={areas.reload} /> : <DataTable rows={areas.data?.items ?? []} columns={columns} row_key={(row) => row.id} empty_icon="map" empty_title="No Imported Areas" empty_body="The sample data uses built in Valenzuela places. Import your own below." min_width="46rem" />}
-        {meta && !meta.area ? <p className="muted">No imported area is active, so the map uses the built in Valenzuela view.</p> : null}
+        {meta && !meta.area ? <p className="muted">No area active. Using Valenzuela.</p> : null}
       </div>
 
       <div className="card stack">
         <h3>Import an Area</h3>
-        <p className="muted">Export each file from overpass-turbo.eu as raw OSM data (JSON). Places and roads can be imported at different times. Importing the same area name again adds new places and replaces the roads.</p>
+        <p className="muted">Raw OSM JSON from overpass-turbo.eu.</p>
         <TextField label="Area Name" value={name} error={name_error} disabled={busy} onChange={(event) => set_name(event.target.value)} hint="Example: Valenzuela City" />
-        <FilePick label="Places" hint="Schools, hospitals, markets, churches and more" file={places} on_file={set_places} />
+        <FilePick label="Places" hint="Schools, hospitals, markets" file={places} on_file={set_places} />
         <FilePick label="Roads" hint="Highways exported with out geom" file={roads} on_file={set_roads} />
         <FilePick label="Barangay Boundaries" hint="Optional, admin level 10 relations" file={boundaries} on_file={set_boundaries} />
         <label className="check_line">
