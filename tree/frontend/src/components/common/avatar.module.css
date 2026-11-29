@@ -24,3 +24,7 @@
   height: 100%;
   object-fit: cover;
 }
+
+.ring {
+  box-shadow: 0 0 0 4px var(--accent_soft), 0 0 0 5px var(--accent);
+}

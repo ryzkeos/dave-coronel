@@ -1,6 +1,6 @@
 {
   "name": "exam_tree_backend",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,7 +8,9 @@
     "start": "node dist/server.js",
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "seed": "tsx src/db/seed.ts"
+    "seed": "tsx src/db/seed.ts",
+    "seed:info": "tsx src/db/seed_info.ts",
+    "seed:reset": "tsx src/db/seed_reset.ts"
   },
   "dependencies": {
     "better-sqlite3": "^13.2.0",

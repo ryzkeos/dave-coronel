@@ -18,27 +18,9 @@
   color: var(--accent_text);
 }
 
-.text {
-  display: grid;
-  min-width: 0;
-  line-height: 1.15;
-}
-
 .name {
   font-family: var(--font_display);
   font-size: var(--text_section);
   font-weight: 700;
   white-space: nowrap;
-}
-
-.tagline {
-  color: var(--text_muted);
-  font-size: var(--text_caption);
-  white-space: nowrap;
-}
-
-@media (max-width: 40rem) {
-  .tagline {
-    display: none;
-  }
 }
