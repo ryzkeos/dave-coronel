@@ -14,7 +14,7 @@ Course Atlas helps students of the College of Engineering and Information Techno
 - Shared `Row` component with an explicit `justify` for rows of buttons, chips and nav items.
 - No native date, time or select pickers are shown.
 
-The backend runs on port 4007 and the frontend on 6007. Both listen on all interfaces, the frontend proxies `/api` and `/uploads` to the backend, and private network origins are allowed by default, so another device on the same network opens the app at the host address. The data is stored in `backend/data/course_atlas.sqlite` and the uploads in `backend/data/uploads/`.
+The backend runs on port 4021 and the frontend on 6021. Both listen on all interfaces, the frontend proxies `/api` and `/uploads` to the backend, and private network origins are allowed by default, so another device on the same network opens the app at the host address. The data is stored in `backend/data/course_atlas.sqlite` and the uploads in `backend/data/uploads/`.
 
 The program list follows the PLV article on Wikipedia. Course codes, titles, units and prerequisites are sample data and not the official curriculum. Replace them with the official PLV curriculum in the admin screens.
 
@@ -39,3 +39,7 @@ The program list follows the PLV article on Wikipedia. Course codes, titles, uni
 
 - Page titles and subtitles now slide when they are wider than the screen instead of wrapping.
 - Redesigned the homepage with a search bar, the five level path and live totals.
+
+### v0.3.1 (2026-11-29)
+
+- Changed the ports to 4021 for the backend and 6021 for the frontend.

@@ -130,8 +130,8 @@ npm install
 npm run dev
 ```
 
-- Backend: http://localhost:4007
-- Frontend: http://localhost:6007
+- Backend: http://localhost:4021
+- Frontend: http://localhost:6021
 - The first admin is created from the values in `.env`.
 - The database is `backend/data/course_atlas.sqlite` and the uploads are `backend/data/uploads`.
 - Set `SEED_SAMPLE_DATA=false` to start empty.
