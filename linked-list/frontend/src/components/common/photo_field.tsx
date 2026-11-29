@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import { Avatar } from './avatar';
 import { Button } from './button';
+import { Icon } from './icon';
 import { Marquee } from './marquee';
 import { Row } from './row';
 import { format_text } from '@/shared/utils/format_text';
@@ -46,19 +47,17 @@ export function PhotoField({ name, photo_url, on_upload, on_remove, embedded = f
     }
   };
 
-  const file_name = photo_url ? (photo_url.split('/').pop() ?? '') : '';
   const drop = (event: React.DragEvent) => {
     event.preventDefault();
     set_drag(false);
     if (busy === null) choose(event.dataTransfer.files?.[0]);
   };
   return (
-    <div className={`photo_field${embedded ? '' : ' card'}`}>
+    <div className={`avatar_edit${embedded ? '' : ' card'}`}>
       <div
-        className="photo_drop"
+        className="avatar_edit_frame"
         data-drag={drag}
         data-busy={busy !== null}
-        onClick={() => input.current?.click()}
         onDragOver={(event) => {
           event.preventDefault();
           set_drag(true);
@@ -67,20 +66,17 @@ export function PhotoField({ name, photo_url, on_upload, on_remove, embedded = f
         onDrop={drop}
       >
         <Avatar name={name} src={photo_url} size="xl" />
-        <div className="photo_drop_text">
-          <span className="photo_drop_title">{photo_url ? 'Change Your Photo' : 'Add Your Photo'}</span>
-          <span className="photo_drop_hint"><Marquee>Drag And Drop Or Click To Upload</Marquee></span>
-          <span className="photo_drop_hint"><Marquee>JPEG, PNG Or WebP, 2 MB Max</Marquee></span>
-          {photo_url ? <span className="photo_drop_file"><Marquee>{file_name}</Marquee></span> : null}
-        </div>
+        <button type="button" className="avatar_edit_btn" aria-label={photo_url ? 'Change profile photo' : 'Upload profile photo'} title={photo_url ? 'Change photo' : 'Upload photo'} disabled={busy !== null} onClick={() => input.current?.click()}>
+          <Icon name={busy === 'upload' ? 'clock' : 'edit'} />
+        </button>
       </div>
       <input ref={input} type="file" accept={TYPES.join(',')} tabIndex={-1} onChange={(event) => choose(event.target.files?.[0])} />
-      <Row justify="evenly" className="photo_field_actions">
-        <Button variant="primary" icon="camera" loading={busy === 'upload'} disabled={busy !== null} onClick={() => input.current?.click()}>
-          {photo_url ? 'Replace Photo' : 'Choose Photo'}
-        </Button>
-        {photo_url ? <Button variant="danger" icon="trash" loading={busy === 'remove'} disabled={busy !== null} onClick={remove}>Remove</Button> : null}
-      </Row>
+      <p className="avatar_edit_hint"><Marquee>JPEG, PNG Or WebP, 2 MB Max</Marquee></p>
+      {photo_url ? (
+        <Row justify="evenly" className="avatar_edit_actions">
+          <Button variant="text" icon="trash" loading={busy === 'remove'} disabled={busy !== null} onClick={remove}>Remove Photo</Button>
+        </Row>
+      ) : null}
       <p className="field_error" role="alert">{error ? format_text(error) : null}</p>
     </div>
   );
