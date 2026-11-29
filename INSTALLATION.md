@@ -147,14 +147,11 @@ npm run seed
 npm run dev
 ```
 
-- Frontend: http://localhost:3000
-- Backend: http://localhost:4000
-- `npm run seed` wipes the database and loads 9 users, 4 subjects, 16 quiz files, 64 questions and sample attempts.
-- Seeded accounts, password `Password123` for all:
-  - Admin: `alexis.rivera@school.test`
-  - Teacher: `maria.santos@school.test`
-  - Teacher: `daniel.reyes@school.test`
-  - Student: `ana.cruz@school.test` and five more students
+- Frontend: http://localhost:6020
+- Backend: http://localhost:4020
+- `npm run seed` wipes the database and creates only the admin: John Ruenz, `admin@local.com`, password `admin777`.
+- `npm run seed:info` adds the mock information: 4 subjects, 16 quiz files, 64 questions, 2 teachers, 6 students and sample attempts. The mock accounts use the password `Password123`, for example `maria.santos@school.test` and `ana.cruz@school.test`.
+- `npm run seed:reset` wipes the whole database again.
 - Students can sign up on their own. Teacher and admin accounts are created by an admin.
 - Production: `npm run build`, then `npm start --prefix backend` and `npm start --prefix frontend`.
 
