@@ -1477,9 +1477,6 @@
   color: var(--color-warning);
 }
 
-.map_toggles {
-  gap: var(--space-2);
-}
 
 .bottom_nav.row {
   overflow: hidden;
@@ -1498,18 +1495,82 @@
   left: -0.5rem;
 }
 
-.map_toggles {
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-
-.map_toggles > * {
-  flex: 1 0 auto;
-}
 
 .leaflet-route-pane svg,
 .leaflet-roads-pane svg,
 .leaflet-roads-pane canvas {
   max-width: none !important;
   max-height: none !important;
+}
+
+.map_controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.map_controls > .row {
+  gap: var(--space-2);
+}
+
+.map_toggles > * {
+  flex: 1 1 0;
+}
+
+@media (min-width: 52rem) {
+  .map_controls {
+    flex-direction: row;
+  }
+
+  .map_controls > .map_toggles {
+    flex: 1 1 0;
+  }
+
+  .map_controls > .map_filters {
+    flex: 0 0 auto;
+  }
+}
+
+.nav_text {
+  display: inline;
+}
+
+@media (max-width: 40rem) {
+  .nav_text,
+  .pick_value {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .nav_label .nav_icon {
+    position: static;
+    width: 1.35rem;
+    height: 1.35rem;
+    opacity: 1;
+  }
+
+  .nav_label {
+    display: inline-flex;
+    padding: 0;
+  }
+
+  .nav_label .nav_badge {
+    top: -0.5rem;
+    left: auto;
+    right: -0.6rem;
+  }
+
+  .tabs a {
+    padding-inline: var(--space-4);
+  }
+
+  .pick_button {
+    min-width: 0;
+    justify-content: center;
+  }
 }

@@ -56,3 +56,8 @@ The backend runs on port 4014 and the frontend on 6014. The frontend proxies the
 - Made the network page simpler, with fewer filters and a watch list.
 - Made the stat cards smaller and kept them in one row that scrolls on small screens.
 - Made button rows fill their row, kept the nav icons small beside the label, and lined up the report download buttons.
+
+### v0.4.1 (2026-11-29)
+
+- Made filter buttons, nav buttons and section tabs icon only on small screens.
+- Split the map buttons into two rows, layers and filters.

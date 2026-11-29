@@ -102,7 +102,7 @@ export function AppShell() {
           {items.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.end} className="top_link">
               <span className="nav_label">
-                {item.label}
+                <span className="nav_text">{item.label}</span>
                 <Icon name={item.icon} className="nav_icon" />
                 <Badge count={item.badge} />
               </span>
@@ -136,7 +136,7 @@ export function AppShell() {
         {items.map((item) => (
           <NavLink key={item.to} to={item.to} end={item.end} className="bottom_link">
             <span className="nav_label">
-              {item.short ?? item.label}
+              <span className="nav_text">{item.short ?? item.label}</span>
               <Icon name={item.icon} className="nav_icon" />
               <Badge count={item.badge} />
             </span>
