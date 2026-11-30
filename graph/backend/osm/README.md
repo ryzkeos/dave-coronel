@@ -20,7 +20,7 @@ Example query for places (change the area name):
 
 ```
 [out:json][timeout:90];
-area["name"="Valenzuela"]["admin_level"="5"]->.a;
+area["name"~"Valenzuela"]["boundary"="administrative"]["admin_level"="6"]->.a;
 (
   nwr(area.a)["amenity"~"school|university|hospital|clinic|marketplace|place_of_worship|bus_station"];
   nwr(area.a)["shop"="mall"];
@@ -35,7 +35,7 @@ Example query for roads:
 
 ```
 [out:json][timeout:120];
-area["name"="Valenzuela"]["admin_level"="5"]->.a;
+area["name"~"Valenzuela"]["boundary"="administrative"]["admin_level"="6"]->.a;
 way(area.a)["highway"~"motorway|trunk|primary|secondary|tertiary|residential|unclassified|service"];
 out geom;
 ```
@@ -44,7 +44,7 @@ Example query for barangay boundaries (optional):
 
 ```
 [out:json][timeout:90];
-area["name"="Valenzuela"]["admin_level"="5"]->.a;
+area["name"~"Valenzuela"]["boundary"="administrative"]["admin_level"="6"]->.a;
 rel(area.a)["boundary"="administrative"]["admin_level"="10"];
 out geom;
 ```
