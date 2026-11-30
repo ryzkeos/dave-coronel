@@ -53,42 +53,6 @@ export const ALERT_TYPES = [
 export const TRANSMISSION_MODES = ['airborne', 'droplet', 'contact', 'vector', 'bloodborne'] as const;
 export const CONTACT_SOURCES = ['reported', 'derived'] as const;
 
-export const BARANGAYS = [
-  'Arkong Bato',
-  'Bagbaguin',
-  'Balangkas',
-  'Bignay',
-  'Bisig',
-  'Canumay East',
-  'Canumay West',
-  'Coloong',
-  'Dalandanan',
-  'Hen. T. de Leon',
-  'Isla',
-  'Karuhatan',
-  'Lawang Bato',
-  'Lingunan',
-  'Mabolo',
-  'Malanday',
-  'Malinta',
-  'Mapulang Lupa',
-  'Marulas',
-  'Maysan',
-  'Palasan',
-  'Parada',
-  'Pariancillo Villa',
-  'Paso de Blas',
-  'Pasolo',
-  'Poblacion',
-  'Pulo',
-  'Punturin',
-  'Rincon',
-  'Tagalag',
-  'Ugong',
-  'Viente Reales',
-  'Wawang Pulo',
-] as const;
-
 export type PersonStatus = (typeof PERSON_STATUSES)[number];
 export type Distance = (typeof DISTANCES)[number];
 export type Mask = (typeof MASKS)[number];

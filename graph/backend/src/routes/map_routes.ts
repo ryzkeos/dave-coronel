@@ -2,7 +2,7 @@ import { Router, type RequestHandler } from 'express';
 import { z } from 'zod';
 import { db } from '../db/connection.js';
 import { require_admin } from '../auth/middleware.js';
-import { barangay_for, parse_boundaries, parse_places, read_osm, type BoundaryShape } from '../domain/osm.js';
+import { AreaImportError, parse_area_files, store_area } from '../domain/area_import.js';
 import { hotspots } from '../domain/analysis.js';
 import { build_network } from '../domain/network.js';
 import { build_road_graph, cached_network, drop_network, graph_stats, pack_graph, RoadNetwork, store_network, unpack_graph } from '../domain/roads.js';
@@ -155,83 +155,18 @@ map_admin_router.use(require_admin);
 
 map_admin_router.post('/import', ((req, res) => {
   const body = import_schema.parse(req.body);
-  if (!body.places && !body.roads && !body.boundaries) throw bad_request('no_files', 'send at least one OSM file');
-
-  let shapes: BoundaryShape[] = [];
+  let result: ReturnType<typeof store_area>;
+  let places_read = 0;
   try {
-    if (body.boundaries) shapes = parse_boundaries(read_osm(body.boundaries, 'boundaries file'));
+    const parsed = parse_area_files(body);
+    places_read = parsed.places.length;
+    result = store_area(db, { name: body.name, parsed, make_active: body.make_active, actor_id: req.user?.id ?? null });
   } catch (error) {
-    throw bad_request('invalid_osm', (error as Error).message);
+    if (error instanceof AreaImportError) throw bad_request(error.code, error.message);
+    throw error;
   }
-  let places: ReturnType<typeof parse_places> = [];
-  let graph: ReturnType<typeof build_road_graph> | null = null;
-  try {
-    if (body.places) places = parse_places(read_osm(body.places, 'places file'));
-    if (body.roads) graph = build_road_graph(read_osm(body.roads, 'roads file'));
-  } catch (error) {
-    throw bad_request('invalid_osm', (error as Error).message);
-  }
-  if (body.places && places.length === 0) throw bad_request('no_places', 'no named places were found in the places file');
-  if (body.roads && (!graph || graph.edges.length === 0)) throw bad_request('no_roads', 'no roads with geometry were found. export roads with "out geom;"');
-
-  const points: [number, number][] = [
-    ...places.map((place) => [place.lat, place.lng] as [number, number]),
-    ...(graph ? graph.nodes : []),
-    ...shapes.map((shape) => shape.center),
-  ];
-  if (points.length === 0) throw bad_request('empty_files', 'the files have no usable coordinates');
-  const lats = points.map((p) => p[0]);
-  const lngs = points.map((p) => p[1]);
-  const bounds = [Math.min(...lats), Math.min(...lngs), Math.max(...lats), Math.max(...lngs)];
-  const center = [(bounds[0] + bounds[2]) / 2, (bounds[1] + bounds[3]) / 2];
-
-  const result = db.transaction(() => {
-    const existing = db.prepare('SELECT * FROM map_area WHERE name = ?').get(body.name) as AreaRow | undefined;
-    let area_id: number;
-    if (existing) {
-      area_id = existing.id;
-    } else {
-      area_id = Number(db.prepare('INSERT INTO map_area (name, center_lat, center_lng) VALUES (?, ?, ?)').run(body.name, center[0], center[1]).lastInsertRowid);
-    }
-
-    let added = 0;
-    let skipped = 0;
-    const insert = db.prepare(
-      `INSERT INTO place (name, type, address, barangay, lat, lng, capacity, is_indoor, ventilation, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-    );
-    const known = db.prepare(`SELECT 1 FROM place WHERE notes LIKE ?`);
-    for (const place of places) {
-      const tag = `osm:${area_id}:${place.osm_ref}`;
-      if (known.get(`${tag}%`)) {
-        skipped += 1;
-        continue;
-      }
-      const barangay = (shapes.length ? barangay_for(shapes, place.lat, place.lng) : null) ?? (place.barangay_hint || body.name);
-      insert.run(place.name, place.type, place.address, barangay.slice(0, 80), place.lat, place.lng, place.capacity, place.is_indoor ? 1 : 0, place.ventilation, tag);
-      added += 1;
-    }
-
-    const barangays = shapes.length > 0 ? shapes.map((shape) => shape.name).sort() : (JSON.parse(existing?.barangays ?? '[]') as string[]);
-    const shape_json = shapes.length > 0 ? JSON.stringify(shapes.map((shape) => ({ name: shape.name, rings: shape.rings.map((ring) => ring.filter((_, i) => i % 3 === 0 || i === ring.length - 1).map((p) => [Number(p[0].toFixed(5)), Number(p[1].toFixed(5))])) }))) : (existing?.boundary_shapes ?? '[]');
-
-    let stats = { km: existing?.road_km ?? 0, segments: existing?.road_segments ?? 0 };
-    if (graph) {
-      stats = graph_stats(graph);
-      db.prepare('INSERT INTO map_graph (area_id, data) VALUES (?, ?) ON CONFLICT(area_id) DO UPDATE SET data = excluded.data').run(area_id, pack_graph(graph));
-      drop_network(area_id);
-    }
-    const place_total = (db.prepare(`SELECT COUNT(*) AS count FROM place WHERE notes LIKE ?`).get(`osm:${area_id}:%`) as { count: number }).count;
-    db.prepare('UPDATE map_area SET center_lat = ?, center_lng = ?, bounds = ?, barangays = ?, boundary_shapes = ?, place_count = ?, road_km = ?, road_segments = ? WHERE id = ?').run(center[0], center[1], JSON.stringify(bounds), JSON.stringify(barangays), shape_json, place_total, stats.km, stats.segments, area_id);
-    if (body.make_active) {
-      db.prepare('UPDATE map_area SET is_active = 0').run();
-      db.prepare('UPDATE map_area SET is_active = 1 WHERE id = ?').run(area_id);
-    }
-    write_audit_log(db, { actor_id: req.user?.id ?? null, action: 'map_area.import', target_type: 'map_area', target_id: area_id });
-    return { area_id, added, skipped, barangays: barangays.length, roads: stats };
-  })();
-
   const row = db.prepare('SELECT * FROM map_area WHERE id = ?').get(result.area_id) as AreaRow;
-  res.status(201).json({ ...result, places_read: places.length, area: summary(row) });
+  res.status(201).json({ ...result, places_read, area: summary(row) });
 }) as RequestHandler);
 
 map_admin_router.patch('/areas/:id/activate', ((req, res) => {

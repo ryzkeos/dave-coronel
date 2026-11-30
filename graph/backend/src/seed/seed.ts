@@ -1,8 +1,8 @@
 import { hash_password } from '../auth/password.js';
 import { db } from '../db/connection.js';
 import { apply_schema } from '../db/schema.js';
-import type { PlaceSeed } from './reference.js';
-import { BARANGAY_CENTERS, COMORBIDITIES, FIRST_NAMES_F, FIRST_NAMES_M, PLACE_SEEDS, SURNAMES, WORK_TITLES } from './reference.js';
+import { COMORBIDITIES, FIRST_NAMES_F, FIRST_NAMES_M, SURNAMES, WORK_TITLES } from './reference.js';
+import { load_area, type AreaPlace } from './area_files.js';
 import { raise_alert } from '../domain/alerts.js';
 import { run_jobs } from '../domain/jobs.js';
 import { build_network } from '../domain/network.js';
@@ -95,57 +95,91 @@ interface PersonSeed {
   barangay: string;
   household_id: number;
   sex: 'female' | 'male';
-  workplace_key: string | null;
-  school_key: string | null;
+  workplace_id: number | null;
+  school_id: number | null;
+  market_id: number | null;
+  church_id: number | null;
+  terminal_id: number | null;
 }
 
-const place_ids = new Map<string, number>();
-const place_by_key = new Map<string, PlaceSeed>();
+interface Hub {
+  place: AreaPlace;
+  slots: number;
+}
+
+const pools = new Map<string, AreaPlace[]>();
+const type_of = new Map<number, string>();
+let area_places: AreaPlace[] = [];
+let hubs: Hub[] = [];
+let index_hub_id: number | null = null;
+
+const pool = (...types: string[]) => types.flatMap((type) => pools.get(type) ?? []);
+const shuffled = <T>(list: readonly T[]): T[] => [...list].sort(() => random() - 0.5);
+const distance = (a: { lat: number; lng: number }, lat: number, lng: number) => (a.lat - lat) ** 2 + (a.lng - lng) ** 2;
+const nearest = (list: AreaPlace[], lat: number, lng: number): AreaPlace | null => {
+  let best: AreaPlace | null = null;
+  let best_distance = Infinity;
+  for (const item of list) {
+    const d = distance(item, lat, lng);
+    if (d < best_distance) {
+      best = item;
+      best_distance = d;
+    }
+  }
+  return best;
+};
+const nearby = (list: AreaPlace[], lat: number, lng: number, count: number): AreaPlace | null => {
+  const close = [...list].sort((x, y) => distance(x, lat, lng) - distance(y, lat, lng)).slice(0, count);
+  return close.length ? pick(close) : null;
+};
+
+const HUB_PLAN: [string, number[]][] = [
+  ['workplace', [12, 8, 6, 6, 3, 3]],
+  ['government', [6]],
+  ['hospital', [5, 3]],
+  ['school', [4, 2, 2, 2]],
+  ['transport', [3]],
+  ['market', [3, 2]],
+  ['mall', [3]],
+  ['barangay_hall', [2, 2]],
+];
 
 function seed_places() {
-  const insert = db.prepare(
-    `INSERT INTO place (name, type, address, barangay, lat, lng, capacity, is_indoor, ventilation, notes) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-  );
-  for (const place of PLACE_SEEDS) {
-    const [lat, lng] = BARANGAY_CENTERS[place.barangay];
-    const result = insert.run(place.name, place.type, place.address, place.barangay, jitter(lat, 0.0012), jitter(lng, 0.0012), place.capacity, place.is_indoor ? 1 : 0, place.ventilation, 'Sample location. Coordinates are approximate.');
-    place_ids.set(place.key, Number(result.lastInsertRowid));
-    place_by_key.set(place.key, place);
+  const area = load_area(db);
+  area_places = area.places;
+  for (const place of area_places) {
+    type_of.set(place.id, place.type);
+    (pools.get(place.type) ?? pools.set(place.type, []).get(place.type)!).push(place);
   }
+  for (const [type, plan] of HUB_PLAN) {
+    const list = shuffled(pools.get(type) ?? []);
+    plan.forEach((slots, index) => {
+      const place = list[index];
+      if (!place) return;
+      hubs.push({ place, slots });
+    });
+  }
+  if (hubs.length === 0) {
+    for (const place of shuffled(area_places).slice(0, 12)) hubs.push({ place, slots: 4 });
+  }
+  index_hub_id = hubs.reduce((best, hub) => (hub.slots > best.slots ? hub : best), hubs[0]).place.id;
+  console.log(`area loaded from osm files: ${area_places.length} places in ${area.barangays.length} barangays, ${hubs.length} workplaces used for mockup people`);
 }
-
-const WORK_SLOTS: [string, number][] = [
-  ['bignay_bpo', 12],
-  ['canumay_factory', 8],
-  ['karuhatan_cold', 6],
-  ['ugong_plant', 6],
-  ['mapulang_bakery', 3],
-  ['malinta_tailor', 3],
-  ['city_hall', 6],
-  ['vmc', 5],
-  ['fumc', 3],
-  ['plv', 4],
-  ['jeepney_terminal', 3],
-  ['malinta_market', 3],
-  ['marulas_market', 2],
-  ['gtdl_elem', 2],
-  ['marulas_nhs', 2],
-  ['malinta_elem', 2],
-  ['brgy_hall_a', 2],
-  ['brgy_hall_b', 2],
-];
 
 const people: PersonSeed[] = [];
 
 function seed_people() {
-  const used_barangays = ['Bignay', 'Malinta', 'Marulas', 'Karuhatan', 'Maysan', 'Poblacion', 'Canumay West', 'Ugong', 'Mapulang Lupa', 'Hen. T. de Leon', 'Dalandanan', 'Malanday', 'Lawang Bato', 'Lingunan', 'Isla', 'Bisig'];
   const insert_household = db.prepare('INSERT INTO household (name, address, barangay, lat, lng) VALUES (?, ?, ?, ?, ?)');
   const insert_person = db.prepare(
     `INSERT INTO person (first_name, last_name, sex, birth_date, contact_number, email, address, barangay, lat, lng, household_id, occupation, workplace_id, is_healthcare_worker, vaccine_doses, last_vaccine_date, comorbidities, notes)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   );
-  const slots = new Map<string, number>(WORK_SLOTS);
+  const slots = new Map<number, number>(hubs.map((hub) => [hub.place.id, hub.slots]));
   const streets = ['Rizal', 'Mabini', 'Bonifacio', 'Luna', 'Del Pilar', 'Quezon', 'Aguinaldo', 'Sampaguita', 'Narra', 'Mahogany'];
+  const schools = pool('school');
+  const markets = pool('market');
+  const churches = pool('church');
+  const terminals = pool('transport');
 
   const compositions: [string, number][] = [
     ['couple_kids', 30],
@@ -157,32 +191,32 @@ function seed_people() {
     ['elderly', 10],
   ];
 
-  const make_person = (household_id: number, household_name: string, barangay: string, address: string, lat: number, lng: number, age: number, surname: string, role: 'adult' | 'child' | 'elder') => {
+  const make_person = (household_id: number, barangay: string, address: string, lat: number, lng: number, age: number, surname: string, role: 'adult' | 'child' | 'elder') => {
     const sex = chance(0.5) ? 'female' : 'male';
     const first_name = sex === 'female' ? pick(FIRST_NAMES_F) : pick(FIRST_NAMES_M);
     const birth = add_days(today, -(age * 365 + int(0, 364)));
-    let school_key: string | null = null;
-    let workplace_key: string | null = null;
+    let school_id: number | null = null;
+    let workplace_id: number | null = null;
     let occupation = '';
 
     if (age >= 6 && age <= 21) {
-      school_key = age <= 12 ? pick(['gtdl_elem', 'malinta_elem']) : age <= 17 ? 'marulas_nhs' : 'plv';
+      school_id = nearby(schools, lat, lng, 3)?.id ?? null;
       occupation = 'Student';
     } else if (role === 'adult' && chance(0.78)) {
       const open = [...slots].filter(([, left]) => left > 0);
       if (open.length > 0) {
         const total = open.reduce((sum, [, left]) => sum + left, 0);
         let cursor = random() * total;
-        for (const [key, left] of open) {
+        for (const [id, left] of open) {
           cursor -= left;
           if (cursor <= 0) {
-            workplace_key = key;
+            workplace_id = id;
             break;
           }
         }
-        workplace_key ??= open[0][0];
-        slots.set(workplace_key, (slots.get(workplace_key) ?? 1) - 1);
-        occupation = pick(WORK_TITLES[workplace_key] ?? ['Staff']);
+        workplace_id ??= open[0][0];
+        slots.set(workplace_id, (slots.get(workplace_id) ?? 1) - 1);
+        occupation = pick(WORK_TITLES[type_of.get(workplace_id) ?? 'other'] ?? ['Staff']);
       }
     }
     if (!occupation) occupation = role === 'elder' ? 'Retired' : age < 6 ? '' : 'Homemaker';
@@ -190,29 +224,39 @@ function seed_people() {
     const doses = age < 5 ? 0 : weighted<number>([[0, 0.08], [1, 0.08], [2, 0.34], [3, 0.38], [4, 0.12]]);
     const last_vaccine = doses > 0 ? add_days(today, -int(40, 620)) : null;
     const comorbid = role === 'elder' ? (chance(0.65) ? pick(COMORBIDITIES) : '') : role === 'adult' && chance(0.14) ? pick(COMORBIDITIES) : '';
-    const healthcare = workplace_key === 'vmc' || workplace_key === 'fumc' ? 1 : 0;
+    const healthcare = workplace_id !== null && type_of.get(workplace_id) === 'hospital' ? 1 : 0;
     const contact_number = age >= 15 ? `09${int(10, 99)}${int(1000000, 9999999)}` : '';
     const email = age >= 18 && chance(0.4) ? `${first_name.toLowerCase().replace(/[^a-z]/g, '')}.${surname.toLowerCase().replace(/[^a-z]/g, '')}${int(1, 99)}@example.test` : '';
     const result = insert_person.run(
-      first_name, surname, sex, birth, contact_number, email, address, barangay, jitter(lat, 0.0004), jitter(lng, 0.0004), household_id, occupation,
-      workplace_key ? place_ids.get(workplace_key)! : null, healthcare, doses, last_vaccine, comorbid, '',
+      first_name, surname, sex, birth, contact_number, email, address, barangay, jitter(lat, 0.0002), jitter(lng, 0.0002), household_id, occupation,
+      workplace_id, healthcare, doses, last_vaccine, comorbid, '',
     );
-    people.push({ id: Number(result.lastInsertRowid), age, barangay, household_id, sex, workplace_key, school_key });
-    void household_name;
+    people.push({
+      id: Number(result.lastInsertRowid),
+      age,
+      barangay,
+      household_id,
+      sex,
+      workplace_id,
+      school_id,
+      market_id: nearby(markets, lat, lng, 2)?.id ?? null,
+      church_id: nearby(churches, lat, lng, 2)?.id ?? null,
+      terminal_id: nearby(terminals, lat, lng, 2)?.id ?? null,
+    });
   };
 
   for (let index = 0; index < 44; index += 1) {
-    const barangay = used_barangays[index % used_barangays.length];
-    const [center_lat, center_lng] = BARANGAY_CENTERS[barangay];
-    const lat = jitter(center_lat, 0.0025);
-    const lng = jitter(center_lng, 0.0025);
+    const anchor = area_places[index % area_places.length];
+    const lat = jitter(anchor.lat, 0.003);
+    const lng = jitter(anchor.lng, 0.003);
+    const barangay = nearest(area_places, lat, lng)?.barangay ?? anchor.barangay;
     const surname = pick(SURNAMES);
     const address = `${int(1, 240)} ${pick(streets)} St., ${barangay}`;
     const household_id = Number(insert_household.run(`${surname} household`, address, barangay, lat, lng).lastInsertRowid);
     const kind = weighted(compositions);
-    const adult = () => make_person(household_id, surname, barangay, address, lat, lng, int(24, 56), surname, 'adult');
-    const child = () => make_person(household_id, surname, barangay, address, lat, lng, int(2, 20), surname, 'child');
-    const elder = () => make_person(household_id, surname, barangay, address, lat, lng, int(62, 84), surname, 'elder');
+    const adult = () => make_person(household_id, barangay, address, lat, lng, int(24, 56), surname, 'adult');
+    const child = () => make_person(household_id, barangay, address, lat, lng, int(2, 20), surname, 'child');
+    const elder = () => make_person(household_id, barangay, address, lat, lng, int(62, 84), surname, 'elder');
 
     if (kind === 'couple_kids') {
       adult();
@@ -243,15 +287,18 @@ function seed_people() {
 function seed_visits() {
   const insert = db.prepare('INSERT INTO visit (person_id, place_id, arrived_at, departed_at, mask_worn) VALUES (?, ?, ?, ?, ?)');
   const person_place = db.prepare('SELECT workplace_id FROM person WHERE id = ?');
-  const market_for = (barangay: string) => ((BARANGAY_CENTERS[barangay][0] > 14.705) === chance(0.8) ? 'malinta_market' : 'marulas_market');
-  const church_for = (barangay: string) => (BARANGAY_CENTERS[barangay][1] > 120.97 ? 'poblacion_church' : 'malinta_church');
+  const leisure = pool('park', 'mall');
+  const eateries = pool('restaurant');
+  const gyms = pool('gym');
+  const clinics = pool('clinic', 'hospital');
 
-  const add = (person_id: number, place_key: string | number, day: string, start_h: number, start_m: number, minutes: number, mask_rate: number) => {
-    const place_id = typeof place_key === 'number' ? place_key : place_ids.get(place_key)!;
+  const add = (person_id: number, place_id: number | null, day: string, start_h: number, start_m: number, minutes: number, mask_rate: number) => {
+    if (place_id === null) return;
     const arrive = new Date(local_iso(day, start_h, start_m));
     const depart = new Date(arrive.getTime() + minutes * 60 * 1000);
     insert.run(person_id, place_id, arrive.toISOString(), depart.toISOString(), chance(mask_rate) ? 1 : 0);
   };
+  const any = (list: AreaPlace[]) => (list.length ? pick(list).id : null);
 
   db.transaction(() => {
     for (let offset = 0; offset <= 42; offset += 1) {
@@ -261,25 +308,19 @@ function seed_visits() {
       for (const person of people) {
         const row = person_place.get(person.id) as { workplace_id: number | null };
         if (!is_weekend) {
-          const base_place = row.workplace_id ?? (person.school_key ? place_ids.get(person.school_key)! : null);
+          const base_place = row.workplace_id ?? person.school_id;
           if (base_place && chance(0.92)) {
             const start = int(7, 8) * 60 + (chance(0.5) ? 0 : int(5, 40));
             add(person.id, base_place, day, Math.floor(start / 60), start % 60, int(7, 9) * 60 + int(0, 30), 0.82);
-            if (chance(0.25)) add(person.id, 'jeepney_terminal', day, 6, int(20, 50), int(12, 22), 0.85);
+            if (chance(0.25)) add(person.id, person.terminal_id, day, 6, int(20, 50), int(12, 22), 0.85);
           }
         }
-        if (person.age >= 10 && chance(0.16)) {
-          const hour = int(8, 16);
-          add(person.id, market_for(person.barangay), day, hour, int(0, 40), int(25, 55), 0.8);
-        }
-        if (dow === 0 && person.age >= 5 && chance(0.42)) {
-          const mass = pick([7, 9, 17]);
-          add(person.id, church_for(person.barangay), day, mass, int(0, 8), 70, 0.7);
-        }
-        if (is_weekend && chance(0.18)) add(person.id, chance(0.5) ? 'peoples_park' : 'mall', day, int(14, 16), int(0, 30), int(80, 150), 0.65);
-        if (person.age >= 15 && chance(0.06)) add(person.id, chance(0.5) ? 'eatery' : 'resto', day, int(18, 20), int(0, 30), int(40, 80), 0.1);
-        if (person.age >= 18 && person.age <= 45 && chance(0.05)) add(person.id, 'gym', day, int(17, 19), int(0, 30), int(50, 90), 0.2);
-        if (chance(0.012)) add(person.id, pick(['health_center_a', 'health_center_b']), day, int(8, 11), int(0, 50), int(30, 70), 0.95);
+        if (person.age >= 10 && chance(0.16)) add(person.id, person.market_id, day, int(8, 16), int(0, 40), int(25, 55), 0.8);
+        if (dow === 0 && person.age >= 5 && chance(0.42)) add(person.id, person.church_id, day, pick([7, 9, 17]), int(0, 8), 70, 0.7);
+        if (is_weekend && chance(0.18)) add(person.id, any(leisure), day, int(14, 16), int(0, 30), int(80, 150), 0.65);
+        if (person.age >= 15 && chance(0.06)) add(person.id, any(eateries), day, int(18, 20), int(0, 30), int(40, 80), 0.1);
+        if (person.age >= 18 && person.age <= 45 && chance(0.05)) add(person.id, any(gyms), day, int(17, 19), int(0, 30), int(50, 90), 0.2);
+        if (chance(0.012)) add(person.id, any(clinics), day, int(8, 11), int(0, 50), int(30, 70), 0.95);
       }
     }
   })();
@@ -289,24 +330,26 @@ function seed_contacts(tracer_ids: number[]) {
   const insert = db.prepare(
     `INSERT INTO contact (person_a_id, person_b_id, contact_at, duration_min, distance, mask, setting, place_id, notes, recorded_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   );
-  const by_workplace = new Map<string, PersonSeed[]>();
-  const by_school = new Map<string, PersonSeed[]>();
+  const by_workplace = new Map<number, PersonSeed[]>();
+  const by_school = new Map<number, PersonSeed[]>();
   const by_barangay = new Map<string, PersonSeed[]>();
+  const add_to = <K>(map: Map<K, PersonSeed[]>, key: K, person: PersonSeed) => (map.get(key) ?? map.set(key, []).get(key)!).push(person);
   for (const person of people) {
-    if (person.workplace_key) (by_workplace.get(person.workplace_key) ?? by_workplace.set(person.workplace_key, []).get(person.workplace_key)!).push(person);
-    if (person.school_key) (by_school.get(person.school_key) ?? by_school.set(person.school_key, []).get(person.school_key)!).push(person);
-    (by_barangay.get(person.barangay) ?? by_barangay.set(person.barangay, []).get(person.barangay)!).push(person);
+    if (person.workplace_id !== null) add_to(by_workplace, person.workplace_id, person);
+    if (person.school_id !== null) add_to(by_school, person.school_id, person);
+    add_to(by_barangay, person.barangay, person);
   }
   db.transaction(() => {
     for (let offset = 0; offset <= 42; offset += 1) {
       const day = add_days(START, offset);
       for (const person of people) {
         if (!chance(0.07)) continue;
-        const group = person.workplace_key && chance(0.55)
-          ? { list: by_workplace.get(person.workplace_key)!, setting: 'workplace' as const, place: place_ids.get(person.workplace_key)! }
-          : person.school_key && chance(0.6)
-            ? { list: by_school.get(person.school_key)!, setting: 'school' as const, place: place_ids.get(person.school_key)! }
-            : { list: by_barangay.get(person.barangay)!, setting: 'social' as const, place: null };
+        const group =
+          person.workplace_id !== null && chance(0.55)
+            ? { list: by_workplace.get(person.workplace_id)!, setting: 'workplace' as const, place: person.workplace_id }
+            : person.school_id !== null && chance(0.6)
+              ? { list: by_school.get(person.school_id)!, setting: 'school' as const, place: person.school_id }
+              : { list: by_barangay.get(person.barangay)!, setting: 'social' as const, place: null };
         const other = pick(group.list);
         if (!other || other.id === person.id) continue;
         const at = local_iso(day, int(9, 20), int(0, 55));
@@ -344,7 +387,7 @@ function run_outbreak(covid_id: number, attempt: number): Map<number, Infection>
     }
   }
 
-  const candidates = people.filter((person) => person.workplace_key === 'bignay_bpo' && person.age < 45);
+  const candidates = people.filter((person) => person.workplace_id === index_hub_id && person.age < 45);
   const index = pick(candidates.length ? candidates : people);
   const infections = new Map<number, Infection>();
   const infect = (person_id: number, day: string, by: number | null, setting: string, forced_asymptomatic?: boolean) => {
@@ -417,7 +460,7 @@ function pick_outbreak(covid_id: number): Map<number, Infection> {
 }
 
 const SYMPTOMS = ['Fever', 'Cough', 'Sore throat', 'Loss of smell', 'Body aches', 'Fatigue', 'Headache', 'Runny nose', 'Shortness of breath'];
-const LABS = ['Valenzuela Medical Center Laboratory', 'Fatima Medical Laboratory', 'City Health Office Laboratory'];
+const LABS = ['City Health Office Laboratory', 'District Hospital Laboratory', 'Private Medical Laboratory'];
 
 function write_cases(covid_id: number, infections: Map<number, Infection>, users: { admin: number; tracers: number[] }) {
   const person_info = new Map(
@@ -464,10 +507,10 @@ function write_cases(covid_id: number, infections: Map<number, Infection>, users
       const detection = item.by === null ? 'index' : item.asymptomatic ? 'screening' : infector_detected ? 'contact_traced' : 'community';
       const symptoms = item.asymptomatic ? '' : [...SYMPTOMS].sort(() => random() - 0.5).slice(0, int(2, 5)).join(', ');
       const linked = infector?.detect_day && infector.detect_day <= today ? item.by : null;
-      const note = item.by === null ? 'Index case. Recent travel and work at a call center.' : `Likely exposure through ${item.setting} contact.`;
+      const note = item.by === null ? 'Index case. Recent travel and works at the largest workplace.' : `Likely exposure through ${item.setting} contact.`;
       const result = insert_case.run(
         item.person_id, covid_id, status, severity, detection, item.onset_day, item.detect_day, item.detect_day, outcome, symptoms, hospitalized,
-        hospitalized ? place_ids.get(chance(0.6) ? 'vmc' : 'fumc')! : null, linked, note,
+        hospitalized && pool('hospital').length ? pick(pool('hospital')).id : null, linked, note,
       );
       const case_id = Number(result.lastInsertRowid);
       case_ids.set(item.person_id, case_id);
@@ -587,7 +630,7 @@ function write_other_diseases(flu_id: number, measles_id: number, covid_ids: Set
     insert_case.run(person.id, flu_id, recovered ? 'recovered' : 'confirmed', 'mild', onset, onset, onset, recovered ? add_days(onset, 7) : null, 'Fever, cough, body aches');
     insert_test.run(person.id, flu_id, local_iso(onset, 11, 0), pick(LABS));
   });
-  const kids = people.filter((person) => person.school_key === 'malinta_elem' && !covid_ids.has(person.id)).slice(0, 3);
+  const kids = people.filter((person) => person.school_id !== null && person.age < 13 && !covid_ids.has(person.id)).slice(0, 3);
   kids.forEach((person, index) => {
     const onset = add_days(today, -(2 + index));
     insert_case.run(person.id, measles_id, 'confirmed', 'moderate', onset, onset, onset, null, 'Fever, rash, red eyes');
@@ -636,4 +679,7 @@ async function main() {
   db.close();
 }
 
-void main();
+main().catch((error: unknown) => {
+  console.error(error instanceof Error ? error.message : error);
+  process.exitCode = 1;
+});
