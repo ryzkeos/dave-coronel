@@ -1368,17 +1368,47 @@ main:focus {
 }
 
 .auth-shell {
+    position: relative;
+    overflow: hidden;
     width: min(100%, 30rem);
-    padding: var(--space-6);
+    padding: var(--space-7) var(--space-6) var(--space-6);
     border: var(--border-width) solid var(--color-border);
     border-radius: var(--radius-lg);
     background: var(--color-surface);
-    box-shadow: var(--shadow-sm);
+    box-shadow: var(--shadow-md);
+    animation: auth-shell-in var(--motion-base) ease-out;
+}
+
+/* a thin accent edge on the top of the card */
+.auth-shell::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: var(--color-primary);
 }
 
 .auth-shell__head {
     margin-bottom: var(--space-6);
     text-align: center;
+}
+
+.auth-shell__logo {
+    display: block;
+    width: 3rem;
+    height: 3rem;
+    margin: 0 auto var(--space-3);
+}
+
+@keyframes auth-shell-in {
+    from {
+        opacity: 0;
+        transform: translateY(0.5rem);
+    }
+
+    to {
+        transform: none;
+    }
 }
 
 .auth-shell__head p {
@@ -1400,6 +1430,12 @@ main:focus {
     color: var(--color-text-muted);
     font-size: var(--text-sm);
     text-align: center;
+}
+
+.auth-switch a {
+    color: var(--color-primary);
+    font-weight: 600;
+    text-underline-offset: 0.2em;
 }
 
 .activity-list,
