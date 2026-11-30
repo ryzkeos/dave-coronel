@@ -122,3 +122,8 @@
 :root {
   --text_hero: 2.25rem;
 }
+
+:root {
+  --brand: #4a52d6;
+  --brand_text: #ffffff;
+}

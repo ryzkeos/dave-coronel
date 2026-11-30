@@ -1,0 +1,22 @@
+.mark {
+  display: block;
+  flex: none;
+  width: 2.25rem;
+  aspect-ratio: 1 / 1;
+}
+
+.bg {
+  fill: var(--brand);
+}
+
+.canopy {
+  fill: var(--brand_text);
+}
+
+.check {
+  fill: none;
+  stroke: var(--brand);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
