@@ -18,7 +18,7 @@ const TEXT = {
   },
   completed: {
     title: "Completed",
-    note: "Tasks You Marked Done, Newest First",
+    note: "Newest First",
     empty_title: "Nothing Completed Yet",
     empty_description: "Tick a task as done and it will move here.",
   },

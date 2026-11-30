@@ -1,3 +1,4 @@
+import { Row } from "../components/common/row";
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { LoginDialog } from "../components/auth/login_dialog";
@@ -10,6 +11,8 @@ const dialog_for_path = (pathname: string): Dialog => (pathname === "/login" ? "
 
 // a small decorative month, so visitors see what the app looks like. it is not real data.
 const PREVIEW_DAYS = Array.from({ length: 35 }, (_, index) => index - 1);
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const CHIPS = ["Month View", "Daily Tasks", "Light and Dark"];
 const PREVIEW_MARKED: Record<number, number> = { 3: 1, 8: 2, 12: 1, 15: 3, 21: 1, 26: 2 };
 
 /**
@@ -28,10 +31,18 @@ export function LandingPage() {
 
   return (
     <section className="landing" aria-labelledby="landing_title">
+      <div className="landing_orb landing_orb_a" aria-hidden="true" />
+      <div className="landing_orb landing_orb_b" aria-hidden="true" />
       <div className="landing_content">
-        <h1 id="landing_title">Plan Every Day, One Date at a Time</h1>
+        <span className="landing_badge">
+          <Icon name="calendar" size={16} />
+          Dayline Tracker
+        </span>
+        <h1 id="landing_title">
+          Plan Every Day, <span className="landing_accent">One Date at a Time</span>
+        </h1>
         <p>Pick a date, add your tasks, and see your whole month at a glance.</p>
-        <div className="landing_actions">
+        <Row justify="center" className="landing_actions row_buttons">
           <button type="button" className="btn btn_primary btn_hero" onClick={() => set_dialog("login")}>
             <span>Log In</span>
             <Icon name="arrow_right" />
@@ -39,8 +50,18 @@ export function LandingPage() {
           <Link to="/signup" className="btn btn_hero btn_hero_ghost">
             Create an Account
           </Link>
-        </div>
+        </Row>
+        <Row as="ul" justify="center" wrap className="landing_chips plain_list">
+          {CHIPS.map((chip) => (
+            <li key={chip}>{chip}</li>
+          ))}
+        </Row>
         <div className="landing_preview" aria-hidden="true">
+          {WEEKDAYS.map((name) => (
+            <span key={name} className="landing_weekday">
+              {name}
+            </span>
+          ))}
           {PREVIEW_DAYS.map((day) => (
             <span key={day} className={`landing_day${day < 1 || day > 30 ? " landing_day_off" : ""}${day === 15 ? " landing_day_on" : ""}`}>
               {day >= 1 && day <= 30 ? day : ""}

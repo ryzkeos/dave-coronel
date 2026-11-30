@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Button } from "../common/button";
+import { Row } from "../common/row";
 import { Banner } from "../common/banner";
 import { SelectField } from "../common/select_field";
 import { TextAreaField } from "../common/text_area_field";
@@ -65,16 +66,16 @@ export function TaskForm({ initial, submit_label, allow_date_change = false, on_
       <TextField label="Title" value={values.title} maxLength={120} data-autofocus onChange={(event) => set("title", event.target.value)} error={errors.title} />
       {allow_date_change ? <DateField label="Date" value={values.task_date} onChange={(value) => set("task_date", value)} error={errors.task_date} /> : null}
       <div className="field_row">
-        <TimeField label="Time" value={values.start_time ?? ""} onChange={(value) => set("start_time", value === "" ? null : value)} error={errors.start_time} />
+        <TimeField label="Time" empty_label="All Day" value={values.start_time ?? ""} onChange={(value) => set("start_time", value === "" ? null : value)} error={errors.start_time} />
         <SelectField label="Priority" options={PRIORITY_OPTIONS} value={values.priority} onChange={(event) => set("priority", event.target.value as TaskPriority)} error={errors.priority} />
       </div>
       <TextAreaField grow label="Notes" value={values.notes} maxLength={500} onChange={(event) => set("notes", event.target.value)} error={errors.notes} />
-      <div className="row_actions row_actions_split">
+      <Row justify="between" className="task_form_actions row_buttons">
         {secondary}
         <Button type="submit" loading={saving}>
           {submit_label}
         </Button>
-      </div>
+      </Row>
     </form>
   );
 }

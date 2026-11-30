@@ -60,6 +60,13 @@
     --color-info: #2c608d;
     --color-info-soft: #e5eff8;
     --color-overlay: rgb(13 25 28 / 58%);
+    --color-backdrop-deep: #07292b;
+    --color-backdrop-mid: #0f5a58;
+    --color-backdrop-glow: #e9a23b;
+    --color-backdrop-cool: #3fb6a8;
+    --color-backdrop-mark: rgb(255 255 255 / 30%);
+    --color-backdrop-dot: rgb(255 255 255 / 16%);
+    --shadow-lift: 0 28px 64px rgb(4 22 24 / 45%);
 
     --shadow-sm: 0 1px 2px rgb(18 34 37 / 8%);
     --shadow-md: 0 10px 30px rgb(18 34 37 / 12%);
@@ -1361,24 +1368,116 @@ main:focus {
     width: 100%;
 }
 
+/* the sign in and register pages fill the whole screen and sit above the app header and footer.
+   the background is a printing press theme: ink gradient, color glows, halftone dots and crop marks. */
+body:has(.auth-page) {
+    overflow: hidden;
+}
+
 .auth-page {
-    min-height: calc(100dvh - 190px);
+    --crop-offset: 1.5rem;
+    --crop-length: 1.75rem;
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    min-height: 100dvh;
     display: grid;
-    place-items: center;
+    justify-items: center;
+    padding: var(--space-6) var(--space-4);
+    overflow: auto;
+    isolation: isolate;
+    background:
+        linear-gradient(var(--color-backdrop-mark), var(--color-backdrop-mark)) top var(--crop-offset) left var(--crop-offset) / var(--crop-length) 1px no-repeat,
+        linear-gradient(var(--color-backdrop-mark), var(--color-backdrop-mark)) top var(--crop-offset) left var(--crop-offset) / 1px var(--crop-length) no-repeat,
+        linear-gradient(var(--color-backdrop-mark), var(--color-backdrop-mark)) top var(--crop-offset) right var(--crop-offset) / var(--crop-length) 1px no-repeat,
+        linear-gradient(var(--color-backdrop-mark), var(--color-backdrop-mark)) top var(--crop-offset) right var(--crop-offset) / 1px var(--crop-length) no-repeat,
+        linear-gradient(var(--color-backdrop-mark), var(--color-backdrop-mark)) bottom var(--crop-offset) left var(--crop-offset) / var(--crop-length) 1px no-repeat,
+        linear-gradient(var(--color-backdrop-mark), var(--color-backdrop-mark)) bottom var(--crop-offset) left var(--crop-offset) / 1px var(--crop-length) no-repeat,
+        linear-gradient(var(--color-backdrop-mark), var(--color-backdrop-mark)) bottom var(--crop-offset) right var(--crop-offset) / var(--crop-length) 1px no-repeat,
+        linear-gradient(var(--color-backdrop-mark), var(--color-backdrop-mark)) bottom var(--crop-offset) right var(--crop-offset) / 1px var(--crop-length) no-repeat,
+        linear-gradient(140deg, var(--color-backdrop-deep) 0%, var(--color-backdrop-mid) 55%, var(--color-backdrop-deep) 100%);
+}
+
+/* color glows, like ink spreading on paper. they drift slowly. */
+.auth-page::before {
+    content: "";
+    position: fixed;
+    inset: -20%;
+    z-index: -2;
+    background:
+        radial-gradient(34rem 26rem at 18% 22%, var(--color-backdrop-cool), transparent 70%),
+        radial-gradient(30rem 24rem at 86% 82%, var(--color-backdrop-glow), transparent 68%);
+    opacity: 0.38;
+    filter: blur(24px);
+    animation: auth-glow-drift 18s ease-in-out infinite alternate;
+    pointer-events: none;
+}
+
+/* a halftone dot screen that fades out toward the middle, so the card stays calm */
+.auth-page::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(var(--color-backdrop-dot) 1.2px, transparent 1.6px) 0 0 / 18px 18px;
+    -webkit-mask-image: radial-gradient(ellipse at center, transparent 18%, #000 85%);
+    mask-image: radial-gradient(ellipse at center, transparent 18%, #000 85%);
+    pointer-events: none;
+}
+
+@keyframes auth-glow-drift {
+    from {
+        transform: translate3d(-3%, -2%, 0) scale(1);
+    }
+
+    to {
+        transform: translate3d(3%, 2%, 0) scale(1.08);
+    }
 }
 
 .auth-shell {
+    position: relative;
+    overflow: hidden;
+    margin-block: auto;
     width: min(100%, 30rem);
-    padding: var(--space-6);
+    padding: var(--space-7) var(--space-6) var(--space-6);
     border: var(--border-width) solid var(--color-border);
     border-radius: var(--radius-lg);
     background: var(--color-surface);
-    box-shadow: var(--shadow-sm);
+    box-shadow: var(--shadow-lift);
+    animation: auth-shell-in var(--motion-base) ease-out;
+}
+
+/* a thin accent edge on the top of the card */
+.auth-shell::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: var(--color-primary);
 }
 
 .auth-shell__head {
     margin-bottom: var(--space-6);
     text-align: center;
+}
+
+.auth-shell__logo {
+    display: block;
+    width: 3rem;
+    height: 3rem;
+    margin: 0 auto var(--space-3);
+}
+
+@keyframes auth-shell-in {
+    from {
+        opacity: 0;
+        transform: translateY(0.5rem);
+    }
+
+    to {
+        transform: none;
+    }
 }
 
 .auth-shell__head p {
@@ -1400,6 +1499,12 @@ main:focus {
     color: var(--color-text-muted);
     font-size: var(--text-sm);
     text-align: center;
+}
+
+.auth-switch a {
+    color: var(--color-primary);
+    font-weight: 600;
+    text-underline-offset: 0.2em;
 }
 
 .activity-list,
@@ -2020,8 +2125,14 @@ main:focus {
         padding: var(--space-4);
     }
 
+    .auth-page {
+        --crop-offset: 0.75rem;
+        --crop-length: 1.25rem;
+        padding: var(--space-5) var(--space-3);
+    }
+
     .auth-shell {
-        padding: var(--space-5);
+        padding: var(--space-6) var(--space-5) var(--space-5);
     }
 }
 

@@ -1,6 +1,6 @@
 {
-  "name": "dayline-frontend",
-  "version": "0.3.0",
+  "name": "dayline-tracker-frontend",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "scripts": {
