@@ -31,7 +31,7 @@ export function load_area(db: Database.Database): { name: string; places: AreaPl
   const roads_json = read_json('roads.json');
   const boundaries_json = read_json('boundaries.json');
   if (!places_json) {
-    throw new Error(`places.json was not found in ${OSM_DIR}. put your OSM exports there (places.json, roads.json, boundaries.json). see osm/README.md for the overpass queries.`);
+    throw new Error(`places.json was not found in ${OSM_DIR}. put your OSM exports there (places.json, roads.json, boundaries.json). see backend/osm/README.md for the overpass queries.`);
   }
   const name = process.env.OSM_AREA_NAME || 'OSM Area';
   try {
