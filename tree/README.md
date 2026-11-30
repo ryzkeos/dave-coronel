@@ -65,3 +65,8 @@ Students can sign up on their own. Teacher and admin accounts are created by an 
 - Changed the default ports to 6020 for the frontend and 4020 for the backend.
 - The header now shows only the title Exam Tree.
 - Redesigned the profile photo section with a drag and drop zone, a camera badge and inline messages. Any photo is cropped and resized in the browser, so large phone photos upload without errors.
+
+### v0.4.1 (2026-11-29)
+
+- New logo: a leafy tree with a check mark on a solid brand colored square, used in the header, on the log in screen and as the browser tab icon.
+- The tab icon now has the same logo with the brand background, with matching icon files for browsers and iPhones.
