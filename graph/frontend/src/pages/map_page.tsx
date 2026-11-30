@@ -241,12 +241,13 @@ export function MapPage() {
         </Row>
         <Row justify="between" className="map_filters">
           {has_roads ? (
-            <PickButton label="Roads" icon="map" value={road_level} options={[{ value: 'off', label: 'Roads Off' }, { value: 'major', label: 'Main Roads' }, { value: 'all', label: 'All Roads' }]} on_change={set_road_level} />
+            <PickButton compact label="Roads" icon="map" value={road_level} options={[{ value: 'off', label: 'Roads Off' }, { value: 'major', label: 'Main Roads' }, { value: 'all', label: 'All Roads' }]} on_change={set_road_level} />
           ) : null}
           <Button icon="target" aria-pressed={watch_id !== null} variant={watch_id !== null ? 'primary' : 'default'} title="Show my live location" onClick={toggle_location}>
-            <span className="nav_text">My Location</span>
+            <span className="compact_text">My Location</span>
           </Button>
           <PickButton
+            compact
             label="Case"
             icon="users"
             value={focus}

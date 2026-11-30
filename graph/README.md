@@ -72,3 +72,9 @@ The backend runs on port 4014 and the frontend on 6014. The frontend proxies the
 - Added a live location button on the map. It only starts when you tap it, stays in your browser and is never saved.
 - Added a Map button for every person on the network page.
 - Added the road distance from each suspect to their case, and used it to order the suspects.
+
+### v0.5.1 (2026-11-30)
+
+- You can now add, change or remove your photo on the profile page, and edit your name, email, phone and password there.
+- On small screens only the filter buttons turn into icons. The bottom bar keeps a small label under each icon and the tabs keep their text.
+- The account menu now shows one button per row.

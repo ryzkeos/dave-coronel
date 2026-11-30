@@ -16,7 +16,7 @@ The queue model is a real linked-list FIFO per printer. A queued job stores the 
 
 Uploaded artwork is stored outside `wwwroot` under `src/PrintingShopServices/App_Data/uploads`, and profile avatars under `App_Data/avatars`. The server enforces a 25 MB maximum, an extension allow-list, actual streamed size, file signature checks for PDF, PNG, JPEG, WebP, ZIP and EPS, and random storage names to prevent path traversal and name collisions.
 
-The database is SQLite through EF Core 8. The application runs on Linux, macOS and Windows without Wine. The server listens on `http://localhost:5119`. The seed creates four usage types, eight services, six printers, fourteen orders, fourteen print jobs, four completed payments, and valid linked FIFO queues, plus four accounts: an administrator, a staff member and two customers.
+The database is SQLite through EF Core 8. The application runs on Linux, macOS and Windows without Wine. The server listens on `http://localhost:5119`. `npm run seed` creates the administrator only. `npm run seed:info` also loads four usage types, eight services, six printers, fourteen orders, fourteen print jobs, four completed payments, and valid linked FIFO queues, plus a staff member and three customers. `npm run seed:reset` wipes the database and the uploaded files.
 
 ## Credits
 
@@ -25,6 +25,11 @@ The database is SQLite through EF Core 8. The application runs on Linux, macOS a
 - Built with: .NET 8, Blazor Web App, EF Core, SQLite, xUnit, Playwright
 
 ## Version history
+
+### v0.2 (2026-11-30)
+
+- Added `npm run seed` for the default administrator, `npm run seed:reset` to wipe everything and `npm run seed:info` for the mockup information.
+- Removed the hardcoded demo records from the default start.
 
 ### v0.1 (2026-11-27)
 

@@ -11,9 +11,9 @@ public sealed class OrderClaimTests
     public async Task CustomerCanClaimReadyPaidOrder()
     {
         await using var app = await TestApp.CreateAsync();
-        await app.Seed.SeedAsync();
+        await app.Seed.SeedMockupAsync();
 
-        var customer = await app.Db.Users.AsNoTracking().SingleAsync(x => x.NormalizedEmail == "CUSTOMER@PRINTSHOP.LOCAL");
+        var customer = await app.Db.Users.AsNoTracking().SingleAsync(x => x.NormalizedEmail == "JAMIE.CRUZ@LOCAL.COM");
         var readyOrder = await app.Db.Orders
             .AsNoTracking()
             .Include(x => x.Payments)
@@ -45,9 +45,9 @@ public sealed class OrderClaimTests
     public async Task CustomerCanClaimCompletedPaidOrder()
     {
         await using var app = await TestApp.CreateAsync();
-        await app.Seed.SeedAsync();
+        await app.Seed.SeedMockupAsync();
 
-        var customer = await app.Db.Users.AsNoTracking().SingleAsync(x => x.NormalizedEmail == "CUSTOMER@PRINTSHOP.LOCAL");
+        var customer = await app.Db.Users.AsNoTracking().SingleAsync(x => x.NormalizedEmail == "JAMIE.CRUZ@LOCAL.COM");
         var completedOrder = await app.Db.Orders
             .AsNoTracking()
             .Include(x => x.Payments)
@@ -69,9 +69,9 @@ public sealed class OrderClaimTests
     public async Task PendingPaymentRejectsClaim()
     {
         await using var app = await TestApp.CreateAsync();
-        await app.Seed.SeedAsync();
+        await app.Seed.SeedMockupAsync();
 
-        var maria = await app.Db.Users.AsNoTracking().SingleAsync(x => x.NormalizedEmail == "MARIA@EXAMPLE.COM");
+        var maria = await app.Db.Users.AsNoTracking().SingleAsync(x => x.NormalizedEmail == "MARIA.SANTOS@LOCAL.COM");
         var pendingOrder = await app.Db.Orders
             .AsNoTracking()
             .Include(x => x.Payments)
@@ -181,10 +181,10 @@ public sealed class OrderClaimTests
     public async Task AnotherCustomerCannotClaimOrder()
     {
         await using var app = await TestApp.CreateAsync();
-        await app.Seed.SeedAsync();
+        await app.Seed.SeedMockupAsync();
 
-        var customer = await app.Db.Users.AsNoTracking().SingleAsync(x => x.NormalizedEmail == "CUSTOMER@PRINTSHOP.LOCAL");
-        var other = await app.Db.Users.AsNoTracking().SingleAsync(x => x.NormalizedEmail == "MARIA@EXAMPLE.COM");
+        var customer = await app.Db.Users.AsNoTracking().SingleAsync(x => x.NormalizedEmail == "JAMIE.CRUZ@LOCAL.COM");
+        var other = await app.Db.Users.AsNoTracking().SingleAsync(x => x.NormalizedEmail == "MARIA.SANTOS@LOCAL.COM");
         var readyOrder = await app.Db.Orders
             .AsNoTracking()
             .Include(x => x.Payments)
@@ -203,9 +203,9 @@ public sealed class OrderClaimTests
     public async Task StaffCanClaimAnyOrder()
     {
         await using var app = await TestApp.CreateAsync();
-        await app.Seed.SeedAsync();
+        await app.Seed.SeedMockupAsync();
 
-        var staff = await app.Db.Users.AsNoTracking().SingleAsync(x => x.NormalizedEmail == "STAFF@PRINTSHOP.LOCAL");
+        var staff = await app.Db.Users.AsNoTracking().SingleAsync(x => x.NormalizedEmail == "SAM.STAFF@LOCAL.COM");
         var readyOrder = await app.Db.Orders
             .AsNoTracking()
             .Include(x => x.Payments)
@@ -223,9 +223,9 @@ public sealed class OrderClaimTests
     public async Task AdminCanClaimAnyOrder()
     {
         await using var app = await TestApp.CreateAsync();
-        await app.Seed.SeedAsync();
+        await app.Seed.SeedMockupAsync();
 
-        var admin = await app.Db.Users.AsNoTracking().SingleAsync(x => x.NormalizedEmail == "ADMIN@PRINTSHOP.LOCAL");
+        var admin = await app.Db.Users.AsNoTracking().SingleAsync(x => x.NormalizedEmail == "ADMIN@LOCAL.COM");
         var readyOrder = await app.Db.Orders
             .AsNoTracking()
             .Include(x => x.Payments)
@@ -243,9 +243,9 @@ public sealed class OrderClaimTests
     public async Task InactiveActorIsRejected()
     {
         await using var app = await TestApp.CreateAsync();
-        await app.Seed.SeedAsync();
+        await app.Seed.SeedMockupAsync();
 
-        var inactive = await app.Db.Users.SingleAsync(x => x.NormalizedEmail == "CUSTOMER@PRINTSHOP.LOCAL");
+        var inactive = await app.Db.Users.SingleAsync(x => x.NormalizedEmail == "JAMIE.CRUZ@LOCAL.COM");
         inactive.IsActive = false;
         await app.Db.SaveChangesAsync();
 
@@ -267,9 +267,9 @@ public sealed class OrderClaimTests
     public async Task SecondClaimIsIdempotent()
     {
         await using var app = await TestApp.CreateAsync();
-        await app.Seed.SeedAsync();
+        await app.Seed.SeedMockupAsync();
 
-        var customer = await app.Db.Users.AsNoTracking().SingleAsync(x => x.NormalizedEmail == "CUSTOMER@PRINTSHOP.LOCAL");
+        var customer = await app.Db.Users.AsNoTracking().SingleAsync(x => x.NormalizedEmail == "JAMIE.CRUZ@LOCAL.COM");
         var readyOrder = await app.Db.Orders
             .AsNoTracking()
             .Include(x => x.Payments)
@@ -297,9 +297,9 @@ public sealed class OrderClaimTests
     public async Task ClaimDoesNotMutateOrderStatusOrPayments()
     {
         await using var app = await TestApp.CreateAsync();
-        await app.Seed.SeedAsync();
+        await app.Seed.SeedMockupAsync();
 
-        var customer = await app.Db.Users.AsNoTracking().SingleAsync(x => x.NormalizedEmail == "CUSTOMER@PRINTSHOP.LOCAL");
+        var customer = await app.Db.Users.AsNoTracking().SingleAsync(x => x.NormalizedEmail == "JAMIE.CRUZ@LOCAL.COM");
         var readyOrder = await app.Db.Orders
             .AsNoTracking()
             .Include(x => x.Payments)

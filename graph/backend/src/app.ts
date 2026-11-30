@@ -32,7 +32,7 @@ export function create_app() {
   app.use(helmet());
   app.use(cors({ origin: (origin, done) => done(null, is_allowed_origin(origin)), credentials: true }));
   app.use('/api/admin/map/import', cookie_parser(), origin_guard, load_session, require_admin, express.json({ limit: '150mb' }));
-  app.use(express.json({ limit: '100kb' }));
+  app.use(express.json({ limit: '200kb' }));
   app.use(cookie_parser());
   app.use(origin_guard);
   app.use(load_session);

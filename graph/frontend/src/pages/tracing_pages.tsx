@@ -149,8 +149,8 @@ export function TracePage() {
             </option>
           ))}
         </SelectField>
-        <PickButton label="Depth" icon="route" value={depth} options={[1, 2, 3, 4].map((value) => ({ value: String(value), label: `${value} ${value === 1 ? 'Degree' : 'Degrees'}` }))} on_change={(value) => { set_depth(value); set_chosen(null); }} />
-        <PickButton label="Minimum Risk" value={min_risk} options={RISK_OPTIONS} on_change={(value) => { set_min_risk(value); set_chosen(null); }} />
+        <PickButton compact label="Depth" icon="route" value={depth} options={[1, 2, 3, 4].map((value) => ({ value: String(value), label: `${value} ${value === 1 ? 'Degree' : 'Degrees'}` }))} on_change={(value) => { set_depth(value); set_chosen(null); }} />
+        <PickButton compact label="Minimum Risk" value={min_risk} options={RISK_OPTIONS} on_change={(value) => { set_min_risk(value); set_chosen(null); }} />
       </div>
 
       {!person ? (
@@ -227,8 +227,8 @@ export function NetworkPage() {
         <h2>Network</h2>
       </div>
       <Row justify="between">
-        <PickButton label="Link Strength" value={min_risk} options={[{ value: '0.1', label: 'Weak and Up' }, { value: '0.3', label: 'Medium and Up' }, { value: '0.5', label: 'Strong Only' }]} on_change={set_min_risk} />
-        <PickButton label="Who" value={cases_only} options={[{ value: '', label: 'Everyone' }, { value: 'true', label: 'Cases Only' }]} on_change={set_cases_only} />
+        <PickButton compact label="Link Strength" value={min_risk} options={[{ value: '0.1', label: 'Weak and Up' }, { value: '0.3', label: 'Medium and Up' }, { value: '0.5', label: 'Strong Only' }]} on_change={set_min_risk} />
+        <PickButton compact label="Who" value={cases_only} options={[{ value: '', label: 'Everyone' }, { value: 'true', label: 'Cases Only' }]} on_change={set_cases_only} />
       </Row>
 
       <div className="graph_layout">

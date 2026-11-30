@@ -30,4 +30,4 @@ dotnet test PrintingShopServices.sln --no-restore
 npm run test:ui
 ```
 
-Use `npm run seed:reset` only when deterministic demo data is needed; it deletes the local database and uploaded files.
+Run `npm run seed:reset` then `npm run seed:info` only when deterministic demo data is needed; the reset deletes the local database and uploaded files.

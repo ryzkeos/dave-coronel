@@ -1,5 +1,6 @@
 using System.Text;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using PrintingShopServices.Data;
 using PrintingShopServices.Models;
 
@@ -9,10 +10,47 @@ public sealed class SeedService(
     AppDbContext db,
     PasswordService passwords,
     FileStorageService storage,
-    QueueService queue)
+    QueueService queue,
+    IOptions<SeedOptions> seedOptions)
 {
-    public async Task SeedAsync(CancellationToken cancellationToken = default)
+    public async Task<bool> SeedAdminAsync(CancellationToken cancellationToken = default)
     {
+        var options = seedOptions.Value;
+        if (string.IsNullOrWhiteSpace(options.AdminEmail) ||
+            string.IsNullOrWhiteSpace(options.AdminPassword) ||
+            string.IsNullOrWhiteSpace(options.AdminName))
+        {
+            throw new InvalidOperationException("Set Seed:AdminEmail, Seed:AdminPassword and Seed:AdminName in appsettings.json.");
+        }
+
+        var email = options.AdminEmail.Trim().ToLowerInvariant();
+        var normalizedEmail = email.ToUpperInvariant();
+        var existing = await db.Users.SingleOrDefaultAsync(x => x.NormalizedEmail == normalizedEmail, cancellationToken);
+        if (existing is not null)
+        {
+            existing.Role = UserRole.Admin;
+            existing.IsActive = true;
+            await db.SaveChangesAsync(cancellationToken);
+            return false;
+        }
+
+        db.Users.Add(new AppUser
+        {
+            FullName = options.AdminName.Trim(),
+            Email = email,
+            NormalizedEmail = normalizedEmail,
+            PasswordHash = passwords.HashWithoutRules(options.AdminPassword),
+            Role = UserRole.Admin,
+            IsActive = true,
+            CreatedAt = DateTimeOffset.UtcNow
+        });
+        await db.SaveChangesAsync(cancellationToken);
+        return true;
+    }
+
+    public async Task SeedMockupAsync(CancellationToken cancellationToken = default)
+    {
+        await SeedAdminAsync(cancellationToken);
         await SeedUsersAsync(cancellationToken);
         var usageTypes = await SeedUsageTypesAsync(cancellationToken);
         var services = await SeedServicesAsync(usageTypes, cancellationToken);
@@ -30,11 +68,10 @@ public sealed class SeedService(
     {
         var users = new[]
         {
-            new SeedUser("admin@printshop.local", "Avery Admin", UserRole.Admin, "Admin123!"),
-            new SeedUser("staff@printshop.local", "Sam Staff", UserRole.Staff, "Staff123!"),
-            new SeedUser("customer@printshop.local", "Jamie Customer", UserRole.Customer, "Customer123!"),
-            new SeedUser("maria@example.com", "Maria Santos", UserRole.Customer, "Customer123!"),
-            new SeedUser("noah@example.com", "Noah Reyes", UserRole.Customer, "Customer123!")
+            new SeedUser("sam.staff@local.com", "Sam Staff", UserRole.Staff),
+            new SeedUser("jamie.cruz@local.com", "Jamie Customer", UserRole.Customer),
+            new SeedUser("maria.santos@local.com", "Maria Santos", UserRole.Customer),
+            new SeedUser("noah.reyes@local.com", "Noah Reyes", UserRole.Customer)
         };
 
         foreach (var seedUser in users)
@@ -50,7 +87,7 @@ public sealed class SeedService(
                 FullName = seedUser.FullName,
                 Email = seedUser.Email,
                 NormalizedEmail = normalizedEmail,
-                PasswordHash = passwords.Hash(seedUser.Password),
+                PasswordHash = passwords.HashWithoutRules(MockupPassword),
                 Role = seedUser.Role,
                 IsActive = true,
                 CreatedAt = DateTimeOffset.UtcNow.AddDays(-45)
@@ -184,10 +221,10 @@ public sealed class SeedService(
         Dictionary<string, Printer> printers,
         CancellationToken cancellationToken)
     {
-        var admin = await db.Users.SingleAsync(x => x.NormalizedEmail == "ADMIN@PRINTSHOP.LOCAL", cancellationToken);
-        var customer = await db.Users.SingleAsync(x => x.NormalizedEmail == "CUSTOMER@PRINTSHOP.LOCAL", cancellationToken);
-        var maria = await db.Users.SingleAsync(x => x.NormalizedEmail == "MARIA@EXAMPLE.COM", cancellationToken);
-        var noah = await db.Users.SingleAsync(x => x.NormalizedEmail == "NOAH@EXAMPLE.COM", cancellationToken);
+        var admin = await db.Users.OrderBy(x => x.Id).FirstAsync(x => x.Role == UserRole.Admin, cancellationToken);
+        var customer = await db.Users.SingleAsync(x => x.NormalizedEmail == "JAMIE.CRUZ@LOCAL.COM", cancellationToken);
+        var maria = await db.Users.SingleAsync(x => x.NormalizedEmail == "MARIA.SANTOS@LOCAL.COM", cancellationToken);
+        var noah = await db.Users.SingleAsync(x => x.NormalizedEmail == "NOAH.REYES@LOCAL.COM", cancellationToken);
 
         await CreateHistoricalOrderAsync(admin, customer, services["Outdoor Tarpaulin"], printers["Wide-Format Printer 01"], 2, OrderStatus.Completed, PaymentStatus.Paid, 24, "PS-DEMO-1001", "Completed banner order for the spring event.", claimed: true);
         await CreateHistoricalOrderAsync(admin, maria, services["Ceramic Mug"], printers["Mug Press 01"], 4, OrderStatus.Completed, PaymentStatus.Paid, 18, "PS-DEMO-1002", "Gift mugs with a blue wrap.");
@@ -433,7 +470,9 @@ public sealed class SeedService(
         return order;
     }
 
-    private sealed record SeedUser(string Email, string FullName, UserRole Role, string Password);
+    public const string MockupPassword = "mockup777";
+
+    private sealed record SeedUser(string Email, string FullName, UserRole Role);
     private sealed record SeedUsageType(string Name, string Description);
     private sealed record SeedServiceDefinition(string UsageTypeName, string Name, string Description, int PriceCents);
     private sealed record SeedPrinterDefinition(string UsageTypeName, string Name, PrinterStatus Status);

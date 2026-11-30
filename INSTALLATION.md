@@ -111,11 +111,9 @@ npm run dev
 ```
 
 - Server: http://localhost:5119
-- Seed: `npm run seed` or `npm run seed:reset` (the reset deletes the local database and the uploaded files).
-- Seeded accounts:
-  - Admin: `admin@printshop.local` / `Admin123!`
-  - Staff: `staff@printshop.local` / `Staff123!`
-  - Customer: `customer@printshop.local` / `Customer123!`
+- `npm run seed` creates the admin only: `admin@local.com` / `admin777` (John Ruenz). Change it with `Seed__AdminEmail`, `Seed__AdminPassword` and `Seed__AdminName`.
+- `npm run seed:reset` wipes the database and the uploaded files. Run `npm run seed` after it to create the admin again.
+- `npm run seed:info` adds the mock information: 4 usage types, 8 services, 6 printers, 14 orders with print jobs and payments, and 4 accounts. The mock accounts use the password `mockup777`, for example `sam.staff@local.com` (staff) and `jamie.cruz@local.com` (customer).
 - The database and the uploads live under `queue/src/PrintingShopServices/App_Data`.
 - Tests: `npm run test` and `npm run test:ui`.
 

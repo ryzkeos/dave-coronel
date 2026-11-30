@@ -62,7 +62,7 @@ export default function TeamDetailPage() {
   return (
     <AsyncView state={team_state} skeleton={<SkeletonRows rows={5} />}>
       {(current) => (
-        <>
+        <div className="stack">
           <PageHead
             title={current.name}
             back_href="/teams"
@@ -131,7 +131,7 @@ export default function TeamDetailPage() {
 
           {editing ? <TeamFormDialog open team={current} on_close={() => set_editing(false)} on_saved={() => { set_editing(false); reload_all(); }} /> : null}
           {applying ? <ApplyDialog open team={current} on_close={() => set_applying(false)} on_done={() => { set_applying(false); reload_all(); }} /> : null}
-        </>
+        </div>
       )}
     </AsyncView>
   );

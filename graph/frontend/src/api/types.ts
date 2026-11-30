@@ -5,6 +5,8 @@ export interface User {
   name: string;
   email: string;
   role: Role;
+  phone?: string | null;
+  avatar?: string | null;
 }
 
 export type PersonStatus = 'healthy' | 'exposed' | 'suspected' | 'confirmed' | 'recovered' | 'deceased';

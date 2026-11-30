@@ -30,6 +30,7 @@ Directory.CreateDirectory(avatarPath);
 builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite($"Data Source={databasePath}"));
 builder.Services.Configure<StorageOptions>(builder.Configuration.GetSection("Storage"));
+builder.Services.Configure<SeedOptions>(builder.Configuration.GetSection("Seed"));
 
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
@@ -107,22 +108,30 @@ var app = builder.Build();
 
 if (args.Any(x => string.Equals(x, "seed", StringComparison.OrdinalIgnoreCase)))
 {
-    if (args.Any(x => string.Equals(x, "--reset", StringComparison.OrdinalIgnoreCase)))
+    var reset = args.Any(x => string.Equals(x, "--reset", StringComparison.OrdinalIgnoreCase));
+    var info = args.Any(x => string.Equals(x, "--info", StringComparison.OrdinalIgnoreCase));
+
+    if (reset)
     {
-        if (File.Exists(databasePath))
+        foreach (var path in new[] { databasePath, $"{databasePath}-wal", $"{databasePath}-shm", $"{databasePath}-journal" })
         {
-            File.Delete(databasePath);
+            if (File.Exists(path))
+            {
+                File.Delete(path);
+            }
         }
 
-        foreach (var file in Directory.EnumerateFiles(uploadPath))
+        foreach (var directory in new[] { uploadPath, avatarPath })
         {
-            File.Delete(file);
+            foreach (var file in Directory.EnumerateFiles(directory))
+            {
+                File.Delete(file);
+            }
         }
 
-        foreach (var file in Directory.EnumerateFiles(avatarPath))
-        {
-            File.Delete(file);
-        }
+        Console.WriteLine("Printing Shop Services database and uploaded files were wiped.");
+        Console.WriteLine("Run npm run seed to create the admin again.");
+        return;
     }
 
     await using var scope = app.Services.CreateAsyncScope();
@@ -130,10 +139,18 @@ if (args.Any(x => string.Equals(x, "seed", StringComparison.OrdinalIgnoreCase)))
     await db.Database.EnsureCreatedAsync();
     await DatabaseSchema.EnsureOrderClaimColumnAsync(db);
     var seeder = scope.ServiceProvider.GetRequiredService<SeedService>();
-    await seeder.SeedAsync();
-    Console.WriteLine(args.Any(x => string.Equals(x, "--reset", StringComparison.OrdinalIgnoreCase))
-        ? "Printing Shop Services database reset and seeded successfully."
-        : "Printing Shop Services seed data is ready.");
+    var seedOptions = scope.ServiceProvider.GetRequiredService<Microsoft.Extensions.Options.IOptions<SeedOptions>>().Value;
+    var created = await seeder.SeedAdminAsync();
+    Console.WriteLine(created
+        ? $"Created admin {seedOptions.AdminEmail} ({seedOptions.AdminName})."
+        : $"Admin {seedOptions.AdminEmail} already exists, role confirmed.");
+
+    if (info)
+    {
+        await seeder.SeedMockupAsync();
+        Console.WriteLine($"Mockup information is loaded. Mock accounts use the password {SeedService.MockupPassword}, for example jamie.cruz@local.com.");
+    }
+
     return;
 }
 
