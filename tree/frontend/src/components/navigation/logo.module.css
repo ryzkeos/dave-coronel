@@ -1,0 +1,26 @@
+.logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space_2);
+  min-width: 0;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.25rem;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--radius_md);
+  background: var(--accent);
+  color: var(--accent_text);
+}
+
+.name {
+  font-family: var(--font_display);
+  font-size: var(--text_section);
+  font-weight: 700;
+  white-space: nowrap;
+}

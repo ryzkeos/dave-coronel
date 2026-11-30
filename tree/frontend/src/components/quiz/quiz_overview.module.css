@@ -1,0 +1,59 @@
+.overview {
+  display: grid;
+  gap: var(--space_4);
+}
+
+.fact {
+  display: grid;
+  margin: 0;
+  gap: var(--space_1);
+  min-width: 0;
+  padding: var(--space_3);
+  border: var(--border_width) solid var(--border);
+  border-radius: var(--radius_md);
+}
+
+.fact dt {
+  color: var(--text_muted);
+  font-size: var(--text_caption);
+}
+
+.fact dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.instructions {
+  display: grid;
+  gap: var(--space_2);
+  padding: var(--space_4);
+  border-left: 3px solid var(--accent);
+  background: var(--surface);
+  border-radius: 0 var(--radius_md) var(--radius_md) 0;
+}
+
+.instructions p {
+  color: var(--text_muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space_3);
+}
+
+.action_note {
+  flex: 1 1 14rem;
+  color: var(--text_muted);
+  font-size: var(--text_caption);
+}
+
+@media (max-width: 40rem) {
+  .action > button {
+    flex: 1 1 100%;
+  }
+}

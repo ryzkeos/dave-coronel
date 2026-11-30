@@ -1,0 +1,11 @@
+.column {
+  display: grid;
+  gap: var(--space_3);
+  min-width: 0;
+}
+
+.list {
+  border: var(--border_width) solid var(--border);
+  border-radius: var(--radius_md);
+  overflow: hidden;
+}
