@@ -42,10 +42,24 @@ function PhotoCard({ user }: { user: User }) {
   return (
     <section className="card stack profile_photo">
       <Avatar name={user.name} src={user.avatar} size="large" />
-      <div className="stack profile_photo_text">
-        <strong title={user.name}>{user.name}</strong>
-        <span className="muted">{role_text(user.role)}</span>
-      </div>
+      <dl className="profile_details">
+        <div>
+          <dt>Full Name</dt>
+          <dd title={user.name}>{user.name}</dd>
+        </div>
+        <div>
+          <dt>Role</dt>
+          <dd>{role_text(user.role)}</dd>
+        </div>
+        <div>
+          <dt>Email</dt>
+          <dd title={user.email}>{user.email}</dd>
+        </div>
+        <div>
+          <dt>Phone</dt>
+          <dd>{user.phone || 'Not set'}</dd>
+        </div>
+      </dl>
       <input
         ref={input}
         type="file"
@@ -105,12 +119,12 @@ function InfoForm({ user }: { user: User }) {
   };
 
   return (
-    <form className="card stack" onSubmit={submit} noValidate>
+    <form className="card stack profile_form" onSubmit={submit} noValidate>
       <h3>Information</h3>
       <TextField label="Full Name" value={name} onChange={(event) => set_name(event.target.value)} error={errors.name} autoComplete="name" maxLength={80} />
       <TextField label="Email" type="email" value={email} onChange={(event) => set_email(event.target.value)} error={errors.email} autoComplete="email" />
       <TextField label="Phone" type="tel" value={phone} onChange={(event) => set_phone(event.target.value)} error={errors.phone} autoComplete="tel" maxLength={30} />
-      <Row justify="between">
+      <Row justify="between" className="profile_form_actions">
         <Button type="submit" variant="primary" loading={busy} disabled={!changed}>
           Save Changes
         </Button>
@@ -164,12 +178,12 @@ function PasswordForm() {
   };
 
   return (
-    <form className="card stack" onSubmit={submit} noValidate>
+    <form className="card stack profile_form" onSubmit={submit} noValidate>
       <h3>Password</h3>
       <TextField label="Current Password" type="password" value={current} onChange={(event) => set_current(event.target.value)} error={errors.current_password} autoComplete="current-password" />
       <TextField label="New Password" type="password" value={next} onChange={(event) => set_next(event.target.value)} error={errors.new_password} autoComplete="new-password" />
       <TextField label="Repeat New Password" type="password" value={again} onChange={(event) => set_again(event.target.value)} error={errors.again} autoComplete="new-password" />
-      <Row justify="between">
+      <Row justify="between" className="profile_form_actions">
         <Button type="submit" variant="primary" loading={busy} disabled={!current && !next && !again}>
           Update Password
         </Button>
@@ -188,7 +202,7 @@ export function ProfilePage() {
       </div>
       <div className="profile_grid">
         <PhotoCard user={user} />
-        <div className="stack">
+        <div className="profile_forms">
           <InfoForm key={`${user.name}|${user.email}|${user.phone ?? ''}`} user={user} />
           <PasswordForm />
         </div>

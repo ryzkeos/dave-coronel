@@ -90,7 +90,7 @@ npm run dev
 - `npm run seed` creates the admin account only. Default: `admin@local.com` and `admin777`, named John Ruenz.
 - `npm run seed:info` loads all the mockup data for the demo, and adds the tracer and viewer accounts.
 - `npm run seed:reset` wipes everything, including accounts. Run `npm run seed` again after it.
-- The map data page reads the OpenStreetMap extract in `backend/osm_data`.
+- The map data page reads the OpenStreetMap extract in `backend/osm`.
 
 ## Printing Shop Services (queue)
 

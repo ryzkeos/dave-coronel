@@ -1,12 +1,14 @@
 # OSM Data
 
-Keep your OpenStreetMap export files for your area in this folder, then upload them in the site: Admin, Map Data, Import an Area. The site reads the files from your browser, so the folder is only a place to keep them. The `.json` files here are not committed to git.
+Keep your OpenStreetMap export files for your area in this folder. The `.json` files here are not committed to git.
 
 ## Files
 
-- `places.json`: schools, hospitals, clinics, markets, malls, churches, parks, factories, offices, terminals, barangay halls, city hall
+- `places.json`: schools, hospitals, clinics, markets, malls, churches, parks, factories, offices, terminals, barangay halls, city hall (required for `npm run seed:info`)
 - `roads.json`: highways in the area (skip footways if the file is too big)
 - `boundaries.json` (optional): barangay boundaries (admin_level 10)
+
+`npm run seed:info` imports these files and then builds the mockup people, visits, contacts and cases around the real places in them. The area name comes from `OSM_AREA_NAME` in the env file. You can also upload the same files in the site: Admin, Map Data, Import an Area.
 
 ## How to export
 
@@ -35,5 +37,14 @@ Example query for roads:
 [out:json][timeout:120];
 area["name"="Valenzuela"]["admin_level"="5"]->.a;
 way(area.a)["highway"~"motorway|trunk|primary|secondary|tertiary|residential|unclassified|service"];
+out geom;
+```
+
+Example query for barangay boundaries (optional):
+
+```
+[out:json][timeout:90];
+area["name"="Valenzuela"]["admin_level"="5"]->.a;
+rel(area.a)["boundary"="administrative"]["admin_level"="10"];
 out geom;
 ```

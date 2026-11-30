@@ -4,7 +4,6 @@ import { db } from '../db/connection.js';
 import { require_staff } from '../auth/middleware.js';
 import {
   ALERT_TYPES,
-  BARANGAYS,
   CASE_STATUSES,
   CHECKIN_STATUSES,
   DETECTIONS,
@@ -49,7 +48,7 @@ function meta_barangays(): string[] {
     ...(db.prepare('SELECT DISTINCT barangay FROM place').all() as { barangay: string }[]),
     ...(db.prepare('SELECT DISTINCT barangay FROM person').all() as { barangay: string }[]),
   ].map((row) => row.barangay);
-  const base = area && area.barangays.length > 0 ? area.barangays : BARANGAYS;
+  const base = area && area.barangays.length > 0 ? area.barangays : [];
   return [...new Set([...base, ...used])].sort((a, b) => a.localeCompare(b));
 }
 
