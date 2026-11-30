@@ -8,7 +8,7 @@ TraceNet helps a local health office find who met whom, rank the risk, and act e
 
 What it does:
 
-- Registry of people, households, places, visits and reported contacts, with sample data for Valenzuela City.
+- Registry of people, households, places, visits and reported contacts, with sample data built around your own OpenStreetMap files.
 - Case and lab test records. A positive test creates or confirms a case.
 - Contact trace from any case. It walks the graph to 1 to 4 degrees, scores each contact as high, medium or low risk, and suggests quarantine dates and a test date. One click creates the quarantine records, tasks and alerts.
 - Network explorer with a force layout, zoom and pan, filters, a path finder (strongest route and fewest steps), key connectors, centrality ranks and case clusters.
@@ -78,3 +78,10 @@ The backend runs on port 4014 and the frontend on 6014. The frontend proxies the
 - You can now add, change or remove your photo on the profile page, and edit your name, email, phone and password there.
 - On small screens only the filter buttons turn into icons. The bottom bar keeps a small label under each icon and the tabs keep their text.
 - The account menu now shows one button per row.
+
+### v0.6 (2026-11-30)
+
+- `npm run seed:info` now reads your OSM files from `backend/osm/` and builds the mockup people, visits, contacts and cases around the real places in them. The built in Valenzuela places and barangays are gone.
+- Added the Overpass queries for places, roads and barangay boundaries to `backend/osm/README.md`.
+- The profile photo card now shows your full details, and the information and password cards always have the same height.
+- New login page with an animated contact graph that traces a case outward from the index case.
