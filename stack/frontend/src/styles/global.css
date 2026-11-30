@@ -931,18 +931,61 @@ textarea {
 }
 
 .auth_card {
+  position: relative;
+  overflow: hidden;
   width: 100%;
   max-width: 26rem;
   margin: var(--space_6) auto 0;
-  padding: var(--space_5);
+  padding: var(--space_6) var(--space_5) var(--space_5);
   border: 1px solid var(--border);
   border-radius: var(--radius_lg);
   background: var(--bg_form);
+  box-shadow: var(--shadow_md);
+  animation: auth_card_in 0.24s ease-out;
+}
+
+/* a thin accent edge on the top of the card */
+.auth_card::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 3px;
+  background: var(--accent);
+}
+
+.auth_brand {
+  display: block;
+  width: 3rem;
+  height: 3rem;
+  margin: 0 auto var(--space_3);
+  border-radius: var(--radius_md);
+  box-shadow: 0 0 0 1px var(--border_strong);
 }
 
 .auth_title {
+  margin: 0;
+  font-family: var(--font_display);
   font-size: var(--text_xl);
+  line-height: 1.25;
+  padding-bottom: 0.1em;
   text-align: center;
+}
+
+@keyframes auth_card_in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth_card {
+    animation: none;
+  }
 }
 
 .auth_card .page_subtitle {
@@ -1397,9 +1440,17 @@ a.stack_nav_button:hover {
 
 .auth_switch {
   margin-top: var(--space_4);
+  padding-top: var(--space_4);
+  border-top: 1px solid var(--border);
   color: var(--text_muted);
   text-align: center;
   font-size: var(--text_sm);
+}
+
+.auth_switch a {
+  color: var(--accent);
+  font-weight: 600;
+  text-underline-offset: 0.2em;
 }
 
 .field_hint {

@@ -91,6 +91,7 @@ export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
 
   return (
     <form className="auth_card" noValidate onSubmit={handle_submit} aria-busy={is_submitting}>
+      <img className="auth_brand" src="/course_icon.svg" alt="" aria-hidden="true" width={48} height={48} />
       <h1 className="auth_title">{is_signup ? 'Create Account' : 'Welcome Back'}</h1>
       <p className="page_subtitle">
         {format_text(
