@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate, Link } from 'react-router-dom';
 import { error_message, field_errors } from '../api/client';
+import { AuthGraph } from '../components/ui/auth_graph';
 import { BrandMark } from '../components/ui/brand_mark';
 import { Button } from '../components/ui/button';
 import { TextField } from '../components/ui/fields';
@@ -41,8 +42,32 @@ export function AuthPage({ mode }: { mode: 'login' | 'signup' }) {
   return (
     <div className="auth_layout">
       <aside className="auth_art" aria-hidden="true">
-        <BrandMark />
-        <p className="auth_art_text">Trace who met whom, find the source, and stop the spread.</p>
+        <AuthGraph />
+        <div className="auth_art_copy">
+          <p className="auth_art_brand">
+            <BrandMark />
+            <span>TraceNet</span>
+          </p>
+          <p className="auth_art_text">Find the source. Stop the spread.</p>
+          <ul className="auth_art_legend">
+            <li>
+              <span className="legend_dot legend_index" />
+              Index case
+            </li>
+            <li>
+              <span className="legend_dot legend_high" />
+              Close contact
+            </li>
+            <li>
+              <span className="legend_dot legend_medium" />
+              Second link
+            </li>
+            <li>
+              <span className="legend_dot legend_low" />
+              Further out
+            </li>
+          </ul>
+        </div>
       </aside>
       <main className="auth_panel">
         <form className="auth_form" onSubmit={submit} noValidate>

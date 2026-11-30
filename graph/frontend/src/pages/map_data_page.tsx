@@ -170,8 +170,8 @@ export function MapDataPage() {
           <h2>Map Data</h2>
         </div>
         <p className="muted">Import OpenStreetMap files for any area.</p>
-        {areas.loading && !areas.data ? <SkeletonRows count={2} /> : areas.error && !areas.data ? <ErrorState error={areas.error} on_retry={areas.reload} /> : <DataTable rows={areas.data?.items ?? []} columns={columns} row_key={(row) => row.id} empty_icon="map" empty_title="No Imported Areas" empty_body="The sample data uses built in Valenzuela places. Import your own below." min_width="46rem" />}
-        {meta && !meta.area ? <p className="muted">No area active. Using Valenzuela.</p> : null}
+        {areas.loading && !areas.data ? <SkeletonRows count={2} /> : areas.error && !areas.data ? <ErrorState error={areas.error} on_retry={areas.reload} /> : <DataTable rows={areas.data?.items ?? []} columns={columns} row_key={(row) => row.id} empty_icon="map" empty_title="No Imported Areas" empty_body="Import your OSM files below, or run npm run seed:info to load them from the osm folder." min_width="46rem" />}
+        {meta && !meta.area ? <p className="muted">No area active. Import an area to show your places and roads.</p> : null}
       </div>
 
       <div className="card stack">
