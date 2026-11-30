@@ -1,15 +1,16 @@
 {
   "name": "printing-shop-services",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Printing Shop Services seed and development commands",
   "scripts": {
     "seed": "dotnet run --project \"src/PrintingShopServices\" -- seed",
     "seed:reset": "dotnet run --project \"src/PrintingShopServices\" -- seed --reset",
+    "seed:info": "dotnet run --project \"src/PrintingShopServices\" -- seed --info",
     "build": "dotnet build \"PrintingShopServices.sln\"",
     "test": "dotnet test \"PrintingShopServices.sln\"",
     "test:ui": "playwright test",
-    "test:server": "Database__Path=/tmp/opencode/printing-shop-ui.db Storage__UploadPath=/tmp/opencode/printing-shop-ui-uploads Storage__AvatarPath=/tmp/opencode/printing-shop-ui-avatars dotnet run --project \"src/PrintingShopServices\" -- seed --reset && Database__Path=/tmp/opencode/printing-shop-ui.db Storage__UploadPath=/tmp/opencode/printing-shop-ui-uploads Storage__AvatarPath=/tmp/opencode/printing-shop-ui-avatars dotnet run --project \"src/PrintingShopServices\" --no-build -- --urls http://127.0.0.1:5120",
+    "test:server": "Database__Path=/tmp/opencode/printing-shop-ui.db Storage__UploadPath=/tmp/opencode/printing-shop-ui-uploads Storage__AvatarPath=/tmp/opencode/printing-shop-ui-avatars dotnet run --project \"src/PrintingShopServices\" -- seed --reset && Database__Path=/tmp/opencode/printing-shop-ui.db Storage__UploadPath=/tmp/opencode/printing-shop-ui-uploads Storage__AvatarPath=/tmp/opencode/printing-shop-ui-avatars dotnet run --project \"src/PrintingShopServices\" -- seed --info && Database__Path=/tmp/opencode/printing-shop-ui.db Storage__UploadPath=/tmp/opencode/printing-shop-ui-uploads Storage__AvatarPath=/tmp/opencode/printing-shop-ui-avatars dotnet run --project \"src/PrintingShopServices\" --no-build -- --urls http://127.0.0.1:5120",
     "dev": "dotnet run --project \"src/PrintingShopServices\""
   },
   "devDependencies": {

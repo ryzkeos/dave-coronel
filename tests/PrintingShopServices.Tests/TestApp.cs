@@ -74,7 +74,12 @@ internal sealed class TestApp : IAsyncDisposable
         var queue = new QueueService(db);
         var orders = new OrderService(db, queue, storage);
         var dashboard = new DashboardService(db);
-        var seed = new SeedService(db, passwords, storage, queue);
+        var seed = new SeedService(db, passwords, storage, queue, Options.Create(new SeedOptions
+        {
+            AdminEmail = "admin@local.com",
+            AdminPassword = "admin777",
+            AdminName = "John Ruenz"
+        }));
 
         return new TestApp(
             connection,

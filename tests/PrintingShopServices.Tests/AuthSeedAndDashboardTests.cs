@@ -41,13 +41,31 @@ public sealed class AuthSeedAndDashboardTests
     }
 
     [Fact]
-    public async Task SeedAsyncIsIdempotentAndBuildsValidQueues()
+    public async Task SeedAdminAsyncCreatesDefaultAdminOnce()
     {
         await using var app = await TestApp.CreateAsync();
 
-        await app.Seed.SeedAsync();
+        var first = await app.Seed.SeedAdminAsync();
+        var second = await app.Seed.SeedAdminAsync();
+
+        Assert.True(first);
+        Assert.False(second);
+        var admin = await app.Db.Users.AsNoTracking().SingleAsync();
+        Assert.Equal("admin@local.com", admin.Email);
+        Assert.Equal("John Ruenz", admin.FullName);
+        Assert.Equal(UserRole.Admin, admin.Role);
+        var login = await new AuthService(app.Db, app.Passwords).LoginAsync("admin@local.com", "admin777");
+        Assert.True(login.Succeeded);
+    }
+
+    [Fact]
+    public async Task SeedMockupAsyncIsIdempotentAndBuildsValidQueues()
+    {
+        await using var app = await TestApp.CreateAsync();
+
+        await app.Seed.SeedMockupAsync();
         var firstCounts = await GetCountsAsync(app.Db);
-        await app.Seed.SeedAsync();
+        await app.Seed.SeedMockupAsync();
         var secondCounts = await GetCountsAsync(app.Db);
 
         Assert.Equal(firstCounts.Users, secondCounts.Users);
@@ -79,7 +97,7 @@ public sealed class AuthSeedAndDashboardTests
     public async Task DashboardUsesPaymentLedgerAndQueueState()
     {
         await using var app = await TestApp.CreateAsync();
-        await app.Seed.SeedAsync();
+        await app.Seed.SeedMockupAsync();
 
         var summary = await app.Dashboard.GetAdminSummaryAsync();
 

@@ -100,7 +100,7 @@ test('customer and admin screens fit both required viewports', async ({ browser 
       fullPage: true
     });
 
-    await signIn(customerPage, 'customer@printshop.local', 'Customer123!');
+    await signIn(customerPage, 'jamie.cruz@local.com', 'mockup777');
     await expect(customerPage.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
     await expect(customerPage.locator('nav[aria-label="Primary Navigation"] a[aria-current="page"]')).toHaveText('Dashboard');
     await expect(customerPage.locator('.order-card-grid .order-card').first()).toBeVisible();
@@ -167,7 +167,7 @@ test('customer and admin screens fit both required viewports', async ({ browser 
       }
     });
 
-    await signIn(adminPage, 'admin@printshop.local', 'Admin123!');
+    await signIn(adminPage, 'admin@local.com', 'admin777');
     await adminPage.goto('/admin');
     await expect(adminPage.getByRole('heading', { name: 'Operations Dashboard' })).toBeVisible();
     const incomeMetric = adminPage.locator('.metric').filter({ hasText: 'Income (PHP)' });
@@ -201,7 +201,7 @@ test('customer and admin screens fit both required viewports', async ({ browser 
     await adminPage.locator('.profile-trigger').click();
     const profilePopover = adminPage.locator('#profile-popover');
     await expect(profilePopover).toBeVisible();
-    await expect(profilePopover).toContainText('Avery Admin');
+    await expect(profilePopover).toContainText('John Ruenz');
     await expect(profilePopover.getByRole('menuitem', { name: 'Home' })).toBeVisible();
     await expect(profilePopover.getByRole('menuitem', { name: 'Profile' })).toBeVisible();
     await expect(profilePopover.getByRole('menuitem', { name: 'Admin' })).toBeVisible();
@@ -424,7 +424,7 @@ test('staff navigation contains only operations destinations', async ({ browser 
     const context = await browser.newContext({ viewport: { width, height: width === 390 ? 844 : 900 } });
     const page = await context.newPage();
 
-    await signIn(page, 'staff@printshop.local', 'Staff123!');
+    await signIn(page, 'sam.staff@local.com', 'mockup777');
     await page.goto('/admin');
     await expect(page.getByRole('heading', { name: 'Operations Dashboard' })).toBeVisible();
 
@@ -479,7 +479,7 @@ test('profile details and avatar can be edited', async ({ browser }) => {
     }
   });
 
-  await signIn(page, 'customer@printshop.local', 'Customer123!');
+  await signIn(page, 'jamie.cruz@local.com', 'mockup777');
   await page.goto('/account');
   await expect(page.getByRole('heading', { name: 'Profile', exact: true })).toBeVisible();
   await expect(page.locator('.profile-avatar--large')).toContainText('JC');

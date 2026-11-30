@@ -8,7 +8,7 @@ import { TextField } from "../common/text_field";
 import { use_toast } from "../common/toast_provider";
 import { error_message_from, field_errors_from, required_errors, type FieldErrors } from "../../shared/utils/form_utils";
 import { use_auth } from "../../state/auth_context";
-import { AuthSubtext } from "./auth_card";
+import { AuthBrand, AuthSubtext } from "./auth_card";
 
 const LABELS = {
   first_name: "First Name",
@@ -59,6 +59,7 @@ export function SignupDialog({ onClose }: { onClose: () => void }) {
   return (
     <>
       <Modal open title="Sign Up" onClose={onClose} blur centered>
+        <AuthBrand />
         <AuthSubtext>Create Your Free Account</AuthSubtext>
         <form className="auth_form" onSubmit={submit} noValidate>
           {form_error ? <Banner kind="danger">{form_error}</Banner> : null}
